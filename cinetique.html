@@ -1,30 +1,21 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<title>Matrices d'inertie</title>
+<title>Atelier Matrices d’inertie</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Mise en page : bandeau collant, sections en colonne, scènes 3D en canvas 2D (aucune bibliothèque).
-   Couleurs : papier gris-vert, trace principale turquoise, orange pour les symétriques, violet pour les termes dérivés. */
+/* Interface harmonisée avec Atelier Algorithmes de tri */
 :root{
- --bg:#f2f5f4;--surface:#ffffff;--ink:#14201e;--mut:#566663;--line:#d5dfdc;
- --accent:#0a6d73;--accent-soft:#dcefef;--on-accent:#ffffff;
- --ok:#1a7f4b;--ok-soft:#dff3e8;--bad:#bf3b3b;--bad-soft:#f9e3e1;--warn:#9a6700;--warn-soft:#f7ecd0;
- --tr-i:#b36b00;--tr-d:#8a3fb5;
- --f-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
- --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
- --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+ --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+ --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+ --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--line:#b9bfc7;
+ --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;--run:#2e8b3a;
+ --ok:#1e7a2e;--ok-soft:rgba(30,122,46,.13);--warn:#9a5b00;--warn-soft:#f7ecd0;--bad:#c0281f;--bad-soft:rgba(192,40,31,.13);--violet:#7b4fc2;
+ --tr-i:#9a5b00;--tr-d:#7b4fc2;--ink:var(--fg);--mut:var(--muted);--surface:var(--panel);--on-accent:var(--accent-fg);
+ color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
- --bg:#0e1615;--surface:#152120;--ink:#e4eeec;--mut:#96aaa6;--line:#273a38;
- --accent:#4fd0c8;--accent-soft:#15302f;--on-accent:#06201f;
- --ok:#4cd08e;--ok-soft:#12301f;--bad:#ff8080;--bad-soft:#3a1c1c;--warn:#f0c050;--warn-soft:#382d10;--tr-i:#f0a640;--tr-d:#c58cff;color-scheme:dark}}
-:root[data-theme="dark"]{
- --bg:#0e1615;--surface:#152120;--ink:#e4eeec;--mut:#96aaa6;--line:#273a38;
- --accent:#4fd0c8;--accent-soft:#15302f;--on-accent:#06201f;
- --ok:#4cd08e;--ok-soft:#12301f;--bad:#ff8080;--bad-soft:#3a1c1c;--warn:#f0c050;--warn-soft:#382d10;--tr-i:#f0a640;--tr-d:#c58cff;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body)}
@@ -122,24 +113,52 @@ select{width:auto;max-width:100%}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:calc(100% - 32px)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- Gabarit commun à l'atelier Algorithmes de tri ---------- */
+html,body{height:100%;margin:0}body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui)}
+button,input,select,textarea{font:inherit;color:inherit}.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;min-height:0;display:flex;flex-direction:column}main#work{max-width:none;width:100%;margin:0;padding:10px 16px}.band{background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:7px;cursor:pointer}.btn:hover{border-color:var(--accent)}.btn.pri,.tabs button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.sm{padding:3px 8px;font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%;overflow-x:auto}.seg button{border:0;background:transparent;padding:7px 14px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.work{flex:1;min-height:0;display:flex;gap:10px;padding-block:10px}#stage{flex:1;min-width:0;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}#hint{flex:none;padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}#scroller{flex:1;min-height:0;overflow:auto}#ws{padding:0 16px 30px;max-width:1100px;margin:auto}#ws section{margin:18px 0;scroll-margin-top:12px}#ws h2,#ws h3,#ws h4,.cbody h2,.cbody h3{font-family:var(--font-ui)}#ws h2{font-size:23px;margin:0 0 6px}#ws h3{font-size:16px}#ws p,#ws li{font-size:14px;line-height:1.55}.workspace-panel[hidden]{display:none!important}
+#act{flex:none;width:clamp(280px,25vw,350px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0;max-height:100%}#act[hidden]{display:none!important}#act .phead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}#act .phead b{font-size:15px}#act .phead .sub{color:var(--muted);font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#act .tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}#act .tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}#act .tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent);background:transparent}#act .pbody{overflow:auto;padding:12px;flex:1;min-height:0;font-size:13.5px}.goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}.steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}.defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi summary{cursor:pointer;font-weight:500;color:var(--accent-ink)}fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}.opt input{margin-top:3px;width:auto;flex:none}.opt.good{background:var(--ok-soft)}.opt.bad{background:var(--bad-soft)}.why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}.score{font-weight:600;font-size:15px;margin:4px 0 8px}
+#course{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}.ctop,.cwrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--line);background:var(--bar)}.cwrap{flex:1;min-height:0;display:flex;gap:28px;padding-block:14px}.ctoc{flex:none;width:250px;overflow:auto;display:flex;flex-direction:column;gap:1px}.ctoc button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-left:3px solid transparent;background:transparent;cursor:pointer;font-size:13.5px}.ctoc button:hover{background:var(--panel2)}.ctoc button.on{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}.ctoc-sel{display:none;margin:8px 16px 0;width:auto}.cbody{flex:1;min-width:0;overflow:auto;max-width:860px;padding-right:6px}.ckick{color:var(--muted);font-size:12.5px;margin:0}.cbody h2{font-size:26px;margin:2px 0 12px}.cbody h3{font-size:16.5px;margin:22px 0 6px}.cbody p,.cbody li{font-size:14.5px;line-height:1.6}.cbody ul,.cbody ol{padding-left:22px}.cbody li{margin-bottom:4px}.cbody table{display:block;overflow-x:auto;max-width:100%}.retain{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:9px 12px;margin:16px 0 6px;font-size:14px}.formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}.cpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 32px}
+#dlg{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}#dlg[hidden]{display:none!important}.dlgbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:88%;display:flex;flex-direction:column}.dlgbox header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}.dlgbox .dbody{padding:14px 16px;overflow:auto}.dlgbox h3{margin:14px 0 4px;font-size:14px}.dlgbox p,.dlgbox li{margin:4px 0;font-size:13.5px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}#toast{z-index:60;background:var(--fg);color:var(--bg);border-radius:8px;font-size:13px}
+@media(max-width:820px){.work{flex-direction:column;gap:8px}#act{position:fixed;left:0;right:0;bottom:0;width:auto;height:70%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.22);padding-bottom:env(safe-area-inset-bottom,0px)}.ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}.brand{flex:1}.seg{width:100%}.seg button{padding:7px 10px}}
+
+
+/* ---------- Atelier Huygens : points A, B, G et axes parallèles ---------- */
+.huy-card{margin:12px 0;padding:14px}.huy-topline{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}.huy-topline h3,.huy-card>h3{margin:0 0 4px;font-size:17px}.huy-params{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}.huy-params label{font-size:13px;margin:2px 0}.huy-params input{width:72px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+.huy-visual-grid{display:grid;grid-template-columns:minmax(280px,1.1fr) minmax(260px,.9fr);gap:14px;align-items:start;margin-top:12px}.huy-solid-wrap{min-width:0;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;padding:8px}.huy-solid-wrap svg{width:100%;height:auto;max-height:330px;display:block}.huy-legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:12px;margin:3px 0}.huy-legend span{display:inline-flex;align-items:center;gap:6px}.ha-dot,.hb-dot,.hg-dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;flex:none}.ha-dot{background:#d97706}.hb-dot{background:#7b4fc2}.hg-dot{background:#1e7a2e}
+.huy-point-controls{display:grid;gap:9px}.huy-point-box{border:1px solid var(--line);border-radius:8px;padding:9px 11px}.huy-point-box h4{display:flex;align-items:center;gap:7px;margin:0 0 7px}.huy-slider-row{display:grid;grid-template-columns:16px minmax(80px,1fr) 62px;gap:8px;align-items:center;margin:5px 0;font-size:12px}.huy-slider-row input{width:100%;min-width:0;accent-color:var(--accent)}.huy-slider-row output{font:12px var(--font-mono);text-align:right;color:var(--muted)}.huy-point-box .note{font-size:11.5px;margin:5px 0 0}.huy-fixed-g{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;background:var(--ok-soft);border-radius:8px;padding:9px 11px}.huy-fixed-g strong{font:500 12px var(--font-mono);justify-self:end}.huy-fixed-g span,.huy-fixed-g small{color:var(--muted);font-size:11.5px}.huy-fixed-g small{grid-column:1/-1}
+.huy-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(230px,1fr));gap:14px;margin:12px 0}.huy-choice-grid>div>b{display:block;font-size:13px;margin-bottom:6px}.huy-seg{width:max-content;max-width:100%}.huy-seg button{min-width:52px}.huy-relation{background:var(--accent-soft);color:var(--accent-ink);padding:10px 12px;border-radius:8px;margin:10px 0;font-size:14px;overflow-x:auto}.huy-relation .huy-equation{font:500 14px/1.6 var(--font-mono);margin:4px 0;white-space:normal}.huy-relation .note{color:var(--accent-ink);opacity:.9}.huy-matrix-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:12px 0}.huy-matrix-cell{border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}.huy-matrix-cell h4{margin:0 0 7px}.huy-matrix-cell .mat{width:max-content;max-width:100%;font-size:12px;gap:3px 7px;padding:5px 8px}.huy-matrix-cell .mat span{padding:2px 3px;min-width:3ch}.huy-matrix-cell .note{font-size:11px;margin:6px 0 0}
+.huy-axis-grid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(220px,.8fr);gap:14px;align-items:center;margin:12px 0}.huy-axis-grid svg{width:100%;max-height:185px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe}.huy-distance{display:grid;grid-template-columns:auto minmax(80px,1fr) 58px;gap:9px;align-items:center;margin:14px 0}.huy-distance label{font-size:13px;margin:0}.huy-distance input{width:100%;accent-color:var(--accent)}.huy-distance output{font:12px var(--font-mono);text-align:right}.huy-scalar-result{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.huy-scalar-result span{background:var(--panel2);border-radius:7px;padding:7px 10px;font-size:13px}.huy-scalar-result b{font:500 13px var(--font-mono)}.huy-scalar-formula{background:var(--accent-soft);color:var(--accent-ink);padding:9px 12px;border-radius:8px;font-size:14px;overflow-x:auto}.huy-scalar-formula b{font:500 14px var(--font-mono)}
+@media(max-width:700px){.huy-visual-grid,.huy-axis-grid{grid-template-columns:1fr}.huy-choice-grid{grid-template-columns:1fr}.huy-params{width:100%}.huy-params label{flex:1;min-width:90px}.huy-solid-wrap svg{max-height:270px}}
+
 </style>
 </head>
 <body>
 
-<div class="hd">
- <div class="hd-in gut">
-  <div class="top">
-   <h1>Matrices d'inertie<small>masses des solides</small></h1>
-   <div class="xp">Niv. <b id="lvl">1</b><div class="bar"><i id="xpb"></i></div><span id="xpt">0 XP</span></div>
-   <button class="btn alt" id="theme" type="button" aria-label="Changer de thème">Thème : auto</button>
+<div id="app">
+ <header class="band"><div class="inner row">
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M13 4v18M4 13h18" stroke="var(--ok)" stroke-width="2"/><circle cx="13" cy="13" r="3" fill="var(--warn)"/></svg><span>Atelier Matrices d’inertie <small>SII · CPGE</small></span></div>
+  <div class="files">
+   <button class="btn" id="bAct" type="button" aria-pressed="false">Activité</button>
+   <button class="btn" id="bCourse" type="button" aria-pressed="false">Cours</button>
+   <button class="btn" id="bHelp" type="button">Aide</button>
   </div>
-  <nav>
-   <a href="#rappels">Rappels</a><a href="#lab">Labo 3D</a><a href="#plan">Plan de symétrie</a><a href="#axe">Axe de symétrie</a>
-   <a href="#demarche">Démarche</a><a href="#outils">Huygens</a><a href="#jeux">Entraînement</a><a href="#memo">Mémo</a>
-  </nav>
- </div>
-</div>
-<main class="gut">
+ </div></header>
+ <div class="band" id="modes"><div class="inner row"><div class="seg" id="wsSeg" role="tablist" aria-label="Ateliers">
+  <button type="button" data-w="lab" aria-pressed="true">1. Explorer la matrice</button>
+  <button type="button" data-w="sym" aria-pressed="false">2. Symétries</button>
+  <button type="button" data-w="huy" aria-pressed="false">3. Huygens</button>
+  <button type="button" data-w="train" aria-pressed="false">4. S’entraîner</button>
+ </div></div></div>
+ <main class="inner work" id="work">
+  <section id="stage"><div id="hint">Manipule les solides et observe l’évolution des termes de la matrice.</div><div id="scroller"><div id="ws">
+
 
 <section id="rappels">
  <h2>1. Répartition de la masse</h2>
@@ -226,16 +245,68 @@ select{width:auto;max-width:100%}
 
 <section id="outils">
  <h2>6. Déplacer la matrice : Huygens généralisé</h2>
- <p class="sub">Pour un parallélépipède homogène de centre G, matrice en A telle que AG = a·x + b·y + c·z : I<sub>A</sub> = I<sub>G</sub> + m·[[b²+c², −ab, −ac], [−ab, a²+c², −bc], [−ac, −bc, a²+b²]]. Les deux matrices doivent être dans la même base.</p>
- <div class="card">
-  <label>m (kg) <input type="number" id="hm" value="2" step="0.5" min="0.1"></label>
-  <label>L<sub>x</sub> (cm) <input type="number" id="hLx" value="12" step="1" min="1"></label>
-  <label>L<sub>y</sub> (cm) <input type="number" id="hLy" value="8" step="1" min="1"></label>
-  <label>L<sub>z</sub> (cm) <input type="number" id="hLz" value="5" step="1" min="1"></label><br>
-  <label>a (cm) <input type="number" id="ha" value="3" step="1"></label>
-  <label>b (cm) <input type="number" id="hb" value="2" step="1"></label>
-  <label>c (cm) <input type="number" id="hc" value="0" step="1"></label>
-  <div class="mats-row" id="hOut"></div>
+ <p class="sub">Déplace librement A et B dans un solide. G reste au centre de gravité. Choisis le point où la matrice est connue, puis celui où tu veux l’exprimer : la relation de Huygens s’adapte automatiquement.</p>
+ <div class="card huy-card">
+  <div class="huy-topline">
+   <div><h3>Le solide et ses trois points</h3><p class="note">Solide homogène : parallélépipède rectangle. Les coordonnées sont exprimées dans la même base (x, y, z).</p></div>
+   <div class="huy-params">
+    <label>m (kg) <input type="number" id="hm" value="2" step="0.5" min="0.1"></label>
+    <label>L<sub>x</sub> (cm) <input type="number" id="hLx" value="12" step="1" min="1"></label>
+    <label>L<sub>y</sub> (cm) <input type="number" id="hLy" value="8" step="1" min="1"></label>
+    <label>L<sub>z</sub> (cm) <input type="number" id="hLz" value="5" step="1" min="1"></label>
+   </div>
+  </div>
+  <div class="huy-visual-grid">
+   <div class="huy-solid-wrap">
+    <svg id="hSolid" viewBox="0 0 500 360" role="img" aria-label="Parallélépipède avec les points A, B et G. G est au centre du solide.">
+     <polygon id="hFaceTop" fill="#dcebf8" stroke="#2e6da4" stroke-width="1.5"/>
+     <polygon id="hFaceLeft" fill="#edf3f8" stroke="#2e6da4" stroke-width="1.5"/>
+     <polygon id="hFaceRight" fill="#c7dced" stroke="#2e6da4" stroke-width="1.5"/>
+     <g id="hCubeEdges" fill="none" stroke="#2e6da4" stroke-width="1.5" opacity=".8"></g>
+     <g id="hCubeAxes" stroke="#747d87" stroke-width="1.2" stroke-dasharray="4 4"></g>
+     <g id="hPointMarks"></g>
+    </svg>
+    <div class="huy-legend"><span><i class="ha-dot"></i> A</span><span><i class="hb-dot"></i> B</span><span><i class="hg-dot"></i> G (fixe)</span></div>
+    <p class="note">Les curseurs permettent de placer A et B n’importe où dans le volume. Le dessin est une projection en perspective.</p>
+   </div>
+   <div class="huy-point-controls">
+    <div class="huy-point-box"><h4><span class="ha-dot"></span> Position du point A</h4><div id="hACtrls"></div><p class="note" id="hAPos"></p></div>
+    <div class="huy-point-box"><h4><span class="hb-dot"></span> Position du point B</h4><div id="hBCtrls"></div><p class="note" id="hBPos"></p></div>
+    <div class="huy-fixed-g"><b>Point G</b><span>Centre de gravité</span><strong>G = (0 ; 0 ; 0) cm</strong><small>Il reste au centre du solide, quelles que soient les positions de A et B.</small></div>
+   </div>
+  </div>
+ </div>
+ <div class="card huy-card">
+  <h3>Choisir le point de départ et le point d’arrivée</h3>
+  <div class="huy-choice-grid">
+   <div><b>Je connais la matrice au point…</b><div class="seg huy-seg" id="hKnown" role="group" aria-label="Point où la matrice est connue"><button type="button" data-point="G" aria-pressed="true">G</button><button type="button" data-point="A" aria-pressed="false">A</button><button type="button" data-point="B" aria-pressed="false">B</button></div></div>
+   <div><b>Je veux l’exprimer au point…</b><div class="seg huy-seg" id="hTarget" role="group" aria-label="Point où exprimer la matrice"><button type="button" data-point="G" aria-pressed="false">G</button><button type="button" data-point="A" aria-pressed="true">A</button><button type="button" data-point="B" aria-pressed="false">B</button></div></div>
+  </div>
+  <div class="huy-relation" id="hRelation" aria-live="polite"></div>
+  <div class="huy-matrix-grid" id="hOut"></div>
+  <p class="note">Toutes les matrices sont exprimées dans la même base et en kg·cm². La matrice de correction peut comporter des termes négatifs lorsqu’on se rapproche de G ou d’un point moins éloigné.</p>
+ </div>
+ <div class="card huy-card">
+  <h3>Déplacer un axe parallèlement à lui-même</h3>
+  <p>On part d’un axe passant par G, puis on le translate d’une distance perpendiculaire L. Le moment d’inertie augmente alors de mL².</p>
+  <div class="huy-axis-grid">
+   <div>
+    <label>Direction de l’axe <select id="hAxis"><option value="x">Parallèle à x</option><option value="y">Parallèle à y</option><option value="z">Parallèle à z</option></select></label>
+    <div class="huy-distance"><label for="hDist">Éloignement L (cm)</label><input type="range" id="hDist" min="0" max="10" step="0.1" value="4"><output id="hDistOut">4,0 cm</output></div>
+    <div class="huy-scalar-result" id="hScalarResult" aria-live="polite"></div>
+   </div>
+   <svg id="hAxesSvg" viewBox="0 0 320 170" role="img" aria-label="Deux axes parallèles : l’axe central passant par G et un axe décalé de la distance L.">
+    <line id="hAxisCentral" stroke="#1e7a2e" stroke-width="4" stroke-linecap="round"/>
+    <line id="hAxisShifted" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+    <line id="hAxisGap" stroke="#111" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <circle cx="160" cy="85" r="4" fill="#1e7a2e"/><text x="169" y="102" font-size="12" fill="#1e7a2e">G</text>
+    <text id="hAxisLabel1" x="12" y="18" font-size="11" fill="#1e7a2e">axe passant par G</text>
+    <text id="hAxisLabel2" x="12" y="154" font-size="11" fill="#d97706">axe décalé</text>
+    <text id="hAxisGapLabel" x="174" y="76" font-size="12" fill="#111">L</text>
+   </svg>
+  </div>
+  <div class="huy-scalar-formula" id="hScalarFormula"></div>
+  <p class="note">Le « + mL² » s’applique ici parce que l’axe de départ passe par G. Pour comparer deux axes déjà décalés, situés à des distances d₁ et d₂ de G, on utilise I₂ = I₁ + m(d₂² − d₁²).</p>
  </div>
 </section>
 
@@ -280,7 +351,12 @@ select{width:auto;max-width:100%}
   <button type="button" class="btn" id="copyMemo">Copier la fiche</button> <span class="note" id="copyMsg"></span>
  </div>
 </section>
-</main>
+</div></div></section>
+  <aside id="act" hidden aria-label="Activité"></aside>
+ </main>
+ <section id="course" hidden aria-label="Cours"></section>
+</div>
+<div id="dlg" hidden></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -296,11 +372,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 let TH={};
 function readTheme(){const g=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
  TH={ink:g('--ink'),mut:g('--mut'),line:g('--line'),acc:g('--accent'),i:g('--tr-i'),d:g('--tr-d'),ok:g('--ok'),bad:g('--bad'),surf:g('--surface'),warn:g('--warn')}}
-let themeState=document.documentElement.getAttribute('data-theme')||'auto';
-function applyTheme(){const r=document.documentElement;if(themeState==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',themeState);
- $('theme').textContent='Thème : '+({auto:'auto',light:'clair',dark:'sombre'})[themeState];readTheme()}
-$('theme').onclick=()=>{themeState=({auto:'light',light:'dark',dark:'auto'})[themeState]||'auto';applyTheme()};
-applyTheme();
+readTheme();
 let xp=0;const badges=new Set();
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
 function addXP(n,m){xp+=n;$('lvl').textContent=Math.floor(xp/50)+1;$('xpb').style.width=(xp%50)*2+'%';$('xpt').textContent=xp+' XP';toast('+'+n+' XP'+(m?' · '+m:''))}
@@ -559,16 +631,100 @@ function wizard(){
  $('wMat').innerHTML=matHTML(f.cells,f.zeros);$('wWhy').innerHTML=W.map(w=>`<li>${w}</li>`).join('')}
 ['wRev','wThin','wxy','wxz','wyz'].forEach(i=>$(i).onchange=wizard);wizard();
 
-/* ---------- Huygens généralisé ---------- */
+/* ---------- Huygens généralisé : déplacement entre deux points ---------- */
+const HUY={known:'G',target:'A',pos:{A:[-3,2,1],B:[3,-2,-1]},built:false};
+const hIds={m:'hm',dims:['hLx','hLy','hLz']};
+function hDims(){return $('hLx').valueAsNumber>0&&$('hLy').valueAsNumber>0&&$('hLz').valueAsNumber>0?[$('hLx').valueAsNumber,$('hLy').valueAsNumber,$('hLz').valueAsNumber]:[12,8,5]}
+function hMass(){const v=$('hm').valueAsNumber;return Number.isFinite(v)&&v>0?v:2}
+function hPoint(name){return name==='G'?[0,0,0]:HUY.pos[name].slice()}
+function hMatShift(r,m){const [x,y,z]=r;return [m*(y*y+z*z),-m*x*y,-m*x*z,-m*x*y,m*(x*x+z*z),-m*y*z,-m*x*z,-m*y*z,m*(x*x+y*y)]}
+function hMatAdd(a,b){return a.map((v,i)=>v+b[i])}
+function hMatSub(a,b){return a.map((v,i)=>v-b[i])}
+function hMatFmt(a){return a.map(v=>Math.abs(v)<1e-8?'0':fmt(v,2))}
+function hMatZero(a){return a.map(v=>Math.abs(v)<1e-8)}
+function hCentralMatrix(m,d){return [m*(d[1]**2+d[2]**2)/12,0,0,0,m*(d[0]**2+d[2]**2)/12,0,0,0,m*(d[0]**2+d[1]**2)/12]}
+function hBuildSliders(){
+ ['A','B'].forEach(name=>{
+  const box=$('h'+name+'Ctrls');box.innerHTML='';
+  ['x','y','z'].forEach((axis,i)=>{
+   const row=document.createElement('label');row.className='huy-slider-row';row.innerHTML=`<b>${axis}</b><input type="range" id="h${name}${axis.toUpperCase()}" step="0.1"><output></output>`;
+   const r=row.querySelector('input'),o=row.querySelector('output');
+   r.addEventListener('input',()=>{HUY.pos[name][i]=+r.value;o.textContent=fmt(+r.value,1);hRender()});
+   box.append(row);
+  });
+ });
+ HUY.built=true;hSyncSliderBounds();
+}
+function hSyncSliderBounds(){
+ const d=hDims();['A','B'].forEach(name=>{
+  ['x','y','z'].forEach((axis,i)=>{
+   const r=$('h'+name+axis.toUpperCase()),o=r.nextElementSibling,lim=d[i]/2;
+   HUY.pos[name][i]=clamp(HUY.pos[name][i],-lim,lim);
+   r.min=(-lim).toFixed(1);r.max=lim.toFixed(1);r.step='0.1';r.value=HUY.pos[name][i];o.textContent=fmt(HUY.pos[name][i],1);
+  });
+ });
+}
+function hP3(r){return `(${r.map(v=>fmt(v,1)).join(' ; ')}) cm`}
+function hSvgPoint(r,d){const [x,y,z]=r, [lx,ly,lz]=d;return [250+120*2*x/lx-120*2*y/ly,180+35*2*x/lx+35*2*y/ly-90*2*z/lz]}
+function hSvgSolid(){
+ const d=hDims(),p=(x,y,z)=>[250+120*x-120*y,180+35*x+35*y-90*z],str=a=>a.map(v=>v.map(n=>n.toFixed(1)).join(',')).join(' ');
+ $('hFaceTop').setAttribute('points',str([p(-1,-1,1),p(1,-1,1),p(1,1,1),p(-1,1,1)]));
+ $('hFaceLeft').setAttribute('points',str([p(-1,-1,-1),p(-1,-1,1),p(-1,1,1),p(-1,1,-1)]));
+ $('hFaceRight').setAttribute('points',str([p(1,-1,-1),p(1,-1,1),p(1,1,1),p(1,1,-1)]));
+ const edges=[[p(-1,-1,-1),p(1,-1,-1)],[p(-1,1,-1),p(1,1,-1)],[p(-1,-1,-1),p(-1,1,-1)],[p(1,-1,-1),p(1,1,-1)],[p(-1,-1,1),p(1,-1,1)],[p(-1,1,1),p(1,1,1)],[p(-1,-1,1),p(-1,1,1)],[p(1,-1,1),p(1,1,1)],[p(-1,-1,-1),p(-1,-1,1)],[p(1,-1,-1),p(1,-1,1)],[p(-1,1,-1),p(-1,1,1)],[p(1,1,-1),p(1,1,1)]];
+ $('hCubeEdges').innerHTML=edges.map(e=>`<line x1="${e[0][0]}" y1="${e[0][1]}" x2="${e[1][0]}" y2="${e[1][1]}"/>`).join('');
+ const g=p(0,0,0),axes=[p(.72,0,0),p(0,.72,0),p(0,0,.72)];
+ $('hCubeAxes').innerHTML=axes.map((q,i)=>`<line x1="${g[0]}" y1="${g[1]}" x2="${q[0]}" y2="${q[1]}"/><text x="${q[0]+(i===1?-12:5)}" y="${q[1]+(i===2?-4:14)}" fill="#5a6068" stroke="none" font-size="12">${'xyz'[i]}</text>`).join('');
+ const marks=[['A',HUY.pos.A,'#d97706',-12,-10],['B',HUY.pos.B,'#7b4fc2',12,-10],['G',[0,0,0],'#1e7a2e',8,18]];
+ $('hPointMarks').innerHTML=marks.map(([n,r,c,dx,dy])=>{const q=hSvgPoint(r,d);return `<circle cx="${q[0]}" cy="${q[1]}" r="7" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${q[0]+dx}" y="${q[1]+dy}" fill="${c}" stroke="#fff" stroke-width="3" paint-order="stroke" font-size="16" font-weight="600">${n}</text>`}).join('');
+ $('hSolid').setAttribute('aria-label',`Solide parallélépipédique. A ${hP3(HUY.pos.A)}, B ${hP3(HUY.pos.B)}, G au centre.`);
+ $('hAPos').textContent='AG = '+hP3(HUY.pos.A);$('hBPos').textContent='BG = '+hP3(HUY.pos.B);
+}
+function hRenderChoices(){
+ ['hKnown','hTarget'].forEach((id,idx)=>{const val=idx?HUY.target:HUY.known;$(id).querySelectorAll('button').forEach(b=>{const active=b.dataset.point===val;b.setAttribute('aria-pressed',String(active));b.disabled=false})});
+}
+function hRelation(P,Q,rP,rQ,m){
+ const vec=r=>`(${r.map(v=>fmt(v,1)).join(' ; ')})`;
+ let eq='';
+ if(P==='G')eq=`I<sub>${Q}</sub> = I<sub>G</sub> + m K(→G${Q})`;
+ else if(Q==='G')eq=`I<sub>G</sub> = I<sub>${P}</sub> − m K(→G${P})`;
+ else eq=`I<sub>${Q}</sub> = I<sub>${P}</sub> + m [K(→G${Q}) − K(→G${P})]`;
+ return `<div><b>De ${P} vers ${Q}</b></div><div class="huy-equation">${eq}</div><div class="note">→G${P} = ${vec(rP)} cm ; →G${Q} = ${vec(rQ)} cm</div><div class="note">K(r) = (‖r‖² I₃ − r rᵀ). La formule utilise les positions des deux points par rapport à G.</div>`;
+}
+function hRenderMatrices(){
+ const d=hDims(),m=hMass(),P=HUY.known,Q=HUY.target,rP=hPoint(P),rQ=hPoint(Q),IG=hCentralMatrix(m,d),KP=hMatShift(rP,m),KQ=hMatShift(rQ,m);
+ const IP=hMatAdd(IG,KP),delta=hMatSub(KQ,KP),IQ=hMatAdd(IP,delta);
+ $('hRelation').innerHTML=hRelation(P,Q,rP,rQ,m);
+ const cells=[{title:`Matrice connue en ${P}`,a:IP,desc:`I<sub>${P}</sub> (kg·cm²)`},{title:'Correction de Huygens',a:delta,desc:'ΔI = I cible − I départ (kg·cm²)'},{title:`Matrice recherchée en ${Q}`,a:IQ,desc:`I<sub>${Q}</sub> (kg·cm²)`}];
+ $('hOut').innerHTML=cells.map(c=>`<div class="huy-matrix-cell"><h4>${c.title}</h4>${matHTML(hMatFmt(c.a),hMatZero(c.a))}<p class="note">${c.desc}</p></div>`).join('');
+}
+function hRenderAxis(){
+ const d=hDims(),m=hMass(),axis=$('hAxis').value,L=+$('hDist').value,ix={x:0,y:1,z:2}[axis],base=[m*(d[1]**2+d[2]**2)/12,m*(d[0]**2+d[2]**2)/12,m*(d[0]**2+d[1]**2)/12][ix];
+ const add=m*L*L,total=base+add;
+ $('hDistOut').textContent=fmt(L,1)+' cm';
+ $('hScalarResult').innerHTML=`<span>Axe par G : <b>${fmt(base,2)} kg·cm²</b></span><span>Augmentation : <b>+${fmt(add,2)} kg·cm²</b></span><span>Axe décalé : <b>${fmt(total,2)} kg·cm²</b></span>`;
+ $('hScalarFormula').innerHTML=`<b>I<sub>Δ</sub> = I<sub>ΔG</sub> + mL²</b><br>I<sub>ΔG</sub> = ${fmt(base,2)} ; mL² = ${fmt(m,2)} × ${fmt(L,1)}² = ${fmt(add,2)}<br><b>I<sub>Δ</sub> = ${fmt(total,2)} kg·cm²</b>`;
+ const u={x:[1,.38],y:[-1,.38],z:[0,-1]}[axis],norm=Math.hypot(...u),v=[u[0]/norm,u[1]/norm],perp=[-v[1],v[0]],crossMax=[Math.hypot(d[1],d[2]),Math.hypot(d[0],d[2]),Math.hypot(d[0],d[1])][ix],shift=48*L/Math.max(1,crossMax),g=[160,85],len=116;
+ const a=[g[0]-v[0]*len,g[1]-v[1]*len],b=[g[0]+v[0]*len,g[1]+v[1]*len],c=[a[0]+perp[0]*shift,a[1]+perp[1]*shift],e=[b[0]+perp[0]*shift,b[1]+perp[1]*shift],mid=[g[0]+perp[0]*shift/2,g[1]+perp[1]*shift/2];
+ const line=(id,p1,p2)=>{const el=$(id);el.setAttribute('x1',p1[0]);el.setAttribute('y1',p1[1]);el.setAttribute('x2',p2[0]);el.setAttribute('y2',p2[1])};
+ line('hAxisCentral',a,b);line('hAxisShifted',c,e);line('hAxisGap',g,[g[0]+perp[0]*shift,g[1]+perp[1]*shift]);
+ $('hAxisGapLabel').setAttribute('x',mid[0]+7);$('hAxisGapLabel').setAttribute('y',mid[1]-5);$('hAxisGapLabel').textContent='L';
+ $('hAxisLabel1').textContent=`axe central // ${axis}`;$('hAxisLabel2').textContent=`axe décalé // ${axis}`;
+}
+function hRender(){hSvgSolid();hRenderChoices();hRenderMatrices();hRenderAxis()}
 function huy(){
- const m=+$('hm').value,Lx=+$('hLx').value,Ly=+$('hLy').value,Lz=+$('hLz').value,a=+$('ha').value,b=+$('hb').value,c=+$('hc').value;
- if(!(m>0&&Lx>0&&Ly>0&&Lz>0)){$('hOut').innerHTML='Entre des valeurs positives.';return}
- const IG=[m*(Ly*Ly+Lz*Lz)/12,0,0,0,m*(Lx*Lx+Lz*Lz)/12,0,0,0,m*(Lx*Lx+Ly*Ly)/12];
- const T=[m*(b*b+c*c),-m*a*b,-m*a*c,-m*a*b,m*(a*a+c*c),-m*b*c,-m*a*c,-m*b*c,m*(a*a+b*b)];
- const IA=IG.map((v,i)=>v+T[i]),r=v=>Math.abs(v)<1e-9?'0':fmt(v,1),z=v=>Math.abs(v)<1e-9;
- $('hOut').innerHTML=`<div><h4>I<sub>G</sub></h4>${matHTML(IG.map(r),IG.map(z))}</div><div>+</div><div><h4>I<sub>A</sub>(m en G)</h4>${matHTML(T.map(r),T.map(z))}</div><div>=</div><div><h4>I<sub>A</sub></h4>${matHTML(IA.map(r),IA.map(z))}</div>
- <p class="note" style="flex-basis:100%">Unités : kg·cm². Vérification sur un seul axe : I(A,x) = I(G,x) + m(b²+c²) = ${fmt(IG[0],1)} + ${fmt(m*(b*b+c*c),1)} = ${fmt(IA[0],1)}. Si AG a une composante sur plusieurs axes, des produits d'inertie apparaissent.</p>`}
-['hm','hLx','hLy','hLz','ha','hb','hc'].forEach(i=>$(i).addEventListener('input',huy));huy();
+ if(!HUY.built)hBuildSliders();
+ const m=$('hm').valueAsNumber,d=hDims();
+ $('hm').setCustomValidity(m>0?'':'La masse doit être strictement positive.');
+ hSyncSliderBounds();
+ const maxL=Math.hypot(...d);
+ $('hDist').max=maxL.toFixed(1);if(+$('hDist').value>maxL)$('hDist').value=maxL.toFixed(1);
+ hRender();
+}
+$('hKnown').querySelectorAll('button').forEach(b=>b.onclick=()=>{HUY.known=b.dataset.point;if(HUY.known===HUY.target)HUY.target=({G:'A',A:'B',B:'G'})[HUY.known];hRender()});
+$('hTarget').querySelectorAll('button').forEach(b=>b.onclick=()=>{HUY.target=b.dataset.point;if(HUY.target===HUY.known)HUY.known=({G:'A',A:'B',B:'G'})[HUY.target];hRender()});
+['hm','hLx','hLy','hLz'].forEach(id=>$(id).addEventListener('input',huy));
+$('hAxis').addEventListener('change',hRenderAxis);$('hDist').addEventListener('input',hRenderAxis);huy();
 
 /* ---------- Banque de questions ---------- */
 const Q=[
@@ -682,11 +838,50 @@ $('fcS').onclick=()=>{fl=shuffle(FC);fci=0;fb=false;fcShow()};
 $('copyMemo').onclick=async()=>{const txt=$('memoTxt').innerText;let ok=false;
  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){try{const r=document.createRange();r.selectNodeContents($('memoTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(_){}}
  $('copyMsg').textContent=ok?'Fiche copiée.':'Copie bloquée ici : le texte est sélectionné, utilise Ctrl+C.'};
+/* ---------- Interface pédagogique harmonisée ---------- */
+const WORKSHOPS=[
+ {id:'lab',title:'Explorer la matrice',hint:'Modifie la géométrie du solide : la matrice se recalcule à partir de la répartition de masse.',sections:['rappels','lab'],goal:'Comprendre comment la forme et la position de la matière déterminent les six termes de la matrice.',steps:['Choisis successivement un parallélépipède, un cylindre puis une plaque en L.','Fais varier une dimension à la fois et observe les valeurs A, B et C.','Passe de la matrice en O à la matrice en G : compare les résultats.','Fais tourner la vue 3D pour identifier les axes et les dimensions du solide.'],challenge:'Pourquoi augmenter la hauteur d’un cylindre modifie-t-il A et B, mais pas C ?',quiz:[['Que mesure principalement un moment d’inertie ?', ['La masse totale','La répartition de la masse par rapport à un axe','La position du centre de gravité','La vitesse de rotation'],1,'Les points éloignés de l’axe contribuent davantage, avec le carré de leur distance.'],['Pour un cylindre plein d’axe z, quelle relation est vraie ?', ['A = B','A = C','B = C','A = B = C'],0,'La symétrie de révolution autour de z impose A = B.']]},
+ {id:'sym',title:'Exploiter les symétries',hint:'Une symétrie géométrique impose des annulations ou des égalités dans la matrice.',sections:['plan','axe','demarche'],goal:'Prédire la forme de la matrice avant même de calculer les intégrales.',steps:['Dans le laboratoire, active ou désactive l’affichage des plans de symétrie.','Observe la construction par paires de points symétriques dans l’animation.','Fais varier l’angle du plan miroir et distingue un vrai plan de symétrie d’un plan quelconque.','Dans « Quelle forme ? », coche les propriétés géométriques et justifie chaque terme nul.'],challenge:'Un seul plan de symétrie suffit-il à rendre la matrice diagonale ? Précise quels termes s’annulent.',quiz:[['Un plan de symétrie (O,x,y) annule quels produits ?', ['D et E','D et F','E et F','D, E et F'],0,'La coordonnée z change de signe : yz et xz s’annulent, mais xy ne change pas.'],['Avec deux plans de symétrie parmi les plans du repère, la matrice est…',['pleine','diagonale','antisymétrique','nulle'],1,'Les deux plans annulent ensemble les trois produits d’inertie.']]},
+ {id:'huy',title:'Déplacer la matrice',hint:'Place A et B dans le solide, puis transfère la matrice entre ces points.',sections:['outils'],goal:'Comprendre que la matrice d’inertie dépend du point de réduction et utiliser Huygens dans les deux sens.',steps:['Fais varier les curseurs de A et de B : G reste au centre de gravité.','Choisis « connue en G » puis « cherchée en A » : observe le terme ajouté.','Inverse le transfert : matrice connue en A, recherchée en G. Le terme de correction change de signe.','Choisis A puis B : la correction dépend des deux positions par rapport à G.','Dans la partie basse, éloigne un axe parallèle à lui-même de l’axe central passant par G.'],challenge:'Pourquoi le transfert de A vers G retire-t-il le terme que l’on avait ajouté lors du transfert de G vers A ?',quiz:[['Pour un axe Δ parallèle à celui passant par G, Huygens donne…',['IΔ = IG − md²','IΔ = IG + md²','IΔ = m d²','IΔ = IG'],1,'Le terme md² est positif : le moment minimal est obtenu pour l’axe passant par G.'],['Dans Huygens généralisé, les termes croisés dépendent de…',['a², b², c²','ab, ac, bc','m uniquement','la masse volumique uniquement'],1,'Les produits ab, ac et bc apparaissent dans les termes hors diagonale.']]},
+ {id:'train',title:'S’entraîner',hint:'Teste tes automatismes avec les quiz, les formes de matrices et les cartes mémoire.',sections:['jeux','memo'],goal:'Passer de la lecture d’une géométrie à la forme de sa matrice, puis mobiliser les formules.',steps:['Lance le quiz libre et justifie chaque réponse avant de regarder la correction.','Enchaîne plusieurs situations dans « Quelle forme ? ».','Utilise les cartes mémoire pour vérifier les définitions et formules.','Termine par le mode examen sans consulter le cours.'],challenge:'Propose un solide ayant exactement un plan de symétrie parmi (O,x,y), (O,x,z), (O,y,z), puis écris la structure de sa matrice.',quiz:[['Que caractérisent les produits d’inertie ?', ['La masse totale','Une asymétrie de la répartition de la masse','La vitesse de rotation','La position de G'],1,'Ils traduisent le couplage lié à la répartition de masse dans le repère.'],['Pour une plaque mince dans le plan (O,x,y), quelle relation approchée obtient-on ?', ['C = A + B','A = B + C','C = A − B','A = B'],0,'Si z est négligeable, C = ∫(x²+y²)dm = A + B.']]}
+];
+let UI={cur:'lab'}, AS={open:false,tab:'steps',answers:{},checked:false}, CS={open:false,index:0};
+const $id=id=>document.getElementById(id);
+function wsById(id){return WORKSHOPS.find(w=>w.id===id)||WORKSHOPS[0]}
+function renderSeg(){document.querySelectorAll('#wsSeg button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.w===UI.cur))})}
+function gotoWs(id){UI.cur=id;renderSeg();document.querySelectorAll('.workspace-panel').forEach(p=>p.hidden=p.dataset.panel!==id);$id('hint').textContent=wsById(id).hint;$id('scroller').scrollTop=0;renderAct()}
+function renderAct(){const box=$id('act'),w=wsById(UI.cur);$id('bAct').setAttribute('aria-pressed',String(AS.open));$id('bAct').classList.toggle('pri',AS.open);box.hidden=!AS.open;if(!AS.open){box.innerHTML='';return}
+ box.innerHTML='';const head=document.createElement('div');head.className='phead';head.innerHTML=`<b>Activité</b><span class="sub">${w.title}</span><button class="btn sm" id="actClose">Fermer</button>`;box.append(head);$id('actClose').onclick=()=>{AS.open=false;renderAct()};
+ const tabs=document.createElement('div');tabs.className='tabs';tabs.innerHTML=`<button type="button" data-tab="steps" aria-selected="${AS.tab==='steps'}">Consignes</button><button type="button" data-tab="quiz" aria-selected="${AS.tab==='quiz'}">Quiz (${w.quiz.length})</button>`;box.append(tabs);tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{AS.tab=b.dataset.tab;AS.checked=false;renderAct()});
+ const body=document.createElement('div');body.className='pbody';box.append(body);
+ if(AS.tab==='steps'){body.innerHTML=`<p class="small">Activité guidée · 10 à 15 min</p><div class="goal"><b>Objectif.</b> ${w.goal}</div><ol class="steps">${w.steps.map(x=>`<li>${x}</li>`).join('')}</ol><div class="defi"><b>Défi</b><p>${w.challenge}</p><details><summary>Afficher une piste</summary><p>Repars des intégrales définissant A, B, C, D, E et F, puis identifie les coordonnées qui changent de signe ou restent constantes.</p></details></div><button class="btn pri" id="toQuiz">Passer aux questions</button>`;$id('toQuiz').onclick=()=>{AS.tab='quiz';renderAct()}}
+ else {w.quiz.forEach((q,i)=>{const fs=document.createElement('fieldset');fs.className='q';fs.innerHTML=`<legend>${i+1}. ${q[0]}</legend>`+q[1].map((o,j)=>`<label class="opt"><input type="radio" name="aq${i}" value="${j}" ${AS.answers[UI.cur+'-'+i]===j?'checked':''} ${AS.checked?'disabled':''}><span>${o}</span></label>`).join('')+(AS.checked?`<p class="why">${q[3]} ${AS.answers[UI.cur+'-'+i]===q[2]?'✓':'Réponse attendue : '+q[1][q[2]]}</p>`:'');body.append(fs);fs.querySelectorAll('input').forEach(inp=>inp.onchange=()=>AS.answers[UI.cur+'-'+i]=+inp.value)});
+ if(AS.checked){const score=w.quiz.filter((q,i)=>AS.answers[UI.cur+'-'+i]===q[2]).length;body.insertAdjacentHTML('afterbegin',`<p class="score">Résultat : ${score}/${w.quiz.length}</p>`)}
+ const actions=document.createElement('div');actions.className='files';actions.innerHTML=AS.checked?'<button class="btn" id="retryAct">Recommencer</button>':'<button class="btn pri" id="checkAct">Corriger</button>';body.append(actions);if(AS.checked)$id('retryAct').onclick=()=>{w.quiz.forEach((_,i)=>delete AS.answers[UI.cur+'-'+i]);AS.checked=false;renderAct()};else $id('checkAct').onclick=()=>{AS.checked=true;renderAct()}}
+}
+const COURSE=[
+ ['Définition et structure','<p>La matrice d’inertie d’un solide S en un point Q décrit la répartition de sa masse autour des axes du repère. Elle est symétrique et s’exprime en kg·m².</p><div class="formula">I(Q) = [[A, −F, −E], [−F, B, −D], [−E, −D, C]]</div><p>Les moments A, B, C sont associés aux axes x, y, z. Les produits D, E, F décrivent les couplages entre les coordonnées.</p><div class="retain"><b>À retenir.</b> La matrice est symétrique : seuls six coefficients sont indépendants.</div>'],
+ ['Moments et produits','<p>Les moments d’inertie sont les intégrales des carrés des distances à l’axe :</p><div class="formula">A = ∫(y²+z²)dm ; B = ∫(x²+z²)dm ; C = ∫(x²+y²)dm</div><p>Les produits d’inertie sont :</p><div class="formula">D = ∫yz dm ; E = ∫xz dm ; F = ∫xy dm</div><p>Une masse éloignée d’un axe contribue davantage à son moment d’inertie.</p>'],
+ ['Symétries','<p>Si un plan de symétrie contient deux axes du repère, les produits faisant intervenir la coordonnée normale à ce plan s’annulent.</p><ul><li>Plan (O,x,y) : D = E = 0.</li><li>Plan (O,x,z) : D = F = 0.</li><li>Plan (O,y,z) : E = F = 0.</li></ul><p>Deux plans de symétrie parmi ces trois plans imposent une matrice diagonale. Un axe de révolution (O,z) impose A = B et une matrice diagonale dans la base adaptée.</p>'],
+ ['Solides minces et formes usuelles','<p>Pour une plaque d’épaisseur négligeable suivant z, z ≈ 0, donc D = E = 0 et :</p><div class="formula">C = A + B</div><p>Parallélépipède homogène a × b × c, au centre de gravité :</p><div class="formula">A = m(b²+c²)/12 ; B = m(a²+c²)/12 ; C = m(a²+b²)/12</div><p>Cylindre plein d’axe z :</p><div class="formula">A = B = m(R²/4+h²/12) ; C = mR²/2</div>'],
+ ['Théorème de Huygens','<p>Pour deux axes parallèles, l’un passant par G et l’autre situé à une distance d :</p><div class="formula">IΔ = IΔG + m d²</div><p>Le moment d’inertie est minimal pour l’axe passant par le centre de gravité.</p><p>La forme généralisée s’écrit :</p><div class="formula">I_A = I_G + m [[b²+c², −ab, −ac], [−ab, a²+c², −bc], [−ac, −bc, a²+b²]]</div><p>avec AG = a x + b y + c z. Les deux matrices doivent être exprimées dans la même base.</p>'],
+ ['Méthode de résolution','<ol><li>Identifier le point de réduction et la base demandée.</li><li>Repérer les plans ou axes de symétrie matériels.</li><li>En déduire les termes nuls et les égalités.</li><li>Utiliser une formule usuelle ou calculer les intégrales nécessaires.</li><li>Si le point ou la base change, appliquer Huygens ou la formule de changement de base.</li></ol><div class="retain"><b>Réflexe.</b> Exploiter les propriétés géométriques avant de calculer.</div>']
+];
+function renderCourse(){const box=$id('course');$id('bCourse').setAttribute('aria-pressed',String(CS.open));$id('bCourse').classList.toggle('pri',CS.open);box.hidden=!CS.open;$id('work').hidden=CS.open;$id('modes').hidden=CS.open;if(!CS.open){box.innerHTML='';return}const [title,html]=COURSE[CS.index];box.innerHTML=`<div class="ctop"><b>Cours : matrices d’inertie</b><button class="btn pri sm" id="closeCourse">Retour à l’atelier</button></div><select class="ctoc-sel" id="courseSelect">${COURSE.map((x,i)=>`<option value="${i}" ${i===CS.index?'selected':''}>${i+1}. ${x[0]}</option>`).join('')}</select><div class="cwrap"><nav class="ctoc" aria-label="Sommaire du cours">${COURSE.map((x,i)=>`<button type="button" class="${i===CS.index?'on':''}" data-i="${i}">${i+1}. ${x[0]}</button>`).join('')}</nav><article class="cbody"><p class="ckick">Cours · section ${CS.index+1} sur ${COURSE.length}</p><h2>${title}</h2><div>${html}</div><div class="cpn"><button class="btn" id="prevCourse" ${CS.index===0?'disabled':''}>← Précédent</button><button class="btn pri" id="nextCourse" ${CS.index===COURSE.length-1?'disabled':''}>Suivant →</button></div></article></div>`;
+ $id('closeCourse').onclick=()=>{CS.open=false;renderCourse()};box.querySelectorAll('.ctoc button').forEach(b=>b.onclick=()=>{CS.index=+b.dataset.i;renderCourse()});$id('courseSelect').onchange=e=>{CS.index=+e.target.value;renderCourse()};$id('prevCourse').onclick=()=>{CS.index--;renderCourse()};$id('nextCourse').onclick=()=>{CS.index++;renderCourse()}}
+$id('wsSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>gotoWs(b.dataset.w));
+$id('bAct').onclick=()=>{if(CS.open){CS.open=false;renderCourse()}AS.open=!AS.open;renderAct()};
+$id('bCourse').onclick=()=>{AS.open=false;renderAct();CS.open=!CS.open;renderCourse()};
+$id('bHelp').onclick=()=>{$id('dlg').hidden=false;$id('dlg').innerHTML='<div class="dlgbox" role="dialog" aria-label="Aide"><header><b>Aide · Atelier matrices d’inertie</b><button class="btn sm" id="closeHelp">Fermer</button></header><div class="dbody"><p>Quatre ateliers permettent d’explorer les matrices d’inertie : laboratoire de solides, symétries, théorème de Huygens et entraînement.</p><ul><li>Choisis un atelier dans la barre supérieure.</li><li>Manipule les paramètres et les vues dans la zone de travail.</li><li>Le bouton <b>Activité</b> affiche des consignes, un défi et un quiz avec correction.</li><li>Le bouton <b>Cours</b> ouvre les notions et les formules avec un sommaire.</li></ul><p>Les simulations et les réponses restent dans cette page ; aucun compte n’est nécessaire.</p></div></div>';$id('closeHelp').onclick=()=>$id('dlg').hidden=true};
+$id('dlg').onclick=e=>{if(e.target===$id('dlg'))$id('dlg').hidden=true};
+/* Répartir les sections existantes dans quatre ateliers sans modifier leurs simulateurs. */
+const wsRoot=$id('ws');const sectionMap={rappels:'lab',lab:'lab',plan:'sym',axe:'sym',demarche:'sym',outils:'huy',jeux:'train',memo:'train'};
+const panels={};WORKSHOPS.forEach(w=>{const d=document.createElement('div');d.className='workspace-panel';d.dataset.panel=w.id;panels[w.id]=d;wsRoot.append(d)});
+Object.entries(sectionMap).forEach(([id,w])=>{const el=$id(id);if(el)panels[w].append(el)});
 labSliders();labUpdate();qStart();exIntro();fNext();fcShow();
 if(!RM){PA.play=true;$('pPlay').textContent='Pause';PB.play=true;$('bPlay').textContent='Pause'}
-requestAnimationFrame(loop);
+requestAnimationFrame(loop);gotoWs('lab');renderAct();renderCourse();
 new MutationObserver(readTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-if(window.matchMedia)matchMedia('(prefers-color-scheme:dark)').addEventListener('change',readTheme);
 </script>
 
 </body>
