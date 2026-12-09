@@ -1,5 +1,11 @@
-<title>Atelier Roulement et glissement</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier Roulement et glissement — Mécanique · CPGE</title>
+<meta name="description" content="Roue et came excentrique : vitesse de glissement, roulement sans glissement, centre instantané de rotation.">
+<script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
@@ -151,7 +157,51 @@ fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
+<style>
+/* --- charte commune SII : lien catalogue, vue Quiz, bouton de thème --- */
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+#quiz .ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bar)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbody .ckick{color:var(--muted);font-size:12.5px;margin:0}
+.qtag{font:500 11.5px var(--font-mono,monospace);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+#quiz fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+#quiz fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+#quiz .opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+#quiz .opt input{margin-top:3px;width:auto;flex:none}
+#quiz .opt.good{background:rgba(30,122,46,.15)}#quiz .opt.bad{background:rgba(192,40,31,.15)}
+#quiz .why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+#quiz .score{font-weight:600;font-size:15px;margin:4px 0 8px}
+@media (max-width:820px){.files .btn{padding:5px 8px}}
 
+/* --- charte commune : surimpressions Quiz, Activité et Aide --- */
+.sii-ov{position:fixed;inset:0;z-index:5000;background:var(--bg,#fff);color:var(--fg,#111);display:flex;flex-direction:column;font:14px/1.45 var(--font-ui,'IBM Plex Sans',system-ui,sans-serif)}
+.sii-ov[hidden]{display:none!important}
+.sii-ov .sii-top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line,#b9bfc7);background:var(--bar,#eee)}
+.sii-ov .sii-body{flex:1;min-height:0;overflow:auto;padding:14px 16px 30px}
+.sii-ov .sii-in{max-width:860px}
+.sii-ov h2{font-size:24px;margin:2px 0 6px}.sii-ov h3{font-size:15px;margin:16px 0 6px}
+.sii-ov .kick{color:var(--muted,#5a6068);font-size:12.5px;margin:0}
+.sii-ov .small{font-size:12.5px;color:var(--muted,#5a6068)}
+.sii-ov fieldset{border:1px solid var(--line,#b9bfc7);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+.sii-ov legend{font-weight:600;padding:0 4px;max-width:100%}
+.sii-ov .opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.sii-ov .opt input{margin-top:3px;flex:none}
+.sii-ov .opt.good{background:rgba(30,122,46,.15)}.sii-ov .opt.bad{background:rgba(192,40,31,.15)}
+.sii-ov .why{font-size:12.5px;color:var(--muted,#5a6068);margin:6px 4px 2px}
+.sii-ov .score{font-weight:600;font-size:15px}
+.sii-ov .goal{background:var(--accent-soft,#dcebf8);border-radius:8px;padding:8px 10px;margin:8px 0}
+.sii-ov .defi{border:1px dashed var(--accent,#2e6da4);border-radius:8px;padding:8px 10px;margin:10px 0}
+.sii-ov .row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sii-ext{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
 <div id="app">
 <div class="band"><div class="inner row">
   <div class="brand">Atelier Roulement et glissement <small>SII 1ère année</small></div>
@@ -160,8 +210,8 @@ fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
     <button id="vCam" aria-pressed="false">Came excentrique</button>
     <button id="vCourse" aria-pressed="false">Cours</button>
   </div>
-  <span class="grow"></span>
-  <button class="btn" id="theme" aria-pressed="false">Mode sombre</button>
+  <span class="grow"></span><div class="sii-ext"><a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a><button class="btn" id="bQuizL" type="button" aria-pressed="false">Quiz</button><button class="btn icon" id="bThemeC" type="button" aria-pressed="false" aria-label="Thème sombre" title="Passer en thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+  <button class="btn" id="theme" hidden aria-pressed="false">Mode sombre</button>
 </div></div>
 
 <div id="lab" class="work inner">
@@ -1065,5 +1115,77 @@ showTab('act');
 $('kfig').innerHTML=mech(.5,40*Math.PI/180,230,272,55,{rodLen:215,g1:76,g2:118});
 
 update();drawMain();requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+/* ===== Charte commune SII : Quiz, Activité, Aide et thème (harmonisation légère) ===== */
+(function () {
+  const D = {"quiz": [{"q": "Le roulement sans glissement d’une roue sur le sol est caractérisé par :", "o": ["V(O, R/S) = 0", "V(I, R/S) = 0, I étant le point de contact", "ω = 0", "V(A, R/S) = 0"], "a": 1, "w": "C’est la vitesse de glissement au contact qui s’annule. Le centre O avance et la roue tourne."}, {"q": "En RSG, le centre de la roue a la vitesse V par rapport au sol. La vitesse du point le plus haut A vaut :", "o": ["V", "V/2", "2V", "0"], "a": 2, "w": "V(A, R/S) = V(O, R/S) + Ω ∧ OA = V − ωR. Or ωR = −V, donc 2V."}, {"q": "Avec x vers la droite et z sortant de la feuille, une roue avance à V > 0 en RSG. Le signe de ω est :", "o": ["ω > 0 (sens trigonométrique)", "ω < 0 (sens horaire)", "ω = 0", "On ne peut pas savoir"], "a": 1, "w": "V + ωR = 0 donne ω = −V/R, négatif : la roue tourne dans le sens horaire."}, {"q": "Une roue translate sans tourner (ω = 0) à la vitesse V. La vitesse de glissement en I vaut :", "o": ["0", "V x", "−V x", "2V x"], "a": 1, "w": "g = V + ωR = V. Le glissement est maximal : c’est le cas de la roue bloquée."}, {"q": "Une roue tourne sans translater (V = 0, ω ≠ 0). Où se trouve le CIR de R/S ?", "o": ["À l’infini", "En I", "En O", "En A"], "a": 2, "w": "La seule vitesse nulle est celle du centre O : la roue tourne sur place."}, {"q": "On a V = 2 m/s et ωR = −3 m/s. Que valent V(I, R/S) et la situation ?", "o": ["0 : roulement sans glissement", "−1 m/s x : la roue patine", "+5 m/s x : la roue glisse vers l’avant", "−5 m/s x : la roue patine"], "a": 1, "w": "g = V + ωR = 2 − 3 = −1 m/s. La roue tourne trop vite par rapport à son avance : elle patine."}, {"q": "En RSG à ω constant, l’accélération du point I de la roue est :", "o": ["nulle, puisque sa vitesse est nulle", "dirigée vers O, de norme Rω²", "dirigée vers l’avant", "dirigée vers le sol"], "a": 1, "w": "La vitesse de I est nulle seulement à cet instant. L’accélération est centripète : Rω² vers O."}, {"q": "La liaison entre le poussoir 2 et le bâti 0 est une glissière de direction y. Sur le schéma plan :", "o": ["la tige est dessinée à travers le rectangle", "la tige n’apparaît pas à l’intérieur du rectangle", "la tige est entourée d’un cercle", "le rectangle est barré d’une croix"], "a": 1, "w": "Une tige visible dans le rectangle représente une pivot glissant (rotation possible autour de y). Pour une glissière, la tige est masquée dans le rectangle."}, {"q": "La position du poussoir vaut :", "o": ["λ = R + e cos θ", "λ = R + e sin θ", "λ = e + R sin θ", "λ = R − e sin θ"], "a": 1, "w": "Fermeture géométrique OC + CI = OI projetée sur y : e sin θ + R = λ."}, {"q": "La vitesse du poussoir par rapport au bâti est :", "o": ["eω sin θ y", "eω cos θ y", "−λω x", "Rω y"], "a": 1, "w": "On dérive λ = R + e sin θ par rapport au temps, avec dθ/dt = ω."}, {"q": "La vitesse de glissement en I de la came par rapport au poussoir vaut :", "o": ["0", "eω cos θ y", "−λω x", "−Rω x"], "a": 2, "w": "V(I∈1/0) = −λω x + eω cos θ y et V(I∈2/0) = eω cos θ y : la différence est −λω x."}, {"q": "Le CIR du mouvement de 1 par rapport à 2 est :", "o": ["O, centre du pivot", "C, centre du disque", "H, projection de C sur l’horizontale passant par O", "I, point de contact"], "a": 2, "w": "Le champ 1/2 est horizontal et vaut −ω y x sur la verticale de C : il s’annule à la hauteur de O, en H."}, {"q": "Avec e = 0 (disque centré sur O) :", "o": ["le poussoir oscille et g = 0", "le poussoir est immobile et g = −Rω x", "le poussoir est immobile et g = 0", "le mécanisme est bloqué"], "a": 1, "w": "λ = R reste constant. La came tourne sous un poussoir fixe : glissement pur, comme la roue en rotation pure."}, {"q": "Pourquoi le glissement en I est-il permanent pour une came réelle (e < R) ?", "o": ["Parce que ω est constant", "Parce que λ ≥ R − e > 0, donc |g| = λ|ω| ne s’annule jamais", "Parce que le contact est ponctuel", "Parce que le poussoir est plus léger que la came"], "a": 1, "w": "g s’annule seulement si I est sur l’axe O (λ = 0). Cela demande e = R, cas limite où O est sur le contour du disque."}], "act": null, "help": null, "native": "theme"};
+  const mk = (tag, attrs, ...kids) => { const e = document.createElement(tag); if (attrs) for (const k in attrs) { const v = attrs[k]; if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v); }
+    kids.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); }); return e; };
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  function overlay(id, title) { let o = document.getElementById(id); if (o) return o;
+    o = mk('section', { id, class: 'sii-ov', hidden: true, 'aria-label': title }); document.body.append(o); return o; }
+  function qcm(list, key, box, rerender) {
+    let st = store(key); if (!st || !st.a) st = { a: {}, checked: false, shown: false };
+    const save = () => store(key, st), show = st.checked || st.shown, frag = mk('div');
+    list.forEach((q, i) => {
+      const fs = mk('fieldset', null, mk('legend', null, (i + 1) + '. ', mk('span', { html: q.q })));
+      q.o.forEach((o, j) => { const good = show && j === q.a, bad = st.checked && !st.shown && st.a[i] === j && j !== q.a;
+        const inp = mk('input', { type: 'radio', name: key + i, disabled: show }); inp.checked = show && st.shown ? j === q.a : st.a[i] === j;
+        inp.addEventListener('change', () => { st.a[i] = j; save(); rerender(); });
+        fs.append(mk('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, mk('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') }))); });
+      if (show) fs.append(mk('p', { class: 'why', html: (st.a[i] == null && !st.shown ? 'Sans réponse. ' : '') + (q.w || '') }));
+      frag.append(fs); });
+    const score = list.filter((q, i) => st.a[i] === q.a).length;
+    frag.append(mk('p', { class: 'small' }, st.shown ? 'Réponses affichées.' : st.checked ? '' : Object.keys(st.a).length + ' réponse(s) sur ' + list.length + '.'));
+    if (st.checked && !st.shown) frag.append(mk('p', { class: 'score' }, 'Score : ' + score + ' / ' + list.length));
+    const row = mk('div', { class: 'row2' });
+    if (!show) row.append(mk('button', { class: 'btn pri', type: 'button', onclick: () => { st.checked = true; save(); rerender(); } }, 'Corriger'));
+    row.append(mk('button', { class: 'btn', type: 'button', onclick: () => { st.shown = true; save(); rerender(); } }, 'Afficher les réponses'));
+    if (show) row.append(mk('button', { class: 'btn', type: 'button', onclick: () => { st = { a: {}, checked: false, shown: false }; save(); rerender(); } }, 'Recommencer'));
+    frag.append(row); box.append(frag);
+  }
+  function frame(o, title, inner, onclose) { o.innerHTML = ''; const body = mk('div', { class: 'sii-body' }, mk('div', { class: 'sii-in' }, inner));
+    o.append(mk('div', { class: 'sii-top' }, mk('b', null, title), mk('button', { class: 'btn pri sm', type: 'button', onclick: onclose }, 'Fermer')), body); return body; }
+  /* Quiz */
+  const bQ = document.getElementById('bQuizL');
+  if (bQ && D.quiz.length) {
+    const o = overlay('siiQuiz', 'Quiz');
+    const draw = () => { const keep = o.querySelector('.sii-body') ? o.querySelector('.sii-body').scrollTop : 0;
+      const inner = mk('div', null, mk('p', { class: 'kick' }, 'Quiz de synthèse · ' + D.quiz.length + ' questions'), mk('h2', null, 'Quiz'));
+      qcm(D.quiz, 'sii-quiz-' + location.pathname, inner, draw);
+      frame(o, 'Quiz', inner, () => { o.hidden = true; bQ.setAttribute('aria-pressed', 'false'); bQ.classList.remove('pri'); }).scrollTop = keep; };
+    bQ.addEventListener('click', () => { draw(); o.hidden = false; bQ.setAttribute('aria-pressed', 'true'); bQ.classList.add('pri'); });
+  } else if (bQ) bQ.hidden = true;
+  /* Activité (pages qui n'en avaient pas) */
+  const bA = document.getElementById('bActL');
+  if (bA && D.act) {
+    const o = overlay('siiAct', 'Activité'), a = D.act;
+    const draw = () => { const inner = mk('div', null, mk('p', { class: 'kick' }, a.level + ' · environ ' + a.time), mk('h2', null, a.title),
+        mk('div', { class: 'goal', html: '<b>Objectif.</b> ' + a.goal }), mk('ol', null, a.steps.map(s => mk('li', { html: s }))),
+        mk('div', { class: 'defi' }, mk('b', null, 'Défi'), mk('p', { html: a.defi.q }), mk('details', null, mk('summary', null, 'Voir la réponse'), mk('p', { html: a.defi.a }))),
+        mk('h3', null, 'Questions'));
+      qcm(a.qcm, 'sii-act-' + location.pathname, inner, draw);
+      frame(o, 'Activité', inner, () => { o.hidden = true; bA.setAttribute('aria-pressed', 'false'); bA.classList.remove('pri'); }); };
+    bA.addEventListener('click', () => { draw(); o.hidden = false; bA.setAttribute('aria-pressed', 'true'); bA.classList.add('pri'); });
+  }
+  /* Aide (pages qui n'en avaient pas) */
+  const bH = document.getElementById('bHelpL');
+  if (bH && D.help) { const o = overlay('siiHelp', 'Aide');
+    bH.addEventListener('click', () => { frame(o, 'Aide', mk('div', { html: D.help }), () => { o.hidden = true; }); o.hidden = false; }); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.sii-ov').forEach(o => { o.hidden = true; }); });
+  /* thème commun */
+  const bT = document.getElementById('bThemeC'), native = D.native ? document.getElementById(D.native) : null;
+  const cur = () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const sync = () => { if (bT) { const d = cur() === 'dark'; bT.setAttribute('aria-pressed', d ? 'true' : 'false'); bT.title = d ? 'Passer en thème clair' : 'Passer en thème sombre'; } };
+  function setTheme(t) { if (native) { if (cur() !== t) native.click(); } else document.documentElement.setAttribute('data-theme', t);
+    store('sii-theme-raw', null); try { localStorage.setItem('sii-theme', t); } catch (e) { /* stockage indisponible */ } window.dispatchEvent(new Event('themechange')); sync(); }
+  if (bT) bT.addEventListener('click', () => setTheme(cur() === 'dark' ? 'light' : 'dark'));
+  let pref = null; try { pref = localStorage.getItem('sii-theme'); } catch (e) { /* stockage indisponible */ }
+  if (!pref && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) pref = 'dark';
+  if (pref && pref !== cur()) setTheme(pref); else sync();
 })();
 </script>

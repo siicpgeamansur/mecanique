@@ -1,4 +1,11 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Atelier Pertes dynamiques</title>
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier Pertes dynamiques — Mécanique · PSI*</title>
+<meta name="description" content="Frottement de Coulomb et stick-slip, rendement d’une vis, chaîne avec frottement ou rendement.">
+<script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 :root{--fu:'IBM Plex Sans',system-ui,sans-serif;--fm:'IBM Plex Mono',ui-monospace,monospace;--bg:#fff;--bar:#eee;--pn:#fff;--p2:#f1f3f6;--line:#b9bfc7;--fg:#111;--mu:#5a6068;--ac:#2e6da4;--soft:#dcebf8;--ink:#1b4a76;--ok:#1e7a2e;--bad:#c0281f;--vi:#7b4fc2;--b1:#0a5fd0;--g2:#0b9a4a;--r3:#d6222a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -40,8 +47,74 @@ fieldset.q{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;paddin
 .fm{background:var(--p2);border-left:3px solid var(--ac);padding:7px 12px;margin:8px 0;font:14px var(--fm);overflow-x:auto}
 .ret{background:var(--soft);color:var(--ink);border-radius:8px;padding:9px 12px;margin:14px 0}
 @media(max-width:700px){#cov{flex-direction:column}.toc{width:auto;flex-direction:row}}
-</style></head><body><div id="app">
-<div class="band"><div class="row in"><div class="brand">Atelier Pertes dynamiques <small>PSI* · frottement &amp; rendement</small></div><div class="seg" id="mode"><button aria-pressed="true" data-m="0">Ateliers</button><button aria-pressed="false" data-m="1">Cours</button></div></div><div class="tabs in" id="tabs"></div></div>
+</style>
+<style>
+/* --- charte commune SII : lien catalogue, vue Quiz, bouton de thème --- */
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+#quiz .ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bar)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbody .ckick{color:var(--muted);font-size:12.5px;margin:0}
+.qtag{font:500 11.5px var(--font-mono,monospace);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+#quiz fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+#quiz fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+#quiz .opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+#quiz .opt input{margin-top:3px;width:auto;flex:none}
+#quiz .opt.good{background:rgba(30,122,46,.15)}#quiz .opt.bad{background:rgba(192,40,31,.15)}
+#quiz .why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+#quiz .score{font-weight:600;font-size:15px;margin:4px 0 8px}
+@media (max-width:820px){.files .btn{padding:5px 8px}}
+
+/* --- charte commune : surimpressions Quiz, Activité et Aide --- */
+.sii-ov{position:fixed;inset:0;z-index:5000;background:var(--bg,#fff);color:var(--fg,#111);display:flex;flex-direction:column;font:14px/1.45 var(--font-ui,'IBM Plex Sans',system-ui,sans-serif)}
+.sii-ov[hidden]{display:none!important}
+.sii-ov .sii-top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line,#b9bfc7);background:var(--bar,#eee)}
+.sii-ov .sii-body{flex:1;min-height:0;overflow:auto;padding:14px 16px 30px}
+.sii-ov .sii-in{max-width:860px}
+.sii-ov h2{font-size:24px;margin:2px 0 6px}.sii-ov h3{font-size:15px;margin:16px 0 6px}
+.sii-ov .kick{color:var(--muted,#5a6068);font-size:12.5px;margin:0}
+.sii-ov .small{font-size:12.5px;color:var(--muted,#5a6068)}
+.sii-ov fieldset{border:1px solid var(--line,#b9bfc7);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+.sii-ov legend{font-weight:600;padding:0 4px;max-width:100%}
+.sii-ov .opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.sii-ov .opt input{margin-top:3px;flex:none}
+.sii-ov .opt.good{background:rgba(30,122,46,.15)}.sii-ov .opt.bad{background:rgba(192,40,31,.15)}
+.sii-ov .why{font-size:12.5px;color:var(--muted,#5a6068);margin:6px 4px 2px}
+.sii-ov .score{font-weight:600;font-size:15px}
+.sii-ov .goal{background:var(--accent-soft,#dcebf8);border-radius:8px;padding:8px 10px;margin:8px 0}
+.sii-ov .defi{border:1px dashed var(--accent,#2e6da4);border-radius:8px;padding:8px 10px;margin:10px 0}
+.sii-ov .row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sii-ext{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* --- thème sombre (charte commune) --- */
+:root[data-theme="dark"]{
+  --bg:#14181d;--bar:#1d232a;--panel:#1a2026;--panel2:#232a32;--field:#11161b;--line:#3a434d;
+  --fg:#e8ebee;--muted:#9aa4ae;--accent:#5b9bd5;--accent-fg:#0d1620;--accent-soft:#1f3347;--accent-ink:#a9cdf0;--run:#5fbf6a;
+  --node-stroke:#a9b6c4;--ok:#5fbf6a;--warn:#e0a040;--bad:#ef6b61;--violet:#b08cf0;
+  color-scheme:dark}
+:root[data-theme="dark"] canvas{background-color:var(--panel)}
+:root[data-theme="dark"] :is(#ws,#course,.cbody,#act) svg :is([fill="#fff"],[fill="#ffffff"],[fill="white"]){fill:var(--panel)}
+:root[data-theme="dark"] :is(#ws,#course,.cbody,#act) svg :is([fill="#111"],[fill="#000"],[fill="#222"],[fill="#111111"],[fill="black"]){fill:var(--fg)}
+:root[data-theme="dark"] :is(#ws,#course,.cbody,#act) svg :is([stroke="#111"],[stroke="#000"],[stroke="#222"],[stroke="#111111"],[stroke="black"]){stroke:var(--fg)}/* --- thème sombre : couleurs codées en dur des figures --- */
+:root[data-theme="dark"]{--pn:#1a2026;--p2:#232a32;--mu:#9aa4ae;--ac:#5b9bd5;--soft:#1f3347;--ink:#a9cdf0;--canvas:#161b21;--cable:#e8ebee;--node-fill:#22344a;--screen:#2c5c80}
+:root[data-theme="dark"] #work svg :is([fill="#fff"],[fill="#ffffff"],[fill="white"]),:root[data-theme="dark"] #atv svg :is([fill="#fff"],[fill="#ffffff"]){fill:var(--panel)}
+:root[data-theme="dark"] :is(#work,#atv,#cov) svg :is([fill="#eef1f5"],[fill="#f1f3f6"],[fill="#dfe7f0"]){fill:var(--panel2)}
+:root[data-theme="dark"] :is(#work,#atv,#cov) svg [fill="#dcebf8"]{fill:var(--accent-soft)}
+:root[data-theme="dark"] :is(#work,#atv,#cov) svg :is([fill="#111"],[fill="#000"],[fill="#222"],[fill="#111111"],[fill="#33475b"],[fill="black"]){fill:var(--fg)}
+:root[data-theme="dark"] :is(#work,#atv,#cov) svg [fill="#1b4a76"]{fill:var(--accent-ink)}
+:root[data-theme="dark"] :is(#work,#atv,#cov) svg [fill="#5a6068"]{fill:var(--muted)}
+:root[data-theme="dark"] :is(#work,#atv,#cov) svg :is([stroke="#111"],[stroke="#000"],[stroke="#222"],[stroke="#33475b"],[stroke="black"]){stroke:var(--fg)}
+:root[data-theme="dark"] .alert{background:#3a3220}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="band"><div class="row in"><div class="brand">Atelier Pertes dynamiques <small>PSI* · frottement &amp; rendement</small></div><div class="seg" id="mode"><button aria-pressed="true" data-m="0">Ateliers</button><button aria-pressed="false" data-m="1">Cours</button></div><div class="sii-ext"><a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a><button class="btn" id="bQuizL" type="button" aria-pressed="false">Quiz</button><button class="btn" id="bHelpL" type="button">Aide</button><button class="btn icon" id="bThemeC" type="button" aria-pressed="false" aria-label="Thème sombre" title="Passer en thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div></div><div class="tabs in" id="tabs"></div></div>
 <div class="work in" id="atv"><div id="stage"></div><aside id="act"></aside></div>
 <div id="cov" class="in" hidden><nav class="toc" id="toc"></nav><article class="cb" id="cb"></article></div></div>
 <script>
@@ -188,4 +261,76 @@ if(!mode){if(cur==0){if(S0.t>40)r0();step0(Math.round(dt*1000));draw0();plots0()
 if(cur==1)draw1(dt);if(cur==2){if(A2.hold>0){A2.hold-=dt;if(A2.hold<=0)A2.tp=0}else{A2.tp+=dt*V('sp');if(A2.tp>=1.2){A2.tp=1.2;A2.hold=.8}}draw2()}}
 requestAnimationFrame(tick)}
 cour(0);show(0);requestAnimationFrame(tick);
-</script></body></html>
+</script>
+<script>
+/* ===== Charte commune SII : Quiz, Activité, Aide et thème (harmonisation légère) ===== */
+(function () {
+  const D = {"quiz": [{"q": "Le bloc glisse avec f₀ > f. L’effort tangentiel vaut…", "o": ["f₀N", "fN (+ c·v)", "l’effort F du ressort"], "a": 1, "w": "Dès qu’il y a glissement, ‖T‖ = f‖N‖ ; f₀ ne sert qu’à l’adhérence."}, {"q": "Pour atténuer le broutement, on peut…", "o": ["augmenter f₀ − f", "réduire f₀ − f ou ajouter du visqueux", "réduire la vitesse du tireur"], "a": 1, "w": "La chute de frottement au décollage (Stribeck) alimente le stick-slip ; le visqueux amortit."}, {"q": "Si α ≤ φ, la vis est…", "o": ["réversible", "irréversible (η inverse ≤ 0)", "sans frottement"], "a": 1, "w": "Le frottement retient la charge : maintien sans frein, mais η direct < ½."}, {"q": "Avec f = 0,1, le meilleur η direct d’une vis vaut environ…", "o": ["0,82", "0,95", "1"], "a": 0, "w": "η_max = (1 − sin φ)/(1 + sin φ) ≈ 0,82, atteint vers α = 45° − φ/2 ≈ 42°."}, {"q": "Pendant le glissement de l’écrou sur le filet, l’angle entre la résultante R du filet et la normale N vaut…", "o": ["0", "φ, avec tan φ = f", "α"], "a": 1, "w": "R est sur le cône de frottement : ‖T‖ = f‖N‖ ⇒ tan(angle) = f. L’angle d’hélice α est une donnée géométrique."}, {"q": "Un rendement η constant peut-il représenter fidèlement un frottement sec ?", "o": ["Oui, à toute vitesse", "Non : la perte (1−η)P est proportionnelle à la puissance, alors que le frottement sec dissipe Cs·ω même à faible charge", "Oui, mais seulement à l’arrêt"], "a": 1, "w": "Le rendement dépend du point de fonctionnement : η_équivalent = C_utile/C_r,eq(ω) varie avec la vitesse et tend vers 0 à faible vitesse si Cs ≠ 0."}, {"q": "Avec les rendements, tout ce qui est en aval d’un transmetteur est…", "o": ["multiplié par η", "divisé par η", "inchangé"], "a": 1, "w": "La puissance prélevée sur le moteur vaut P_aval/η (régime moteur)."}], "act": null, "help": "<h3>Organisation de la page</h3>\n<p><b>Ateliers</b> : trois onglets (frottement de Coulomb et stick-slip, rendement d’une vis, chaîne avec frottement ou rendement). Le panneau de droite donne la consigne, une question guidée et un petit quiz propre à l’atelier.</p>\n<p><b>Cours</b> : le résumé de cours, navigable par le sommaire.</p>\n<p><b>Quiz</b> : toutes les questions des ateliers regroupées en un QCM de synthèse, avec correction et score.</p>\n<h3>Manipulation</h3>\n<ul><li>Les curseurs modifient les paramètres ; la valeur courante est affichée à côté du nom.</li>\n<li>Les courbes se redessinent en direct ; les traits pointillés repèrent les valeurs remarquables.</li>\n<li>Échap ferme les fenêtres Quiz et Aide. L’icône lune bascule le thème sombre.</li></ul>", "native": null};
+  const mk = (tag, attrs, ...kids) => { const e = document.createElement(tag); if (attrs) for (const k in attrs) { const v = attrs[k]; if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v); }
+    kids.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); }); return e; };
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  function overlay(id, title) { let o = document.getElementById(id); if (o) return o;
+    o = mk('section', { id, class: 'sii-ov', hidden: true, 'aria-label': title }); document.body.append(o); return o; }
+  function qcm(list, key, box, rerender) {
+    let st = store(key); if (!st || !st.a) st = { a: {}, checked: false, shown: false };
+    const save = () => store(key, st), show = st.checked || st.shown, frag = mk('div');
+    list.forEach((q, i) => {
+      const fs = mk('fieldset', null, mk('legend', null, (i + 1) + '. ', mk('span', { html: q.q })));
+      q.o.forEach((o, j) => { const good = show && j === q.a, bad = st.checked && !st.shown && st.a[i] === j && j !== q.a;
+        const inp = mk('input', { type: 'radio', name: key + i, disabled: show }); inp.checked = show && st.shown ? j === q.a : st.a[i] === j;
+        inp.addEventListener('change', () => { st.a[i] = j; save(); rerender(); });
+        fs.append(mk('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, mk('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') }))); });
+      if (show) fs.append(mk('p', { class: 'why', html: (st.a[i] == null && !st.shown ? 'Sans réponse. ' : '') + (q.w || '') }));
+      frag.append(fs); });
+    const score = list.filter((q, i) => st.a[i] === q.a).length;
+    frag.append(mk('p', { class: 'small' }, st.shown ? 'Réponses affichées.' : st.checked ? '' : Object.keys(st.a).length + ' réponse(s) sur ' + list.length + '.'));
+    if (st.checked && !st.shown) frag.append(mk('p', { class: 'score' }, 'Score : ' + score + ' / ' + list.length));
+    const row = mk('div', { class: 'row2' });
+    if (!show) row.append(mk('button', { class: 'btn pri', type: 'button', onclick: () => { st.checked = true; save(); rerender(); } }, 'Corriger'));
+    row.append(mk('button', { class: 'btn', type: 'button', onclick: () => { st.shown = true; save(); rerender(); } }, 'Afficher les réponses'));
+    if (show) row.append(mk('button', { class: 'btn', type: 'button', onclick: () => { st = { a: {}, checked: false, shown: false }; save(); rerender(); } }, 'Recommencer'));
+    frag.append(row); box.append(frag);
+  }
+  function frame(o, title, inner, onclose) { o.innerHTML = ''; const body = mk('div', { class: 'sii-body' }, mk('div', { class: 'sii-in' }, inner));
+    o.append(mk('div', { class: 'sii-top' }, mk('b', null, title), mk('button', { class: 'btn pri sm', type: 'button', onclick: onclose }, 'Fermer')), body); return body; }
+  /* Quiz */
+  const bQ = document.getElementById('bQuizL');
+  if (bQ && D.quiz.length) {
+    const o = overlay('siiQuiz', 'Quiz');
+    const draw = () => { const keep = o.querySelector('.sii-body') ? o.querySelector('.sii-body').scrollTop : 0;
+      const inner = mk('div', null, mk('p', { class: 'kick' }, 'Quiz de synthèse · ' + D.quiz.length + ' questions'), mk('h2', null, 'Quiz'));
+      qcm(D.quiz, 'sii-quiz-' + location.pathname, inner, draw);
+      frame(o, 'Quiz', inner, () => { o.hidden = true; bQ.setAttribute('aria-pressed', 'false'); bQ.classList.remove('pri'); }).scrollTop = keep; };
+    bQ.addEventListener('click', () => { draw(); o.hidden = false; bQ.setAttribute('aria-pressed', 'true'); bQ.classList.add('pri'); });
+  } else if (bQ) bQ.hidden = true;
+  /* Activité (pages qui n'en avaient pas) */
+  const bA = document.getElementById('bActL');
+  if (bA && D.act) {
+    const o = overlay('siiAct', 'Activité'), a = D.act;
+    const draw = () => { const inner = mk('div', null, mk('p', { class: 'kick' }, a.level + ' · environ ' + a.time), mk('h2', null, a.title),
+        mk('div', { class: 'goal', html: '<b>Objectif.</b> ' + a.goal }), mk('ol', null, a.steps.map(s => mk('li', { html: s }))),
+        mk('div', { class: 'defi' }, mk('b', null, 'Défi'), mk('p', { html: a.defi.q }), mk('details', null, mk('summary', null, 'Voir la réponse'), mk('p', { html: a.defi.a }))),
+        mk('h3', null, 'Questions'));
+      qcm(a.qcm, 'sii-act-' + location.pathname, inner, draw);
+      frame(o, 'Activité', inner, () => { o.hidden = true; bA.setAttribute('aria-pressed', 'false'); bA.classList.remove('pri'); }); };
+    bA.addEventListener('click', () => { draw(); o.hidden = false; bA.setAttribute('aria-pressed', 'true'); bA.classList.add('pri'); });
+  }
+  /* Aide (pages qui n'en avaient pas) */
+  const bH = document.getElementById('bHelpL');
+  if (bH && D.help) { const o = overlay('siiHelp', 'Aide');
+    bH.addEventListener('click', () => { frame(o, 'Aide', mk('div', { html: D.help }), () => { o.hidden = true; }); o.hidden = false; }); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.sii-ov').forEach(o => { o.hidden = true; }); });
+  /* thème commun */
+  const bT = document.getElementById('bThemeC'), native = D.native ? document.getElementById(D.native) : null;
+  const cur = () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const sync = () => { if (bT) { const d = cur() === 'dark'; bT.setAttribute('aria-pressed', d ? 'true' : 'false'); bT.title = d ? 'Passer en thème clair' : 'Passer en thème sombre'; } };
+  function setTheme(t) { if (native) { if (cur() !== t) native.click(); } else document.documentElement.setAttribute('data-theme', t);
+    store('sii-theme-raw', null); try { localStorage.setItem('sii-theme', t); } catch (e) { /* stockage indisponible */ } window.dispatchEvent(new Event('themechange')); sync(); }
+  if (bT) bT.addEventListener('click', () => setTheme(cur() === 'dark' ? 'light' : 'dark'));
+  let pref = null; try { pref = localStorage.getItem('sii-theme'); } catch (e) { /* stockage indisponible */ }
+  if (!pref && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) pref = 'dark';
+  if (pref && pref !== cur()) setTheme(pref); else sync();
+})();
+</script>
+</body></html>
