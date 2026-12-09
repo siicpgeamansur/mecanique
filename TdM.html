@@ -495,6 +495,9 @@ function mkRep(x, y, hN, vN, nN, out) {
   return s;
 }
 function mkWrap(w, hgt, body, label) {
+  /* les axes (traits mixtes) passent toujours derrière les pièces : on les place en tête du dessin */
+  const axes = body.match(/<line [^>]*stroke-dasharray="9 3 2 3"\/>/g) || [];
+  body = axes.join('') + body.replace(/<line [^>]*stroke-dasharray="9 3 2 3"\/>/g, '');
   return '<svg class="mksvg" viewBox="0 0 ' + w + ' ' + hgt + '" style="max-width:' + Math.round(w * 1.35) + 'px" role="img" aria-label="Schéma cinématique : ' + label + '">'
     + '<defs><marker id="mkar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="' + SC[0] + '"/></marker></defs>'
     + body + '</svg>';
@@ -545,8 +548,8 @@ const MK = {
   pg2: { titre: 'Deux pivots glissants d\'axes parallèles (A, z) et (C, z), C = A + x : liaison équivalente glissière de direction z', f: () => {
     const xA = 120, xC = 300, yb = 206, yS = 112;
     let s = mkRep(30, 66, 'x', 'z', 'y', false);
-    s += mkBati(xA, yb, -90, 0.1) + mkBati(xC, yb, -90, 0.1);
     s += mkAxe([xA, 22], [xA, yb + 8]) + mkAxe([xC, 22], [xC, yb + 8]);
+    s += mkBati(xA, yb, -90, 0.1) + mkBati(xC, yb, -90, 0.1);
     s += mkTige([[xA, yb], [xA, 30]], 0) + mkTige([[xC, yb], [xC, 30]], 0);
     s += mkBar([[xA + 9, yS], [xC - 9, yS]], 1) + mkBar([[(xA + xC) / 2, yS], [(xA + xC) / 2, yS - 40]], 1);
     s += mkPivGliss(xA, yS, 90, 1, 26) + mkPivGliss(xC, yS, 90, 1, 26);
