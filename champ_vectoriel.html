@@ -1,9 +1,172 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Champ d'un torseur</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier Champ d’un torseur — Mécanique · CPGE</title>
+<meta name="description" content="Visualisation 3D du champ des moments d’un torseur : glisseur, couple, torseur quelconque, axe central et pas ; cours et quiz corrigé.">
+<script>try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
+
+/* Mise en page : barre d'outils en haut, onglets d'ateliers, zone de travail blanche, panneau Activité à droite (feuille basse sur téléphone), vue Cours avec sommaire. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{
-  /* Mise en page : fenêtre de type GeoGebra. Vue Algèbre (champs de saisie, curseurs) à gauche, vue Graphique 3D à droite. Fond blanc assumé dans les deux thèmes. */
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--line:#b9bfc7;
+  --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;--run:#2e8b3a;
+  --node-stroke:#33475b;
+  --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;--violet:#7b4fc2;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;display:flex;flex-direction:column;min-height:0}
+.band{background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sm{padding:3px 8px;font-size:12px}
+:is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;padding:7px 14px;font-weight:500;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.work{flex:1;min-height:0;display:flex;gap:10px;padding-block:10px}
+#stage{flex:1;min-width:0;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#hint{flex:none;padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}
+#scroller{flex:1;min-height:0;overflow:auto}
+.phead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+.phead b{font-size:15px}
+.phead .sub{color:var(--muted);font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pbody{overflow:auto;padding:12px;flex:1;min-height:0}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--fg)}
+input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.small{font-size:12px;color:var(--muted);margin:0 0 9px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:60;max-width:90vw}
+#dlg{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlgbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:88%;display:flex;flex-direction:column}
+.dlgbox header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dlgbox header b{font-size:16px}
+.dlgbox .dbody{padding:14px 16px;overflow:auto}
+.dlgbox h3{margin:14px 0 4px;font-size:14px}.dlgbox p,.dlgbox li{margin:4px 0;font-size:13.5px}
+#act{flex:none;width:clamp(280px,24vw,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0;max-height:100%}
+#act .pbody{font-size:13.5px}
+.goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}
+.defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi p{margin:6px 0}
+.defi summary{cursor:pointer;font-weight:500;color:var(--accent-ink)}
+fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.opt input{margin-top:3px;width:auto;flex:none}
+.opt.good{background:rgba(30,122,46,.15)}.opt.bad{background:rgba(192,40,31,.15)}
+.why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+.score{font-weight:600;font-size:15px;margin:4px 0 8px}
+/* cours */
+#course{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.ctop,.cwrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--line);background:var(--bar)}
+.cwrap{flex:1;min-height:0;display:flex;gap:28px;padding-block:14px}
+.ctoc{flex:none;width:250px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.ctoc button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-left:3px solid transparent;background:transparent;cursor:pointer;font-size:13.5px}
+.ctoc button:hover{background:var(--panel2)}
+.ctoc button.on{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.ctoc-sel{display:none;margin:8px max(16px,env(safe-area-inset-left,0px)) 0;width:auto}
+.cbody{flex:1;min-width:0;overflow:auto;max-width:860px;padding-right:6px}
+.ckick{color:var(--muted);font-size:12.5px;margin:0}
+.cbody h2{font-size:26px;margin:2px 0 12px;text-wrap:balance}
+.cbody h3{font-size:16.5px;margin:22px 0 6px}
+.cbody p,.cbody li{font-size:14.5px;line-height:1.6}
+.cbody ul,.cbody ol{padding-left:22px}.cbody li{margin-bottom:4px}
+.cbody table{display:block;overflow-x:auto;max-width:100%}
+.ctable{border-collapse:collapse;font-size:13.5px;margin:8px 0 12px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.ctable th{background:var(--panel2);font-weight:600}
+.retain{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:9px 12px;margin:16px 0 6px;font-size:14px}
+.formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}
+pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;font-size:14px}.gloss dt{font-weight:600}.gloss dd{margin:0}
+.cpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 32px}
+/* ateliers */
+#ws{padding:16px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:980px}
+#ws h2{font-size:24px;margin:0 0 8px;text-wrap:balance}
+#ws h3{font-size:16.5px;margin:24px 0 6px}
+#ws p,#ws li{font-size:14.5px;line-height:1.55}
+#ws .small{font-size:12.5px}
+.opts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.opts .fld{margin:0}
+.opts input[type=range]{width:200px;max-width:100%}
+.opts input[type=text]{font-family:var(--font-mono);min-width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:14px;font-family:var(--font-mono);overflow-wrap:anywhere}
+.verdict{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:14px;background:var(--panel2);border:1px solid var(--line)}
+.verdict.yes{background:rgba(30,122,46,.15);border-color:var(--ok)}.verdict.no{background:rgba(192,40,31,.13);border-color:var(--bad)}.verdict.warn{background:rgba(154,91,0,.13);border-color:var(--warn)}
+.dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.dt{border-collapse:collapse;width:100%;font-size:13.5px}
+.dt th,.dt td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.dt thead th{background:var(--panel2);font-weight:600}
+.dt td.m{font-family:var(--font-mono);font-size:12.5px}
+.dt tr:last-child td{border-bottom:0}
+@media (max-width:820px){
+  .ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}
+  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:70%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .work{flex-direction:column;gap:8px}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s,background .12s}}
+/* --- charte commune SII : thème sombre, lien catalogue, vue Quiz, tracés --- */
+[data-theme="dark"]{
+  --bg:#14181d;--bar:#1d232a;--panel:#1a2026;--panel2:#232a32;--field:#11161b;--line:#3a434d;
+  --fg:#e8ebee;--muted:#9aa4ae;--accent:#5b9bd5;--accent-fg:#0d1620;--accent-soft:#1f3347;--accent-ink:#a9cdf0;--run:#5fbf6a;
+  --node-stroke:#a9b6c4;
+  --ok:#5fbf6a;--warn:#e0a040;--bad:#ef6b61;--violet:#b08cf0;
+  color-scheme:dark;
+}
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.qtag{font:500 11.5px var(--font-mono);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.plot{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px;margin:8px 0}
+.plot canvas{display:block;width:100%;height:320px}
+.leg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:2px 2px 6px}
+.leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.leg i.dash{border-top-style:dashed}
+.leg i.dot{width:8px;height:8px;border:0;border-radius:50%;vertical-align:0}
+.twocol{display:grid;grid-template-columns:minmax(250px,320px) 1fr;gap:16px;align-items:start}
+.twocol>.panelbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.panelbox h3{margin:2px 0 8px!important;font-size:14.5px!important}
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:13px;margin:5px 0;cursor:pointer}
+.chk input{margin-top:3px}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}.plot canvas{height:260px}.files .btn{padding:5px 8px}.brand small{display:block}}
+
+/* --- propre à cette page --- */
+.sim{
+  
   --paper:#ffffff;
   --ink:#1f1f28;
   --muted:#6a6a78;
@@ -21,8 +184,8 @@
   --font-math:"Cambria Math","STIX Two Math",Georgia,"Times New Roman",serif;
   color-scheme:light;
 }
-html,body{height:100%}
-body{
+.sim, .sim{height:100%}
+.sim{
   box-sizing:border-box;
   margin:0;
   background:var(--paper);
@@ -32,94 +195,121 @@ body{
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
 }
-*{box-sizing:border-box}
-.app{height:100%;min-height:560px;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--paper)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
-.brand{font-weight:600;font-size:15px}
-.formula{font-family:var(--font-math);font-style:italic;font-size:16px;color:var(--ink)}
-.formula b{font-style:normal;font-weight:400}
-.v{position:relative;display:inline-block}
-.v::before{content:"→";position:absolute;top:-.62em;left:.12em;font-size:.62em;font-style:normal;line-height:1}
-.body{flex:1;display:flex;min-height:0}
-.alg{width:350px;flex:none;overflow-y:auto;border-right:1px solid var(--line);background:var(--paper)}
-.view{flex:1;position:relative;min-width:0;min-height:0}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;background:#fff}
-canvas:focus-visible{outline:2px solid var(--ui);outline-offset:-2px}
+.sim *, .sim{box-sizing:border-box}
+.sim .app{height:100%;min-height:560px;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--paper)}
+.sim .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.sim .brand{font-weight:600;font-size:15px}
+.sim .formula{font-family:var(--font-math);font-style:italic;font-size:16px;color:var(--ink)}
+.sim .formula b{font-style:normal;font-weight:400}
+.sim .v{position:relative;display:inline-block}
+.sim .v::before{content:"→";position:absolute;top:-.62em;left:.12em;font-size:.62em;font-style:normal;line-height:1}
+.sim .body{flex:1;display:flex;min-height:0}
+.sim .alg{width:350px;flex:none;overflow-y:auto;border-right:1px solid var(--line);background:var(--paper)}
+.sim .view{flex:1;position:relative;min-width:0;min-height:0}
+.sim canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;background:#fff}
+.sim canvas:focus-visible{outline:2px solid var(--ui);outline-offset:-2px}
+.sim .sec{padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.sim .sec h2{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sim .seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.sim .seg button{font:inherit;font-size:13px;padding:7px 2px;border:0;border-right:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-width:0}
+.sim .seg button:last-child{border-right:0}
+.sim .seg button[aria-checked="true"]{background:var(--ui-soft);color:var(--ui);font-weight:600}
+.sim .seg button:hover{background:var(--soft)}
+.sim .seg button[aria-checked="true"]:hover{background:var(--ui-soft)}
+.sim .seg button:focus-visible{outline:2px solid var(--ui);outline-offset:-2px}
+.sim .desc{margin:8px 0 0;color:var(--muted);font-size:13px}
+.sim .item{padding:2px 0 4px}
+.sim .row{display:flex;align-items:center;gap:8px;min-height:34px}
+.sim .dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c,var(--ink));box-shadow:0 0 0 1px rgba(0,0,0,.15) inset}
+.sim .name{font-family:var(--font-math);font-style:italic;font-size:17px;min-width:16px}
+.sim .eq{color:var(--muted)}
+.sim .field{flex:1;min-width:0;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 8px;font:14px var(--font-ui);background:var(--paper);color:var(--ink)}
+.sim .field.num{flex:none;width:76px}
+.sim .field:focus{outline:2px solid var(--ui);outline-offset:-1px;border-color:var(--ui)}
+.sim .field.bad{border-color:var(--bad);background:#fff5f5}
+.sim .cap{margin:0 0 2px 20px;font-size:12px;color:var(--muted)}
+.sim .note{margin:4px 0 2px;font-size:13px;color:var(--muted)}
+.sim .unit{font-size:12px;color:var(--muted)}
+.sim .tor{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.sim .tn{font-family:var(--font-math);font-size:18px;white-space:nowrap}
+.sim .tn i{font-style:italic}
+.sim .mat{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;padding:4px 8px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;flex:1;min-width:0}
+.sim .mh{text-align:center;font-family:var(--font-math);font-style:italic;font-size:14px}
+.sim .mat .field{width:100%;min-width:0;text-align:center;padding:0 4px}
+.sim .slider{padding:0 0 4px}
+.sim input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:calc(100% - 20px);margin:0 0 0 20px;height:22px;background:transparent;cursor:pointer}
+.sim input[type=range]::-webkit-slider-runnable-track{height:3px;background:#c7c7d1;border-radius:2px}
+.sim input[type=range]::-moz-range-track{height:3px;background:#c7c7d1;border-radius:2px}
+.sim input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--c,var(--ui));border:2px solid #fff;box-shadow:0 0 0 1px var(--c,var(--ui));margin-top:-5.5px}
+.sim input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--c,var(--ui));border:2px solid #fff;box-shadow:0 0 0 1px var(--c,var(--ui))}
+.sim input[type=range]:focus-visible{outline:2px solid var(--ui);outline-offset:2px}
+.sim .res{display:grid;grid-template-columns:12px 64px 1fr;align-items:baseline;gap:8px;padding:4px 0}
+.sim .res .dot{align-self:center}
+.sim .res .lab{font-family:var(--font-math);font-style:italic;font-size:15px}
+.sim .res .val{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sim .kind{margin:8px 0 0;padding:8px 10px;background:var(--ui-soft);color:var(--ink);border-radius:4px;font-size:13px}
+.sim .kind strong{color:var(--ui)}
+.sim .chk{display:flex;align-items:center;gap:8px;min-height:30px;cursor:pointer}
+.sim .chk input{width:16px;height:16px;margin:0;accent-color:var(--ui)}
+.sim .sw{width:18px;height:3px;border-radius:2px;background:var(--c);flex:none}
+.sim .radios{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 4px}
+.sim .radios label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.sim .radios input{accent-color:var(--ui);margin:0}
+.sim .tools{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.sim .tools button{width:36px;height:36px;border:1px solid var(--line);border-radius:4px;background:rgba(255,255,255,.95);color:var(--ink);font:20px/1 var(--font-ui);cursor:pointer;display:grid;place-items:center;padding:0}
+.sim .tools button:hover{background:var(--soft)}
+.sim .tools button:focus-visible{outline:2px solid var(--ui);outline-offset:1px}
+.sim .legend{position:absolute;top:10px;left:10px;max-width:calc(100% - 70px);padding:8px 10px;background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:4px;font-size:13px;display:grid;gap:4px}
+.sim .legend div{display:flex;align-items:center;gap:8px}
+.sim .tip{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.85);padding:2px 6px;border-radius:3px;max-width:calc(100% - 20px)}
+@media (pointer:coarse){.sim .field, .sim .field.num{font-size:16px}}
+@media (max-width:820px){.sim, .sim{height:auto}
+.sim .app{height:auto;min-height:0}
+.sim .body{flex-direction:column}
+.sim .view{order:-1;flex:none;height:min(72vh,520px);min-height:340px}
+.sim .alg{width:auto;border-right:0;overflow:visible;border-top:0}}
+/* simulateur d'origine, encapsulé dans .sim */
+#ws.simws{max-width:none}
+.sim{background:transparent!important;padding:0!important;font-size:14.5px;--acc:var(--accent)}
+#ws .sim h2{font-size:12px;letter-spacing:.06em;margin:0 0 4px}
+#ws .sim h3{font-size:14px;margin:0 0 6px}
+#ws .sim p,#ws .sim li{font-size:inherit;line-height:1.5}
 
-.sec{padding:12px 14px 10px;border-bottom:1px solid var(--line)}
-.sec h2{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.seg button{font:inherit;font-size:13px;padding:7px 2px;border:0;border-right:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-width:0}
-.seg button:last-child{border-right:0}
-.seg button[aria-checked="true"]{background:var(--ui-soft);color:var(--ui);font-weight:600}
-.seg button:hover{background:var(--soft)}
-.seg button[aria-checked="true"]:hover{background:var(--ui-soft)}
-.seg button:focus-visible{outline:2px solid var(--ui);outline-offset:-2px}
-.desc{margin:8px 0 0;color:var(--muted);font-size:13px}
-.item{padding:2px 0 4px}
-.row{display:flex;align-items:center;gap:8px;min-height:34px}
-.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c,var(--ink));box-shadow:0 0 0 1px rgba(0,0,0,.15) inset}
-.name{font-family:var(--font-math);font-style:italic;font-size:17px;min-width:16px}
-.eq{color:var(--muted)}
-.field{flex:1;min-width:0;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 8px;font:14px var(--font-ui);background:var(--paper);color:var(--ink)}
-.field.num{flex:none;width:76px}
-.field:focus{outline:2px solid var(--ui);outline-offset:-1px;border-color:var(--ui)}
-.field.bad{border-color:var(--bad);background:#fff5f5}
-.cap{margin:0 0 2px 20px;font-size:12px;color:var(--muted)}
-.note{margin:4px 0 2px;font-size:13px;color:var(--muted)}
-.unit{font-size:12px;color:var(--muted)}
+.sim{--font-ui:var(--font-ui)}
+#ws .sim.app{height:auto;min-height:620px}
+.sim .alg{max-height:none}
+[data-theme="dark"] .sim{--paper:#1a2026;--ink:#e8ebee;--muted:#9aa4ae;--line:#3a434d;--soft:#232a32;--ui:#a99cf5;--ui-soft:#2f2c52;--res:#6ea8ff;--mom:#ff7a70;--axisc:#5fbf6a;--grid:#2c343d;--axis:#aeb6bf;color-scheme:dark}
+[data-theme="dark"] .sim .legend,[data-theme="dark"] .sim .tip,[data-theme="dark"] .sim .tools button{background:rgba(26,32,38,.92)}
+[data-theme="dark"] .sim .bad{background:#3a1f1e}
 
-.tor{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
-.tn{font-family:var(--font-math);font-size:18px;white-space:nowrap}
-.tn i{font-style:italic}
-.mat{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;padding:4px 8px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;flex:1;min-width:0}
-.mh{text-align:center;font-family:var(--font-math);font-style:italic;font-size:14px}
-.mat .field{width:100%;min-width:0;text-align:center;padding:0 4px}
-.slider{padding:0 0 4px}
-input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:calc(100% - 20px);margin:0 0 0 20px;height:22px;background:transparent;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:3px;background:#c7c7d1;border-radius:2px}
-input[type=range]::-moz-range-track{height:3px;background:#c7c7d1;border-radius:2px}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--c,var(--ui));border:2px solid #fff;box-shadow:0 0 0 1px var(--c,var(--ui));margin-top:-5.5px}
-input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--c,var(--ui));border:2px solid #fff;box-shadow:0 0 0 1px var(--c,var(--ui))}
-input[type=range]:focus-visible{outline:2px solid var(--ui);outline-offset:2px}
-
-.res{display:grid;grid-template-columns:12px 64px 1fr;align-items:baseline;gap:8px;padding:4px 0}
-.res .dot{align-self:center}
-.res .lab{font-family:var(--font-math);font-style:italic;font-size:15px}
-.res .val{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.kind{margin:8px 0 0;padding:8px 10px;background:var(--ui-soft);color:var(--ink);border-radius:4px;font-size:13px}
-.kind strong{color:var(--ui)}
-
-.chk{display:flex;align-items:center;gap:8px;min-height:30px;cursor:pointer}
-.chk input{width:16px;height:16px;margin:0;accent-color:var(--ui)}
-.sw{width:18px;height:3px;border-radius:2px;background:var(--c);flex:none}
-.radios{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 4px}
-.radios label{display:flex;align-items:center;gap:6px;cursor:pointer}
-.radios input{accent-color:var(--ui);margin:0}
-
-.tools{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
-.tools button{width:36px;height:36px;border:1px solid var(--line);border-radius:4px;background:rgba(255,255,255,.95);color:var(--ink);font:20px/1 var(--font-ui);cursor:pointer;display:grid;place-items:center;padding:0}
-.tools button:hover{background:var(--soft)}
-.tools button:focus-visible{outline:2px solid var(--ui);outline-offset:1px}
-.legend{position:absolute;top:10px;left:10px;max-width:calc(100% - 70px);padding:8px 10px;background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:4px;font-size:13px;display:grid;gap:4px}
-.legend div{display:flex;align-items:center;gap:8px}
-.tip{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.85);padding:2px 6px;border-radius:3px;max-width:calc(100% - 20px)}
-
-@media (pointer:coarse){.field,.field.num{font-size:16px}}
-@media (max-width:820px){
-  html,body{height:auto}
-  .app{height:auto;min-height:0}
-  .body{flex-direction:column}
-  .view{order:-1;flex:none;height:min(72vh,520px);min-height:340px}
-  .alg{width:auto;border-right:0;overflow:visible;border-top:0}
-}
 </style>
-
-<div class="app">
-  <header class="bar">
-    <div class="brand">Champ d'un torseur</div>
-    <div class="formula" aria-label="Moment en B égal moment en A plus BA vectoriel R"><span class="v">M</span><sub>B</sub> = <span class="v">M</span><sub>A</sub> + <span class="v">BA</span> <b>∧</b> <span class="v">R</span></div>
-  </header>
+</head>
+<body>
+<div id="app">
+  <header class="band"><div class="inner row">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 22V8M4 22h14" stroke="var(--muted)" stroke-width="1.4"/><path d="M8 18l10-10" stroke="#1565c0" stroke-width="2"/><path d="M14 8l4 0 0 4" fill="none" stroke="#1565c0" stroke-width="2"/><path d="M12 20l6-2" stroke="#d93a2b" stroke-width="2"/></svg><span>Atelier Champ d’un torseur <small>Mécanique · CPGE</small></span></div>
+    <span class="spacer"></span>
+    <div class="files">
+      <a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a>
+      <button class="btn" id="bAct" type="button" aria-pressed="false">Activité</button>
+      <button class="btn" id="bCourse" type="button" aria-pressed="false">Cours</button>
+      <button class="btn" id="bQuiz" type="button" aria-pressed="false">Quiz</button>
+      <button class="btn" id="bHelp" type="button">Aide</button>
+      <button class="btn icon" id="bTheme" type="button" aria-pressed="false" aria-label="Thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </div></header>
+  <div class="band" id="modes"><div class="inner row"><div class="seg" id="wsSeg" role="tablist" aria-label="Ateliers"></div></div></div>
+  <main class="inner work" id="work">
+    <section id="stage"><div id="hint"></div><div id="scroller"><div id="ws"></div></div></section>
+    <aside id="act" hidden aria-label="Activité"></aside>
+  </main>
+  <section id="course" hidden aria-label="Cours"></section>
+  <section id="quiz" hidden aria-label="Quiz"></section>
+</div>
+<div id="dlg" hidden></div>
+<div id="toast" hidden></div>
+<div id="hold" hidden><div class="app sim keep">
+  
 
   <div class="body">
     <aside class="alg" aria-label="Algèbre">
@@ -189,9 +379,10 @@ input[type=range]:focus-visible{outline:2px solid var(--ui);outline-offset:2px}
       <div class="tip">Glisser pour tourner, molette pour zoomer. Longueurs des flèches plafonnées.</div>
     </main>
   </div>
-</div>
-
+</div></div>
 <script>
+(function(){
+
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
@@ -204,9 +395,10 @@ const norm=a=>Math.hypot(a[0],a[1],a[2]);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const ZERO=[0,0,0];
 
-const cs=getComputedStyle(document.documentElement);
-const cv_=n=>cs.getPropertyValue(n).trim();
-const COL={res:cv_('--res')||'#1565c0',mom:cv_('--mom')||'#d93a2b',axisc:cv_('--axisc')||'#2e8b57',grid:cv_('--grid')||'#e8e8ee',axis:cv_('--axis')||'#55555f',ui:cv_('--ui')||'#6557d2',muted:cv_('--muted')||'#6a6a78'};
+const COL={};
+function readCOL(){const cs=getComputedStyle(document.querySelector('.sim')||document.documentElement);const cv_=n=>cs.getPropertyValue(n).trim();
+ Object.assign(COL,{res:cv_('--res')||'#1565c0',mom:cv_('--mom')||'#d93a2b',axisc:cv_('--axisc')||'#2e8b57',grid:cv_('--grid')||'#e8e8ee',axis:cv_('--axis')||'#55555f',ui:cv_('--ui')||'#6557d2',muted:cv_('--muted')||'#6a6a78',paper:cv_('--paper')||'#fff',ink:cv_('--ink')||'#111'});}
+readCOL();
 
 /* ---------- état ---------- */
 /* Le torseur est défini par R, M(A) et le point A. Sa nature se déduit des valeurs. */
@@ -454,7 +646,7 @@ function fieldPoints(){
 function draw(){
   if(!W||!H) return;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=COL.paper;ctx.fillRect(0,0,W,H);
   const t=eff();
 
   /* sol z = 0 */
@@ -494,7 +686,7 @@ function draw(){
   }
   {
     const a=proj(t.A);
-    ctx.fillStyle=COL.axisc;ctx.strokeStyle='#fff';ctx.lineWidth=2;
+    ctx.fillStyle=COL.axisc;ctx.strokeStyle=COL.paper;ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(a[0],a[1],5,0,Math.PI*2);ctx.fill();ctx.stroke();
     label('A',a[0]+12,a[1]+11,COL.axisc,18,true);
   }
@@ -524,7 +716,7 @@ function draw(){
   if(S.showR){const e=add(P,disp(t.R,3.5));arrow(P,e,COL.res,3,12);if(nR>1e-12)labelAtTip('R',P,e,COL.res);}
   if(S.showM){const e=add(P,disp(MP,3.5));arrow(P,e,COL.mom,3,12);if(norm(MP)>1e-12)labelAtTip('M',P,e,COL.mom);}
   const pp=proj(P);
-  ctx.fillStyle='#111';ctx.strokeStyle='#fff';ctx.lineWidth=2;
+  ctx.fillStyle=COL.ink;ctx.strokeStyle=COL.paper;ctx.lineWidth=2;
   ctx.beginPath();ctx.arc(pp[0],pp[1],5,0,Math.PI*2);ctx.fill();ctx.stroke();
   label('P',pp[0]-12,pp[1]-11,'#111',18,true);
 }
@@ -555,7 +747,245 @@ $('b-zout').addEventListener('click',()=>{S.zoom=clamp(S.zoom/1.2,0.4,3);draw();
 $('b-home').addEventListener('click',()=>{S.az=-2.0;S.el=0.5;S.zoom=1;draw();});
 
 update(null);
+window.addEventListener('themechange',()=>{readCOL();draw();});
+})();
+
 })();
 </script>
+<script>
 
-</body></html>
+const PAGE = {
+  key: 'atelier-champ-torseur-v1',
+  courseTitle: 'Cours : champ des moments d’un torseur',
+  quizTitle: 'Torseurs et champ des moments',
+  quizIntro: 'Six questions sur la formule de changement de point, les torseurs particuliers et l’axe central.',
+  help: '<p>Visualisation 3D du champ des moments d’un torseur (mécanique, modélisation des actions et des mouvements) : glisseur, couple, torseur quelconque, axe central et pas. Glissez dans la vue pour la faire tourner, molette pour zoomer.</p>'
+};
+const WORKSHOPS = [{ id: 'champ', title: 'Champ d’un torseur', hint: 'Choisir le type de torseur, régler R, M(A) et le point P : champ des moments en 3D et axe central.',
+  mount: root => { root.classList.add('simws'); root.append(h('h2', null, 'Champ des moments d’un torseur'),
+    h('p', { html: 'Le moment d’un torseur change d’un point à l’autre selon la relation de changement de point <b>M(B) = M(A) + BA ∧ R</b>, alors que la résultante R est la même partout.' }), $('#hold .sim'));
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); } }];
+const qa = (q, o, a, w) => ({ q, o, a, w });
+const ACT = { champ: {
+  title: 'Champ d’un torseur', level: 'Niveau 2 · Analyser', time: '30 min', course: 'transport',
+  goal: 'Visualiser la relation de changement de point et reconnaître glisseur, couple et torseur quelconque.',
+  steps: ['Choisissez un glisseur. Déplacez P : où le moment est-il nul ? Que représente cet ensemble de points ?', 'Choisissez un couple : le moment dépend-il du point ? Vérifiez avec la relation de changement de point.', 'Choisissez un torseur mixte : repérez l’axe central Δ. Comment est le moment sur Δ par rapport à R ?', 'Éloignez P de Δ : comment évolue ‖M(P)‖ ? Retrouvez la relation avec la distance d(P, Δ).', 'Vérifiez que R · M est le même en tout point (invariant scalaire).'],
+  defi: { q: 'R = (0 ; 0 ; 10) N et M(A) = (0 ; 0 ; 2) N·m, avec A à l’origine. Que vaut le pas du torseur ? Où est l’axe central ?', a: 'p = R · M(A) / ‖R‖² = 20/100 = <b>0,2 m</b>. M(A) est colinéaire à R : A est sur l’axe central, qui est <b>l’axe (A, z)</b>.' },
+  qcm: [qa('Un glisseur a un moment nul :', ['en un seul point', 'en tout point de son axe central', 'nulle part', 'partout'], 1, 'Pour un glisseur, R ≠ 0 et R · M = 0 : le moment est nul sur l’axe central.'), qa('Pour un couple (R = 0) :', ['le moment est nul partout', 'le moment est le même en tout point', 'le moment est proportionnel à la distance', 'il existe un axe central'], 1, 'M(B) = M(A) + BA ∧ 0 = M(A).')] } };
+const COURSE = [
+  { id: 'definition', t: 'Torseur et changement de point', h: '<p>Un torseur est défini par sa <b>résultante</b> R (identique en tout point) et son <b>moment</b> en un point A, M(A). Le moment en tout autre point se déduit par la relation de changement de point :</p>'
+    + '<div class="formula">M(B) = M(A) + BA ∧ R</div><p>Le champ des moments est donc un champ <b>équiprojectif</b> : pour tous points A et B, M(A) · AB = M(B) · AB.</p>' },
+  { id: 'invariants', t: 'Invariants', h: '<ul><li>La résultante R (invariant vectoriel).</li><li>Le produit scalaire R · M(A), indépendant de A (invariant scalaire), car (BA ∧ R) · R = 0.</li></ul>'
+    + '<p>Si R ≠ 0, on définit le <b>pas</b> du torseur : p = R · M(A) / ‖R‖².</p>' },
+  { id: 'particuliers', t: 'Torseurs particuliers', h: '<table class="ctable"><thead><tr><th>Torseur</th><th>Condition</th><th>Propriété</th></tr></thead><tbody>'
+    + '<tr><td>Nul</td><td>R = 0 et M = 0</td><td>moment nul partout</td></tr>'
+    + '<tr><td>Couple</td><td>R = 0, M ≠ 0</td><td>moment identique en tout point</td></tr>'
+    + '<tr><td>Glisseur</td><td>R ≠ 0 et R · M = 0</td><td>moment nul sur une droite (l’axe central), parallèle à R</td></tr>'
+    + '<tr><td>Quelconque</td><td>R · M ≠ 0</td><td>somme d’un glisseur et d’un couple</td></tr></tbody></table>'
+    + '<p>Exemples : l’action d’une liaison sphérique parfaite est un glisseur passant par son centre ; un moteur exerce un couple.</p>' },
+  { id: 'transport', t: 'Axe central', h: '<p>Si R ≠ 0, l’<b>axe central</b> Δ est l’ensemble des points où le moment est colinéaire à R. Il est parallèle à R et passe par le point I défini par :</p>'
+    + '<div class="formula">AI = R ∧ M(A) / ‖R‖²</div>'
+    + '<p>Sur Δ, le moment est minimal et vaut p·R. En un point P à la distance d de l’axe, ‖M(P)‖² = ‖p·R‖² + (d·‖R‖)².</p>'
+    + '<div class="retain">Pour un glisseur, le moment est nul sur l’axe central : c’est la droite d’action de la force.</div>' }
+];
+const QUIZ = [
+  qa('La relation de changement de point s’écrit :', ['M(B) = M(A) + AB ∧ R', 'M(B) = M(A) + BA ∧ R', 'M(B) = M(A) + R ∧ BA', 'M(B) = M(A) · BA'], 1, 'M(B) = M(A) + BA ∧ R (ou, de façon équivalente, M(A) + R ∧ AB).'),
+  qa('Lequel est un invariant du torseur ?', ['M(A)', 'R · M(A)', '‖M(A)‖', 'A'], 1, '(BA ∧ R) · R = 0, donc R · M(B) = R · M(A).'),
+  qa('R ≠ 0 et R · M(A) = 0 : le torseur est :', ['un couple', 'un glisseur', 'nul', 'quelconque'], 1, 'Invariant scalaire nul et résultante non nulle : glisseur.'),
+  qa('L’action d’une liaison sphérique parfaite de centre O est, en O :', ['un couple', 'un glisseur de moment nul en O', 'un torseur nul', 'un torseur quelconque'], 1, 'Une sphérique parfaite ne transmet pas de moment en son centre.'),
+  qa('R = (0 ; 0 ; 5) et M(O) = (0 ; 0 ; 10). Le pas vaut :', ['0,5', '2', '5', '50'], 1, 'p = R · M / ‖R‖² = 50/25 = 2.'),
+  qa('Pour un couple, l’axe central :', ['passe par l’origine', 'n’est pas défini', 'est parallèle à M', 'est l’axe z'], 1, 'L’axe central n’existe que si R ≠ 0.')
+];
+
+/* ===================== CHARTE COMMUNE SII — moteur des pages =====================
+   La page définit PAGE, WORKSHOPS, ACT, COURSE et QUIZ ; ce moteur gère le bandeau
+   (Catalogue, Activité, Cours, Quiz, Aide, thème), les ateliers, le panneau Activité,
+   la vue Cours et la vue Quiz. */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  kids.flat(Infinity).forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+function isSmall() { try { return window.matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, 2200); }
+
+/* ---- thème clair / sombre (choix mémorisé pour tout le site) ---- */
+const THEME_KEY = 'sii-theme';
+function themeCur() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+function themeSet(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* stockage indisponible */ }
+  const b = $('#bTheme');
+  if (b) { b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); b.title = t === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'; }
+  window.dispatchEvent(new Event('themechange'));
+}
+
+/* ---- ateliers ---- */
+const UI = { cur: WORKSHOPS[0].id };
+const AS = { key: WORKSHOPS[0].id, tab: 'steps', open: false, st: lsGet(PAGE.key + '-act', {}), arm: null };
+const CS = { open: false, id: COURSE[0].id };
+const QS = { open: false, st: lsGet(PAGE.key + '-quiz', { a: {}, checked: false, shown: false }) };
+/* éléments persistants (.keep) : remis de côté dans #hold avant de vider un conteneur, jamais détruits */
+function stash(box) { box.querySelectorAll('.keep').forEach(k => $('#hold').append(k)); }
+function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
+function renderSeg() {
+  const seg = $('#wsSeg'); seg.innerHTML = '';
+  WORKSHOPS.forEach((w, i) => seg.append(h('button', { type: 'button', role: 'tab', 'aria-pressed': w.id === UI.cur ? 'true' : 'false', 'aria-selected': w.id === UI.cur ? 'true' : 'false', onclick: () => gotoWs(w.id) }, (i + 1) + '. ' + w.title)));
+}
+function mountWs() {
+  const w = wsById(UI.cur), root = $('#ws');
+  $('#hint').textContent = w.hint;
+  stash(root);
+  root.innerHTML = '';
+  w.mount(root);
+  const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
+}
+function gotoWs(id) {
+  const old = wsById(UI.cur); if (old.leave) old.leave();
+  closeViews();
+  UI.cur = id; AS.key = id; AS.tab = 'steps';
+  renderSeg(); mountWs(); renderAct();
+}
+/* une seule vue plein écran à la fois : Cours ou Quiz */
+function closeViews() { if (CS.open) { CS.open = false; renderCourse(); } if (QS.open) { QS.open = false; renderQuiz(); } }
+
+/* ---- QCM partagé (Activité et Quiz) ---- */
+function qcmBlock(list, s, save, rerender, tags) {
+  const frag = h('div'), show = s.checked || s.shown, n = list.length;
+  list.forEach((q, i) => {
+    const fs = h('fieldset', { class: 'q' }, h('legend', null, (i + 1) + '. ', h('span', { html: q.q }), tags && q.c ? h('span', { class: 'qtag' }, q.c) : null));
+    q.o.forEach((o, j) => {
+      const good = show && j === q.a, bad = s.checked && !s.shown && s.a[i] === j && j !== q.a;
+      const inp = h('input', { type: 'radio', name: (tags ? 'qz' : 'qa') + i, checked: show && s.shown ? j === q.a : s.a[i] === j, disabled: show });
+      inp.addEventListener('change', () => { s.a[i] = j; save(); rerender(); });
+      fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+    });
+    if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why', html: (miss ? 'Sans réponse. ' : '') + q.w })); }
+    frag.append(fs);
+  });
+  const done = Object.keys(s.a).length, score = list.filter((q, i) => s.a[i] === q.a).length;
+  frag.append(h('p', { class: 'small' }, s.shown ? 'Réponses affichées.' : s.checked ? '' : done + ' réponse(s) sur ' + n + '.'));
+  if (s.checked && !s.shown) frag.append(h('p', { class: 'score' }, 'Score : ' + score + ' / ' + n));
+  const row = h('div', { class: 'files' });
+  if (!show) row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => { s.checked = true; save(); rerender(); } }, 'Corriger'));
+  row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; save(); rerender(); } }, 'Afficher les réponses'));
+  if (show) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.a = {}; s.checked = false; s.shown = false; save(); rerender(); } }, 'Recommencer'));
+  frag.append(row);
+  return frag;
+}
+
+/* ---- panneau Activité ---- */
+function actSave() { lsSet(PAGE.key + '-act', AS.st); }
+function actState() { return AS.st[AS.key] || (AS.st[AS.key] = { a: {}, checked: false, shown: false }); }
+function renderAct() {
+  const box = $('#act'), btn = $('#bAct');
+  btn.setAttribute('aria-pressed', AS.open ? 'true' : 'false'); btn.classList.toggle('pri', AS.open);
+  box.hidden = !AS.open;
+  if (!AS.open) { box.innerHTML = ''; return; }
+  const oldB = box.querySelector('.pbody'), tag = AS.key + '|' + AS.tab, keep = oldB && box.dataset.k === tag ? oldB.scrollTop : 0;
+  box.dataset.k = tag; box.innerHTML = '';
+  const a = ACT[AS.key];
+  const close = h('button', { class: 'btn sm', type: 'button', onclick: () => { AS.open = false; renderAct(); } }, 'Fermer');
+  box.append(h('div', { class: 'phead' }, h('b', null, 'Activité'), h('span', { class: 'sub' }, a.title), close));
+  box.append(h('div', { class: 'tabs', role: 'tablist' },
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'steps' ? 'true' : 'false', onclick: () => { AS.tab = 'steps'; renderAct(); } }, 'Consignes'),
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'qcm' ? 'true' : 'false', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Questions (' + a.qcm.length + ')')));
+  const body = h('div', { class: 'pbody' });
+  if (AS.tab === 'steps') {
+    body.append(h('p', { class: 'small' }, a.level + ' · environ ' + a.time), h('div', { class: 'goal' }, h('b', null, 'Objectif. '), h('span', { html: a.goal })));
+    body.append(h('ol', { class: 'steps' }, a.steps.map(s => h('li', { html: s }))));
+    if (a.defi) body.append(h('div', { class: 'defi' }, h('b', null, 'Défi'), h('p', { html: a.defi.q }), h('details', null, h('summary', null, 'Voir la réponse'), h('p', { html: a.defi.a }))));
+    if (a.course) body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => openCourse(a.course) }, 'Voir le cours : ' + courseSection(a.course).t)));
+    body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: ev => {
+      const b = ev.currentTarget;
+      if (!AS.arm) { b.textContent = 'Confirmer ? Les réglages seront effacés'; AS.arm = setTimeout(() => { b.textContent = 'Recommencer l’atelier'; AS.arm = null; }, 3500); return; }
+      clearTimeout(AS.arm); AS.arm = null; const w = wsById(UI.cur); if (w.reset) w.reset(); mountWs(); renderAct(); } }, 'Recommencer l’atelier')));
+    body.append(h('p', null, h('button', { class: 'btn pri', type: 'button', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Passer aux questions')));
+  } else body.append(qcmBlock(a.qcm, actState(), actSave, renderAct, false));
+  box.append(body); body.scrollTop = keep;
+}
+
+/* ---- vue Cours ---- */
+function courseSection(id) { return COURSE.find(s => s.id === id) || COURSE[0]; }
+function renderCourse() {
+  const box = $('#course'), btn = $('#bCourse');
+  btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
+  box.hidden = !CS.open; syncWork();
+  stash(box);
+  if (!CS.open) { box.innerHTML = ''; return; }
+  box.innerHTML = '';
+  const cur = courseSection(CS.id), idx = COURSE.indexOf(cur), go = id => { CS.id = id; renderCourse(); };
+  const nav = h('nav', { class: 'ctoc', 'aria-label': 'Sommaire du cours' }, COURSE.map((s, i) => h('button', { type: 'button', class: s.id === cur.id ? 'on' : '', 'aria-current': s.id === cur.id ? 'true' : 'false', onclick: () => go(s.id) }, (i + 1) + '. ' + s.t)));
+  const sel = h('select', { class: 'ctoc-sel', 'aria-label': 'Choisir une section', onchange: e => go(e.target.value) }, COURSE.map((s, i) => h('option', { value: s.id, selected: s.id === cur.id }, (i + 1) + '. ' + s.t)));
+  const art = h('article', { class: 'cbody' });
+  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { html: cur.h || '' }));
+  if (cur.keep) art.append($('#hold ' + cur.keep));   /* section interactive conservée telle quelle */
+  art.append(h('div', { class: 'cpn' },
+    idx > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => go(COURSE[idx - 1].id) }, '← ' + COURSE[idx - 1].t) : h('span'),
+    idx < COURSE.length - 1 ? h('button', { class: 'btn pri', type: 'button', onclick: () => go(COURSE[idx + 1].id) }, COURSE[idx + 1].t + ' →') : h('span')));
+  box.append(h('div', { class: 'ctop' }, h('b', null, PAGE.courseTitle), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { CS.open = false; renderCourse(); } }, 'Retour à l’atelier')),
+    sel, h('div', { class: 'cwrap' }, nav, art));
+  if (cur.after) cur.after(art);
+}
+function openCourse(id) { if (QS.open) { QS.open = false; renderQuiz(); } if (id) CS.id = id; CS.open = true; renderCourse(); }
+
+/* ---- vue Quiz (QCM de synthèse de la page) ---- */
+function quizSave() { lsSet(PAGE.key + '-quiz', QS.st); }
+function renderQuiz() {
+  const box = $('#quiz'), btn = $('#bQuiz');
+  btn.setAttribute('aria-pressed', QS.open ? 'true' : 'false'); btn.classList.toggle('pri', QS.open);
+  box.hidden = !QS.open; syncWork();
+  if (!QS.open) { box.innerHTML = ''; return; }
+  const keep = box.querySelector('.qwrap') ? box.querySelector('.qwrap').scrollTop : 0;
+  box.innerHTML = '';
+  const body = h('div', { class: 'qbody' }, h('p', { class: 'ckick' }, 'Quiz de synthèse · ' + QUIZ.length + ' questions'), h('h2', null, PAGE.quizTitle || 'Quiz'),
+    PAGE.quizIntro ? h('p', { class: 'small', html: PAGE.quizIntro }) : null);
+  body.append(qcmBlock(QUIZ, QS.st, quizSave, renderQuiz, true));
+  const wrap = h('div', { class: 'qwrap' }, body);
+  box.append(h('div', { class: 'ctop' }, h('b', null, 'Quiz'), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { QS.open = false; renderQuiz(); } }, 'Retour à l’atelier')), wrap);
+  wrap.scrollTop = keep;
+}
+function syncWork() {
+  const full = CS.open || QS.open;
+  $('#work').hidden = full; $('#modes').hidden = full;
+  if (!full) { const w = wsById(UI.cur); if (w.show) w.show(); }
+}
+
+/* ---- aide ---- */
+function closeDlg() { $('#dlg').hidden = true; $('#dlg').innerHTML = ''; }
+function openDlg(title, body) {
+  const d = $('#dlg'); d.innerHTML = ''; d.hidden = false;
+  d.append(h('div', { class: 'dlgbox', role: 'dialog', 'aria-label': title }, h('header', null, h('b', null, title), h('button', { class: 'btn sm', type: 'button', onclick: closeDlg }, 'Fermer')), h('div', { class: 'dbody' }, body)));
+  d.onclick = ev => { if (ev.target === d) closeDlg(); };
+}
+const HELP_COMMON = '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre sous le titre.</li>'
+  + '<li><b>Activité</b> : consignes guidées, un défi et quelques questions corrigées pour l’atelier en cours.</li>'
+  + '<li><b>Cours</b> : le cours complet, section par section.</li>'
+  + '<li><b>Quiz</b> : un QCM de synthèse sur toute la page, avec correction.</li>'
+  + '<li>Le bouton ☾ / ☀ bascule entre thème clair et thème sombre ; <b>← Catalogue</b> ramène à la liste de toutes les pages.</li></ul>'
+  + '<h3>Vos données</h3><p>Vos réponses et le thème choisi sont mémorisés dans ce navigateur uniquement.</p>';
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
+$('#bAct').addEventListener('click', () => { closeViews(); AS.open = !AS.open; renderAct(); });
+$('#bCourse').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } else openCourse(); });
+$('#bQuiz').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } QS.open = !QS.open; renderQuiz(); });
+$('#bHelp').addEventListener('click', () => openDlg('Aide', h('div', { html: PAGE.help + HELP_COMMON })));
+$('#bTheme').addEventListener('click', () => themeSet(themeCur() === 'dark' ? 'light' : 'dark'));
+(function init() { themeSet(themeCur()); AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); renderQuiz(); })();
+
+</script>
+</body>
+</html>
