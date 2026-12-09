@@ -437,10 +437,10 @@ function searchPairs(p1, p2, Nt) {
 
 /* ============ SCHÉMAS CINÉMATIQUES GLOBAUX DES MÉCANISMES ============
    Conventions du package LaTeX sii-cinematique : bâti 0 gris hachuré, solides 1 bleu, 2 vert,
-   3 rouge, 4 orange ; points, axes et vecteurs des liaisons en rose (couleur « geo »).
+   3 rouge, 4 orange ; noms des points et vecteurs en rose (couleur « geo ») ; tous les axes et traits mixtes en gris pâle.
    On trace d'abord les barres des solides, puis les symboles de liaison par-dessus (fond blanc).
    Coordonnées en pixels, y vers le bas ; les angles sont donnés dans le sens trigonométrique. */
-const SC = { 0: '#5f5f5f', 1: '#005ac8', 2: '#009141', 3: '#d22323', 4: '#e67d00', geo: '#c2185b' };
+const SC = { 0: '#5f5f5f', 1: '#005ac8', 2: '#009141', 3: '#d22323', 4: '#e67d00', geo: '#c2185b', axe: '#a0a5ab' };   /* axe : tous les traits mixtes, gris pâle */
 const SCT = { 0: '#ececec', 1: '#e0ebf8', 2: '#e0f2e8', 3: '#fae5e5', 4: '#fcefe0' };
 const mkf = n => Math.round(n * 10) / 10;
 const mkP = (x, y, a, r) => [x + r * Math.cos(a * Math.PI / 180), y - r * Math.sin(a * Math.PI / 180)];
@@ -474,12 +474,12 @@ function mkRotule(x, y, a, s1, s2) {
   return mkG(x, y, a, '<path d="M' + mkf(p1[0]) + ' ' + mkf(p1[1]) + ' A11.5 11.5 0 0 0 ' + mkf(p2[0]) + ' ' + mkf(p2[1]) + '" fill="none" stroke="' + SC[s1] + '" stroke-width="2.4" stroke-linecap="round"/>'
     + '<circle cx="0" cy="0" r="7" fill="#fff" stroke="' + SC[s2] + '" stroke-width="2.4"/>');
 }
-/* éléments géométriques (rose) : nom d'un point, axe en trait mixte */
+/* éléments géométriques : nom d'un point (rose), axe en trait mixte (gris pâle, comme tous les traits mixtes) */
 function mkPt(x, y, t, anchor) { return '<text x="' + mkf(x) + '" y="' + mkf(y) + '" fill="' + SC.geo + '" font-size="13" font-style="italic" font-weight="600" text-anchor="' + (anchor || 'middle') + '">' + t + '</text>'; }
-function mkAxe(a, b, col) { return '<line x1="' + mkf(a[0]) + '" y1="' + mkf(a[1]) + '" x2="' + mkf(b[0]) + '" y2="' + mkf(b[1]) + '" stroke="' + (col || SC.geo) + '" stroke-width="1.3" stroke-dasharray="9 3 2 3"/>'; }
+function mkAxe(a, b, col) { return '<line x1="' + mkf(a[0]) + '" y1="' + mkf(a[1]) + '" x2="' + mkf(b[0]) + '" y2="' + mkf(b[1]) + '" stroke="' + (col || SC.axe) + '" stroke-width="1.3" stroke-dasharray="9 3 2 3"/>'; }
 /* direction d'une glissière (horizontale, en y) : trait mixte gris, interrompu au droit du rectangle
-   et tracé sous la tige, pour ne pas être confondu avec l'axe (rose) d'un pivot glissant */
-function mkDirGliss(x0, x1, xg, y) { return mkAxe([x0, y], [xg - 24, y], '#9aa0a6') + mkAxe([xg + 24, y], [x1, y], '#9aa0a6'); }
+   et tracé sous la tige, pour ne pas être confondu avec l'axe d'un pivot glissant */
+function mkDirGliss(x0, x1, xg, y) { return mkAxe([x0, y], [xg - 24, y]) + mkAxe([xg + 24, y], [x1, y]); }
 /* numéro de solide */
 function mkNum(x, y, s) { return '<text x="' + mkf(x) + '" y="' + mkf(y) + '" fill="' + SC[s] + '" font-size="14" font-weight="700" text-anchor="middle">' + s + '</text>'; }
 /* repère : h = nom du vecteur horizontal (vers la droite), v = vertical (vers le haut), n = normal (sortant si out) */
@@ -521,9 +521,9 @@ const MK = {
     const O = [120, 186], A = [120, 96], A2 = [190, 96], B = [300, 52], E = [380, 112];
     let s = mkRep(30, 70, 'x', 'z', 'y', false);
     s += mkBar([[O[0] - 8, O[1] - 22], [O[0] - 36, O[1] - 22]], 0) + mkBati(O[0] - 36, O[1] - 22, -90, 26);
+    s += mkAxe([O[0], O[1] + 16], [O[0], O[1] - 60]);
     s += mkTige([[O[0], O[1] + 4], A], 1) + mkBar([A, A2], 1) + mkBar([A2, B], 2) + mkBar([B, E], 3) + mkBar([[E[0] - 10, E[1] + 10], [E[0] + 10, E[1] - 10]], 3);
     s += mkPivCote(O[0], O[1] - 22, 90, 0, 1) + mkPivot(A2[0], A2[1], 2) + mkPivot(B[0], B[1], 3);
-    s += mkAxe([O[0], O[1] + 4], [O[0], O[1] - 60]);
     s += mkPt(O[0] + 14, O[1] + 2, 'O', 'start') + mkPt(A2[0] - 2, A2[1] + 22, 'A') + mkPt(B[0] + 2, B[1] - 13, 'B');
     s += mkNum(104, 120, 1) + mkNum(238, 64, 2) + mkNum(352, 72, 3) + mkNum(84, 214, 0);
     return mkWrap(420, 230, s, 'bras de robot à 3 pivots');
@@ -532,10 +532,10 @@ const MK = {
     const O = [80, 186], T = [80, 92], G = [220, 92], B = [300, 92], E = [360, 40];
     let s = mkRep(30, 66, 'x', 'z', 'y', false);
     s += mkBar([[O[0] - 8, O[1] - 22], [O[0] - 36, O[1] - 22]], 0) + mkBati(O[0] - 36, O[1] - 22, -90, 26);
+    s += mkAxe([O[0], O[1] + 16], [O[0], O[1] - 60]);
     s += mkDirGliss(150, 286, G[0], G[1]);   /* sous la tige, prolongement visible seulement */
     s += mkTige([[O[0], O[1] + 4], T, [270, 92]], 1) + mkBar([[G[0], G[1]], [G[0], 130], [B[0], 130], [B[0], B[1] + 11]], 2) + mkBar([B, E], 3);
     s += mkPivCote(O[0], O[1] - 22, 90, 0, 1) + mkGliss(G[0], G[1], 0, 2) + mkRotule(B[0], B[1], 40, 2, 3);
-    s += mkAxe([O[0], O[1] + 4], [O[0], O[1] - 60]) 
     s += mkPt(O[0] + 14, O[1] + 2, 'O', 'start') + mkPt(B[0] + 16, B[1] + 6, 'B', 'start');
     s += mkNum(66, 118, 1) + mkNum(258, 148, 2) + mkNum(346, 72, 3) + mkNum(44, 214, 0);
     return mkWrap(400, 230, s, 'chaîne pivot, glissière, sphérique');
@@ -546,10 +546,10 @@ const MK = {
     const xA = 120, xC = 300, yb = 206, yS = 112;
     let s = mkRep(30, 66, 'x', 'z', 'y', false);
     s += mkBati(xA, yb, -90, 0.1) + mkBati(xC, yb, -90, 0.1);
+    s += mkAxe([xA, 22], [xA, yb + 8]) + mkAxe([xC, 22], [xC, yb + 8]);
     s += mkTige([[xA, yb], [xA, 30]], 0) + mkTige([[xC, yb], [xC, 30]], 0);
     s += mkBar([[xA + 9, yS], [xC - 9, yS]], 1) + mkBar([[(xA + xC) / 2, yS], [(xA + xC) / 2, yS - 40]], 1);
     s += mkPivGliss(xA, yS, 90, 1, 26) + mkPivGliss(xC, yS, 90, 1, 26);
-    s += mkAxe([xA, 22], [xA, yb + 8]) + mkAxe([xC, 22], [xC, yb + 8]);
     s += mkPt(xA - 14, yS + 4, 'A', 'end') + mkPt(xC + 14, yS + 4, 'C', 'start');
     s += mkNum((xA + xC) / 2 + 14, yS - 24, 1) + mkNum(xA - 16, 186, 0);
     s += '<line x1="' + xA + '" y1="' + (yb + 22) + '" x2="' + xC + '" y2="' + (yb + 22) + '" stroke="' + SC.geo + '" stroke-width="1.2" marker-start="url(#mkar)" marker-end="url(#mkar)"/>'
@@ -563,6 +563,7 @@ function mkPorte(v) {
   let s = mkRep(30, 230, 'x', 'z', 'y', false);
   s += '<line x1="' + xW + '" y1="22" x2="' + xW + '" y2="218" stroke="' + SC[0] + '" stroke-width="2.4"/>';
   for (let y = 26; y <= 214; y += 8) s += '<line x1="' + xW + '" y1="' + y + '" x2="' + (xW - 7) + '" y2="' + (y + 6) + '" stroke="' + SC[0] + '" stroke-width="1.2"/>';
+  s += mkAxe([xA, 16], [xA, 226]);
   s += '<polygon points="' + (xA + 30) + ',36 300,36 300,204 ' + (xA + 30) + ',204" fill="' + SCT[1] + '" stroke="' + SC[1] + '" stroke-width="3.2" stroke-linejoin="round"/>';
   if (v === 'pivot') {
     s += mkTige([[xA, 40], [xA, 200]], 1) + mkBar([[xA, 52], [xA + 30, 52]], 1) + mkBar([[xA, 188], [xA + 30, 188]], 1);
@@ -573,7 +574,6 @@ function mkPorte(v) {
     s += mkBar([[xA, yA], [xA + 30, yA]], 1) + mkBar([[xA, yB], [xA + 30, yB]], 1);
     s += mkRotule(xA, yA, 0, 0, 1) + mkRotule(xA, yB, 0, 0, 1);
   }
-  s += mkAxe([xA, 16], [xA, 226]);
   s += mkPt(xA - 14, yA - 12, 'A', 'end') + mkPt(xA - 14, yB - 12, 'B', 'end');
   s += mkNum(230, 126, 1) + mkNum(xW - 22, 120, 0);
   return mkWrap(340, 250, s, v === 'pivot' ? 'porte sur deux pivots coaxiaux' : 'solide sur deux sphériques');
