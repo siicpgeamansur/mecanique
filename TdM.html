@@ -162,20 +162,20 @@ pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2)
 .skrow .card p{margin:6px 0 0}
 .skthumb{margin-bottom:6px}
 
-/* --- schémas cinématiques de la fiche (bleu = solide 1, rouge = solide 2, vert = point et vecteurs) --- */
+/* --- schémas cinématiques de la fiche, couleurs du package sii-cinematique (bleu = solide 1, vert = solide 2, rose = point et vecteurs) --- */
 .sk2{width:100%;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:6px}
-.sk2 .t{stroke:#1f5fd1;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sk2 .t{stroke:#005ac8;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .sk2 .wf{fill:#fff;stroke:none}
-.sk2 .tt{stroke:#1f5fd1;stroke-width:1.9;fill:none;stroke-linecap:round}
-.sk2 .tk{stroke:#1f5fd1;stroke-width:3.4;fill:none;stroke-linecap:round}
-.sk2 .tw{stroke:#1f5fd1;stroke-width:2.4;fill:#fff;stroke-linejoin:round}
-.sk2 .o{stroke:#d62828;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.sk2 .ow{stroke:#d62828;stroke-width:2.4;fill:#fff;stroke-linejoin:round}
-.sk2 .bl{stroke:#17913c;stroke-width:1.6;fill:none;stroke-linecap:round}
-.sk2 .blf,.sk2 .bld{fill:#17913c;stroke:none}
-.sk2 .vh2{stroke:#17913c;stroke-width:1.2;fill:none}
-.sk2 .vt{font:italic 600 13px 'Times New Roman',Georgia,serif;fill:#17913c}
-.sk2 .pt2{font:500 13px var(--font-ui);fill:#17913c}
+.sk2 .tt{stroke:#005ac8;stroke-width:1.9;fill:none;stroke-linecap:round}
+.sk2 .tk{stroke:#005ac8;stroke-width:3.4;fill:none;stroke-linecap:round}
+.sk2 .tw{stroke:#005ac8;stroke-width:2.4;fill:#fff;stroke-linejoin:round}
+.sk2 .o{stroke:#009141;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sk2 .ow{stroke:#009141;stroke-width:2.4;fill:#fff;stroke-linejoin:round}
+.sk2 .bl{stroke:#c2185b;stroke-width:1.6;fill:none;stroke-linecap:round}
+.sk2 .blf,.sk2 .bld{fill:#c2185b;stroke:none}
+.sk2 .vh2{stroke:#c2185b;stroke-width:1.2;fill:none}
+.sk2 .vt{font:italic 600 13px 'Times New Roman',Georgia,serif;fill:#c2185b}
+.sk2 .pt2{font:500 13px var(--font-ui);fill:#c2185b}
 .sklegend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0 10px;align-items:center}
 .sklegend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
 .skmode{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
@@ -184,8 +184,15 @@ body[data-sk="both"] .skrow{grid-template-columns:repeat(auto-fit,minmax(340px,1
 body[data-sk="both"] .liaison-pair{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
 body[data-sk="both"] #li-grid,body[data-sk="both"] .cards.skcards{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
 body[data-sk="2d"] #li-grid,body[data-sk="2d"] .cards.skcards{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.gsvg .gn.gn1{fill:#fff;stroke:#1f5fd1;stroke-width:2.4}
-.gsvg .gn.gn2{fill:#fff;stroke:#d62828;stroke-width:2.4}
+.gsvg .gn.gn1{fill:#fff;stroke:#005ac8;stroke-width:2.4}
+.gsvg .gn.gn2{fill:#fff;stroke:#009141;stroke-width:2.4}
+/* --- schémas cinématiques globaux des mécanismes (schéma + graphe côte à côte) --- */
+.mkrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:8px 0 12px;align-items:start}
+.mkcell{margin:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel)}
+.mkcell figcaption{font-size:13px;margin:0 0 6px}
+.mkcell .gsvg{border:0;margin:4px auto}
+.mksvg{width:100%;height:auto;display:block;margin:0 auto;background:#fff;border-radius:6px;font-family:var(--font-ui)}
+.mkcap{font-size:12px;color:var(--muted);margin:6px 0 0}
 
 /* --- atelier 8 : intérêt des systèmes hyperstatiques --- */
 .hyfig{margin:8px 0 6px}
@@ -428,6 +435,152 @@ function searchPairs(p1, p2, Nt) {
 }
 /*ENGINE-END*/
 
+/* ============ SCHÉMAS CINÉMATIQUES GLOBAUX DES MÉCANISMES ============
+   Conventions du package LaTeX sii-cinematique : bâti 0 gris hachuré, solides 1 bleu, 2 vert,
+   3 rouge, 4 orange ; points, axes et vecteurs des liaisons en rose (couleur « geo »).
+   On trace d'abord les barres des solides, puis les symboles de liaison par-dessus (fond blanc).
+   Coordonnées en pixels, y vers le bas ; les angles sont donnés dans le sens trigonométrique. */
+const SC = { 0: '#5f5f5f', 1: '#005ac8', 2: '#009141', 3: '#d22323', 4: '#e67d00', geo: '#c2185b' };
+const SCT = { 0: '#ececec', 1: '#e0ebf8', 2: '#e0f2e8', 3: '#fae5e5', 4: '#fcefe0' };
+const mkf = n => Math.round(n * 10) / 10;
+const mkP = (x, y, a, r) => [x + r * Math.cos(a * Math.PI / 180), y - r * Math.sin(a * Math.PI / 180)];
+function mkG(x, y, a, s) { return '<g transform="translate(' + mkf(x) + ' ' + mkf(y) + ') rotate(' + mkf(-a) + ')">' + s + '</g>'; }
+function mkBar(pts, s, w) {
+  return '<polyline points="' + pts.map(p => mkf(p[0]) + ',' + mkf(p[1])).join(' ') + '" fill="none" stroke="' + SC[s] + '" stroke-width="' + (w || 3.6) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+}
+function mkTige(pts, s) { return mkBar(pts, s, 2.6); }
+/* bâti : tige de longueur len, trait et hachures, orienté par a (−90 = hachures en bas) */
+function mkBati(x, y, a, len) {
+  let s = '<line x1="0" y1="0" x2="' + len + '" y2="0" stroke="' + SC[0] + '" stroke-width="2.4"/>'
+    + '<line x1="' + len + '" y1="-15" x2="' + len + '" y2="15" stroke="' + SC[0] + '" stroke-width="2.4"/>';
+  for (let k = -11; k <= 17; k += 5.5) s += '<line x1="' + len + '" y1="' + k + '" x2="' + (len + 6.5) + '" y2="' + (k - 6) + '" stroke="' + SC[0] + '" stroke-width="1.2"/>';
+  return mkG(x, y, a, s);
+}
+/* pivot d'axe perpendiculaire à la figure : cercle */
+function mkPivot(x, y, s) { return '<circle cx="' + mkf(x) + '" cy="' + mkf(y) + '" r="6.5" fill="#fff" stroke="' + SC[s] + '" stroke-width="2.4"/>'; }
+/* pivot d'axe dans la figure : rectangle (solide 1) + butées (arbre, solide 2) */
+function mkPivCote(x, y, a, s1, s2) {
+  return mkG(x, y, a, '<rect x="-16" y="-8" width="32" height="16" fill="#fff" stroke="' + SC[s1] + '" stroke-width="2.4"/>'
+    + '<line x1="-23" y1="-11" x2="-23" y2="11" stroke="' + SC[s2] + '" stroke-width="2.4"/><line x1="23" y1="-11" x2="23" y2="11" stroke="' + SC[s2] + '" stroke-width="2.4"/>'
+    + '<line x1="-16" y1="0" x2="16" y2="0" stroke="' + SC[s2] + '" stroke-width="2.6"/>');
+}
+/* glissière vue de côté : rectangle plein du solide 1 (la tige du solide 2 est tracée avant) */
+function mkGliss(x, y, a, s1) { return mkG(x, y, a, '<rect x="-19" y="-9" width="38" height="18" fill="#fff" stroke="' + SC[s1] + '" stroke-width="2.4"/>'); }
+/* pivot glissant vue de côté : rectangle non rempli, la tige reste visible */
+function mkPivGliss(x, y, a, s1, half) { return mkG(x, y, a, '<rect x="' + -half + '" y="-8" width="' + 2 * half + '" height="16" fill="none" stroke="' + SC[s1] + '" stroke-width="2.4"/>'); }
+/* sphérique : sphère (solide 2) dans une coupelle (solide 1), a = direction de sortie du solide 2 */
+function mkRotule(x, y, a, s1, s2) {
+  const p1 = mkP(0, 0, 100, 11.5), p2 = mkP(0, 0, 260, 11.5);
+  return mkG(x, y, a, '<path d="M' + mkf(p1[0]) + ' ' + mkf(p1[1]) + ' A11.5 11.5 0 0 0 ' + mkf(p2[0]) + ' ' + mkf(p2[1]) + '" fill="none" stroke="' + SC[s1] + '" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<circle cx="0" cy="0" r="7" fill="#fff" stroke="' + SC[s2] + '" stroke-width="2.4"/>');
+}
+/* éléments géométriques (rose) : nom d'un point, axe en trait mixte */
+function mkPt(x, y, t, anchor) { return '<text x="' + mkf(x) + '" y="' + mkf(y) + '" fill="' + SC.geo + '" font-size="13" font-style="italic" font-weight="600" text-anchor="' + (anchor || 'middle') + '">' + t + '</text>'; }
+function mkAxe(a, b) { return '<line x1="' + mkf(a[0]) + '" y1="' + mkf(a[1]) + '" x2="' + mkf(b[0]) + '" y2="' + mkf(b[1]) + '" stroke="' + SC.geo + '" stroke-width="1.3" stroke-dasharray="9 3 2 3"/>'; }
+/* numéro de solide */
+function mkNum(x, y, s) { return '<text x="' + mkf(x) + '" y="' + mkf(y) + '" fill="' + SC[s] + '" font-size="14" font-weight="700" text-anchor="middle">' + s + '</text>'; }
+/* repère : h = nom du vecteur horizontal (vers la droite), v = vertical (vers le haut), n = normal (sortant si out) */
+function mkRep(x, y, hN, vN, nN, out) {
+  const ar = (x2, y2) => '<line x1="' + x + '" y1="' + y + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + SC[0] + '" stroke-width="1.6" marker-end="url(#mkar)"/>';
+  let s = ar(x + 30, y) + ar(x, y - 30)
+    + '<text x="' + (x + 34) + '" y="' + (y + 4) + '" font-size="12" font-style="italic" fill="' + SC[0] + '">' + hN + '</text>'
+    + '<text x="' + (x - 3) + '" y="' + (y - 34) + '" font-size="12" font-style="italic" fill="' + SC[0] + '">' + vN + '</text>'
+    + '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="#fff" stroke="' + SC[0] + '" stroke-width="1.3"/>';
+  s += out ? '<circle cx="' + x + '" cy="' + y + '" r="1.4" fill="' + SC[0] + '"/>'
+    : '<path d="M' + (x - 3) + ' ' + (y - 3) + 'L' + (x + 3) + ' ' + (y + 3) + 'M' + (x - 3) + ' ' + (y + 3) + 'L' + (x + 3) + ' ' + (y - 3) + '" stroke="' + SC[0] + '" stroke-width="1.1"/>';
+  s += '<text x="' + (x - 8) + '" y="' + (y + 15) + '" font-size="12" font-style="italic" fill="' + SC[0] + '" text-anchor="end">' + nN + '</text>';
+  return s;
+}
+function mkWrap(w, hgt, body, label) {
+  return '<svg class="mksvg" viewBox="0 0 ' + w + ' ' + hgt + '" style="max-width:' + Math.round(w * 1.35) + 'px" role="img" aria-label="Schéma cinématique : ' + label + '">'
+    + '<defs><marker id="mkar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="' + SC[0] + '"/></marker></defs>'
+    + body + '</svg>';
+}
+/* Bielle-manivelle plane : variante 'P' (pivots en A et B) ou 'S' (sphériques en A et B) */
+function mkBielle(v) {
+  const O = [70, 150], A = [118, 92], B = [292, 150], G = [350, 150], E = [410, 150];
+  const ang = Math.atan2(-(B[1] - A[1]), B[0] - A[0]) * 180 / Math.PI;
+  let s = mkRep(26, 58, 'x', 'y', 'z', true);
+  s += mkBati(O[0], O[1], -90, 22) + mkBati(G[0], G[1] + 9, -90, 14);
+  s += mkBar([O, A], 1) + mkBar([A, B], 2) + mkTige([B, E], 3);
+  s += mkGliss(G[0], G[1], 0, 0) + mkPivot(O[0], O[1], 1);
+  if (v === 'S') s += mkRotule(A[0], A[1], ang, 1, 2) + mkRotule(B[0], B[1], ang + 180, 3, 2);
+  else s += mkPivot(A[0], A[1], 2) + mkPivot(B[0], B[1], 3);
+  s += mkPt(O[0] - 16, O[1] - 6, 'O') + mkPt(A[0] - 14, A[1] - 8, 'A') + mkPt(B[0], B[1] - 16, 'B');
+  s += mkNum(82, 112, 1) + mkNum(212, 108, 2) + mkNum(392, 138, 3) + mkNum(40, 190, 0);
+  s += mkAxe([G[0] - 40, G[1]], [E[0] + 14, E[1]]);
+  return mkWrap(440, 200, s, v === 'S' ? 'bielle-manivelle avec sphériques en A et B' : 'bielle-manivelle à 3 pivots et une glissière');
+}
+const MK = {
+  bm: { titre: 'Bielle-manivelle plane : pivots d\'axes (O, z), (A, z), (B, z) et glissière de direction x', f: () => mkBielle('P') },
+  bms: { titre: 'Bielle-manivelle : pivot (O, z), sphériques de centres A et B, glissière de direction x', f: () => mkBielle('S') },
+  robot: { titre: 'Bras de robot, vue dans le plan (x, z) : pivot d\'axe (O, z), pivots d\'axes (A, y) et (B, y) perpendiculaires à la figure', f: () => {
+    const O = [120, 186], A = [120, 96], A2 = [190, 96], B = [300, 52], E = [380, 112];
+    let s = mkRep(30, 70, 'x', 'z', 'y', false);
+    s += mkBar([[O[0] - 8, O[1] - 22], [O[0] - 36, O[1] - 22]], 0) + mkBati(O[0] - 36, O[1] - 22, -90, 26);
+    s += mkTige([[O[0], O[1] + 4], A], 1) + mkBar([A, A2], 1) + mkBar([A2, B], 2) + mkBar([B, E], 3) + mkBar([[E[0] - 10, E[1] + 10], [E[0] + 10, E[1] - 10]], 3);
+    s += mkPivCote(O[0], O[1] - 22, 90, 0, 1) + mkPivot(A2[0], A2[1], 2) + mkPivot(B[0], B[1], 3);
+    s += mkAxe([O[0], O[1] + 4], [O[0], O[1] - 60]);
+    s += mkPt(O[0] + 14, O[1] + 2, 'O', 'start') + mkPt(A2[0] - 2, A2[1] + 22, 'A') + mkPt(B[0] + 2, B[1] - 13, 'B');
+    s += mkNum(104, 120, 1) + mkNum(238, 64, 2) + mkNum(352, 72, 3) + mkNum(84, 214, 0);
+    return mkWrap(420, 230, s, 'bras de robot à 3 pivots');
+  } },
+  pgs: { titre: 'Chaîne pivot (O, z), glissière de direction x, sphérique de centre B, vue dans le plan (x, z)', f: () => {
+    const O = [80, 186], T = [80, 92], G = [220, 92], B = [300, 92], E = [360, 40];
+    let s = mkRep(30, 66, 'x', 'z', 'y', false);
+    s += mkBar([[O[0] - 8, O[1] - 22], [O[0] - 36, O[1] - 22]], 0) + mkBati(O[0] - 36, O[1] - 22, -90, 26);
+    s += mkTige([[O[0], O[1] + 4], T, [270, 92]], 1) + mkBar([[G[0], G[1]], [G[0], 130], [B[0], 130], [B[0], B[1] + 11]], 2) + mkBar([B, E], 3);
+    s += mkPivCote(O[0], O[1] - 22, 90, 0, 1) + mkGliss(G[0], G[1], 0, 2) + mkRotule(B[0], B[1], 40, 2, 3);
+    s += mkAxe([O[0], O[1] + 4], [O[0], O[1] - 60]) + mkAxe([150, 92], [280, 92]);
+    s += mkPt(O[0] + 14, O[1] + 2, 'O', 'start') + mkPt(B[0] + 16, B[1] + 6, 'B', 'start');
+    s += mkNum(66, 118, 1) + mkNum(258, 148, 2) + mkNum(346, 72, 3) + mkNum(44, 214, 0);
+    return mkWrap(400, 230, s, 'chaîne pivot, glissière, sphérique');
+  } },
+  porte: { titre: 'Porte sur deux charnières : pivots coaxiaux d\'axes (A, z) et (B, z), B = A + z', f: () => mkPorte('pivot') },
+  sph2: { titre: 'Deux sphériques de centres A et B, B = A + z : liaison équivalente pivot d\'axe (A, z)', f: () => mkPorte('sph') },
+  pg2: { titre: 'Deux pivots glissants d\'axes parallèles (A, z) et (C, z), C = A + x : liaison équivalente glissière de direction z', f: () => {
+    const xA = 120, xC = 300, yb = 206, yS = 112;
+    let s = mkRep(30, 66, 'x', 'z', 'y', false);
+    s += mkBati(xA, yb, -90, 0.1) + mkBati(xC, yb, -90, 0.1);
+    s += mkTige([[xA, yb], [xA, 30]], 0) + mkTige([[xC, yb], [xC, 30]], 0);
+    s += mkBar([[xA + 9, yS], [xC - 9, yS]], 1) + mkBar([[(xA + xC) / 2, yS], [(xA + xC) / 2, yS - 40]], 1);
+    s += mkPivGliss(xA, yS, 90, 1, 26) + mkPivGliss(xC, yS, 90, 1, 26);
+    s += mkAxe([xA, 22], [xA, yb + 8]) + mkAxe([xC, 22], [xC, yb + 8]);
+    s += mkPt(xA - 14, yS + 4, 'A', 'end') + mkPt(xC + 14, yS + 4, 'C', 'start');
+    s += mkNum((xA + xC) / 2 + 14, yS - 24, 1) + mkNum(xA - 16, 186, 0);
+    s += '<line x1="' + xA + '" y1="' + (yb + 22) + '" x2="' + xC + '" y2="' + (yb + 22) + '" stroke="' + SC.geo + '" stroke-width="1.2" marker-start="url(#mkar)" marker-end="url(#mkar)"/>'
+      + mkPt((xA + xC) / 2, yb + 18, 'entraxe');
+    return mkWrap(400, 240, s, 'deux pivots glissants non coaxiaux');
+  } }
+};
+/* porte (ou solide) relié au mur par deux liaisons sur l'axe vertical x = 130 */
+function mkPorte(v) {
+  const xA = 130, yA = 176, yB = 64, xW = 60;
+  let s = mkRep(30, 230, 'x', 'z', 'y', false);
+  s += '<line x1="' + xW + '" y1="22" x2="' + xW + '" y2="218" stroke="' + SC[0] + '" stroke-width="2.4"/>';
+  for (let y = 26; y <= 214; y += 8) s += '<line x1="' + xW + '" y1="' + y + '" x2="' + (xW - 7) + '" y2="' + (y + 6) + '" stroke="' + SC[0] + '" stroke-width="1.2"/>';
+  s += '<polygon points="' + (xA + 30) + ',36 300,36 300,204 ' + (xA + 30) + ',204" fill="' + SCT[1] + '" stroke="' + SC[1] + '" stroke-width="3.2" stroke-linejoin="round"/>';
+  if (v === 'pivot') {
+    s += mkTige([[xA, 40], [xA, 200]], 1) + mkBar([[xA, 52], [xA + 30, 52]], 1) + mkBar([[xA, 188], [xA + 30, 188]], 1);
+    s += mkBar([[xW, yA], [xA - 9, yA]], 0) + mkBar([[xW, yB], [xA - 9, yB]], 0);
+    s += mkPivCote(xA, yA, 90, 0, 1) + mkPivCote(xA, yB, 90, 0, 1);
+  } else {
+    s += mkBar([[xW, yA], [xA - 9, yA]], 0) + mkBar([[xW, yB], [xA - 9, yB]], 0);
+    s += mkBar([[xA, yA], [xA + 30, yA]], 1) + mkBar([[xA, yB], [xA + 30, yB]], 1);
+    s += mkRotule(xA, yA, 0, 0, 1) + mkRotule(xA, yB, 0, 0, 1);
+  }
+  s += mkAxe([xA, 16], [xA, 226]);
+  s += mkPt(xA - 14, yA - 12, 'A', 'end') + mkPt(xA - 14, yB - 12, 'B', 'end');
+  s += mkNum(230, 126, 1) + mkNum(xW - 22, 120, 0);
+  return mkWrap(340, 250, s, v === 'pivot' ? 'porte sur deux pivots coaxiaux' : 'solide sur deux sphériques');
+}
+/* bloc « schéma + graphe » côte à côte */
+function mkFig(key, graphHtml, cap) {
+  const m = MK[key];
+  return '<div class="mkrow"><figure class="mkcell"><figcaption><b>Schéma cinématique</b></figcaption>' + m.f() + '<p class="mkcap">' + m.titre + '</p></figure>'
+    + '<figure class="mkcell"><figcaption><b>Graphe des liaisons</b>' + (cap ? ' ' + cap : '') + '</figcaption>' + graphHtml + '</figure></div>';
+}
+
 /* ============ GRAPHES DE LIAISONS (SVG) ============ */
 function graphDraw(g, cap) {
   let s = '';
@@ -446,22 +599,27 @@ function graphDraw(g, cap) {
     s += '<text class="gl" x="' + Math.round(lx) + '" y="' + Math.round(ly) + '" text-anchor="' + an + '">' + e.t + '</text>';
   });
   g.nodes.forEach(n => {
-    if (n.g) s += '<circle class="gr" cx="' + n.x + '" cy="' + n.y + '" r="19.5"/>';
-    s += '<circle class="gn' + (n.c ? ' ' + n.c : '') + '" cx="' + n.x + '" cy="' + n.y + '" r="15"/><text class="gt" x="' + n.x + '" y="' + (n.y + 4.5) + '">' + n.l + '</text>';
+    if (n.g && n.s === undefined) s += '<circle class="gr" cx="' + n.x + '" cy="' + n.y + '" r="19.5"/>';
+    const st = n.s !== undefined ? ' style="fill:' + SCT[n.s] + ';stroke:' + SC[n.s] + ';stroke-width:2.2"' : '';
+    const tt = n.s !== undefined ? ' style="fill:' + SC[n.s] + '"' : '';
+    if (n.g && n.s !== undefined) s += '<circle class="gr" cx="' + n.x + '" cy="' + n.y + '" r="19.5" style="stroke:' + SC[n.s] + '"/>';
+    s += '<circle class="gn' + (n.c ? ' ' + n.c : '') + '" cx="' + n.x + '" cy="' + n.y + '" r="15"' + st + '/><text class="gt" x="' + n.x + '" y="' + (n.y + 4.5) + '"' + tt + '>' + n.l + '</text>';
   });
   return '<svg class="gsvg" viewBox="0 0 ' + g.w + ' ' + g.h + '" style="max-width:' + Math.round(g.w * 1.5) + 'px" role="img" aria-label="' + (cap || 'Graphe des liaisons') + '">' + s + '</svg>';
 }
 /* chaîne (liaisons en série) : labels = étiquettes des arcs, de 0 à n */
-function graphChain(labels) {
+function graphChain(labels, s0) {   /* s0 = 0 : nœuds numérotés à partir du bâti 0, couleurs des solides */
   const n = labels.length, step = 170, nodes = [], edges = [];
-  for (let i = 0; i <= n; i++) nodes.push({ x: 40 + i * step, y: 46, l: String(i + 1), g: i === 0, c: i === 0 ? 'gn1' : (i === n ? 'gn2' : '') });
+  for (let i = 0; i <= n; i++) nodes.push(s0 === 0 ? { x: 40 + i * step, y: 46, l: String(i), g: i === 0, s: Math.min(i, 4) }
+    : { x: 40 + i * step, y: 46, l: String(i + 1), g: i === 0, c: i === 0 ? 'gn1' : (i === n ? 'gn2' : '') });
   labels.forEach((t, i) => edges.push({ a: i, b: i + 1, t: t }));
   return graphDraw({ w: 80 + n * step, h: 92, nodes: nodes, edges: edges }, 'Graphe des liaisons en série : ' + labels.join(', '));
 }
 /* liaisons en parallèle : plusieurs arcs entre les solides 0 et 1 */
-function graphPar(labels) {
+function graphPar(labels, s0) {     /* s0 = 0 : bâti 0 et solide 1, couleurs des solides */
   const k = labels.length, bends = k === 1 ? [0] : k === 2 ? [-34, 34] : [-44, 0, 44];
-  const nodes = [{ x: 44, y: 66, l: '1', g: true, c: 'gn1' }, { x: 266, y: 66, l: '2', c: 'gn2' }];
+  const nodes = s0 === 0 ? [{ x: 44, y: 66, l: '0', g: true, s: 0 }, { x: 266, y: 66, l: '1', s: 1 }]
+    : [{ x: 44, y: 66, l: '1', g: true, c: 'gn1' }, { x: 266, y: 66, l: '2', c: 'gn2' }];
   const edges = labels.map((t, i) => ({ a: 0, b: 1, t: t, bend: bends[i] || 0 }));
   return graphDraw({ w: 310, h: 132, nodes: nodes, edges: edges }, 'Graphe des liaisons en parallèle : ' + labels.join(', '));
 }
@@ -469,7 +627,7 @@ function graphPar(labels) {
 function ringGraph(l01, l12, l23, l30) {
   return {
     w: 380, h: 190,
-    nodes: [{ x: 60, y: 40, l: '0', g: true }, { x: 320, y: 40, l: '1' }, { x: 320, y: 150, l: '2' }, { x: 60, y: 150, l: '3' }],
+    nodes: [{ x: 60, y: 40, l: '0', g: true, s: 0 }, { x: 320, y: 40, l: '1', s: 1 }, { x: 320, y: 150, l: '2', s: 2 }, { x: 60, y: 150, l: '3', s: 3 }],
     edges: [
       { a: 0, b: 1, t: l01 },
       { a: 1, b: 2, t: l12, lo: [-10, 4], an: 'end' },
@@ -480,7 +638,7 @@ function ringGraph(l01, l12, l23, l30) {
 }
 function lineGraph(labels) {   /* chaîne ouverte tracée à plat, pour les exemples */
   const n = labels.length, step = 150, nodes = [], edges = [];
-  for (let i = 0; i <= n; i++) nodes.push({ x: 40 + i * step, y: 46, l: String(i), g: i === 0 });
+  for (let i = 0; i <= n; i++) nodes.push({ x: 40 + i * step, y: 46, l: String(i), g: i === 0, s: Math.min(i, 4) });
   labels.forEach((t, i) => edges.push({ a: i, b: i + 1, t: t }));
   return { w: 80 + n * step, h: 92, nodes: nodes, edges: edges };
 }
@@ -497,7 +655,7 @@ function skPath(cls, pts, close, fill) {
   return '<path class="' + cls + '"' + (fill ? ' fill="' + fill + '"' : '') + ' d="M' + pts.map(p => skf(p[0]) + ' ' + skf(p[1])).join('L') + (close ? 'Z' : '') + '"/>';
 }
 function skLine(cls, a, b) { return skPath(cls, [a, b], false); }
-function skArrow(a, b) {            /* flèche verte de a vers b */
+function skArrow(a, b) {            /* flèche rose (élément géométrique) de a vers b */
   const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n, hx = b[0] - ux * 11, hy = b[1] - uy * 11;
   return skLine('bl', a, [hx, hy]) + '<path class="blf" d="M' + skf(b[0]) + ' ' + skf(b[1]) + 'L' + skf(hx - uy * 4.6) + ' ' + skf(hy + ux * 4.6) + 'L' + skf(hx + uy * 4.6) + ' ' + skf(hy - ux * 4.6) + 'Z"/>';
 }
@@ -701,8 +859,8 @@ SKV.encastrement = {
 };
 const SKNAME = { encastrement: 'Encastrement', pivot: 'Pivot', glissiere: 'Glissière', helicoidale: 'Hélicoïdale', pivotglissant: 'Pivot glissant', doigt: 'Sphérique à doigt', spherique: 'Sphérique', appuiplan: 'Appui plan (plane)', spherecyl: 'Sphère-cylindre', cylindreplan: 'Cylindre-plan', sphereplan: 'Sphère-plan' };
 function skLegend() {
-  return '<div class="sklegend"><span><i style="border-color:#1f5fd1"></i>solide 1 (référence, bâti)</span><span><i style="border-color:#d62828"></i>solide 2 (solide mobile)</span>'
-    + '<span><i style="border-color:#17913c"></i>point et vecteurs de la liaison : <b>un axe = un point + un vecteur</b></span></div>';
+  return '<div class="sklegend"><span><i style="border-color:#005ac8"></i>solide 1 (référence, bâti)</span><span><i style="border-color:#009141"></i>solide 2 (solide mobile)</span>'
+    + '<span><i style="border-color:#c2185b"></i>point et vecteurs de la liaison : <b>un axe = un point + un vecteur</b></span></div>';
 }
 /* maxw : largeur maximale en px ; pt : point imposé (ex. 'B') ; vec : vecteur imposé (ex. 'z') */
 function skSvg(key, maxw, pt, vec) {
@@ -975,7 +1133,7 @@ function renderGR() {
   });
   const content = $('#gr-content'); content.innerHTML = '';
   const s = GR_STEPS[GR.step];
-  content.append(h('div', { class: 'verdict yes' }, h('h4', null, s.title), h('div', { html: s.body + (GR.step === 2 ? graphSvg() : '') })));
+  content.append(h('div', { class: 'verdict yes' }, h('h4', null, s.title), h('div', { html: s.body + (GR.step === 2 ? mkFig('bm', graphSvg()) : '') })));
   $('#gr-prev').disabled = GR.step === 0;
   $('#gr-next').disabled = GR.step === GR_STEPS.length - 1;
 }
@@ -994,19 +1152,19 @@ WORKSHOPS.push({ id: 'graphe', title: 'Graphe des liaisons', hint: 'Construire l
 
 /* ============ EXEMPLES DE MÉCANISMES (partagés ateliers 4, 5, 7) ============ */
 const CHAINES_DATA = [
-  { nom: 'Bras de robot (3 pivots en série)', court: 'Robot 3 pivots', type: 'ouverte', NL: 3, NP: 4, Ic: 3, m: 3,
+  { nom: 'Bras de robot (3 pivots en série)', court: 'Robot 3 pivots', type: 'ouverte', sk: 'robot', NL: 3, NP: 4, Ic: 3, m: 3,
     g: () => graphDraw(lineGraph(['Pivot (O, z)', 'Pivot (A, y)', 'Pivot (B, y)'])),
     why: 'Aucune boucle : γ = 0. Chaque liaison apporte ses mobilités (m = I<sub>c</sub> = 3) et h = 0 : une chaîne ouverte est toujours isostatique.' },
-  { nom: 'Pivot + glissière + sphérique en série', court: 'Chaîne P-G-S', type: 'ouverte', NL: 3, NP: 4, Ic: 5, m: 5,
+  { nom: 'Pivot + glissière + sphérique en série', court: 'Chaîne P-G-S', type: 'ouverte', sk: 'pgs', NL: 3, NP: 4, Ic: 5, m: 5,
     g: () => graphDraw(lineGraph(['Pivot (O, z)', 'Glissière (x)', 'Sphérique (B)'])),
     why: 'Même raisonnement : m = I<sub>c</sub> = 1 + 1 + 3 = 5 et h = 0.' },
-  { nom: 'Porte sur deux charnières coaxiales', court: 'Porte 2 pivots', type: 'fermee', NL: 2, NP: 2, Ic: 2, m: 1,
-    g: () => graphPar(['Pivot (A, z)', 'Pivot (B, z)']),
+  { nom: 'Porte sur deux charnières coaxiales', court: 'Porte 2 pivots', type: 'fermee', sk: 'porte', NL: 2, NP: 2, Ic: 2, m: 1,
+    g: () => graphPar(['Pivot (A, z)', 'Pivot (B, z)'], 0),
     why: 'Les axes (A, z) et (B, z), avec B = A + z, sont confondus. Une boucle (γ = 1) : seule la rotation de la porte est possible (m = 1) mais I<sub>c</sub> = 2 seulement : h = 6 + 1 − 2 = <b>5</b>.' },
-  { nom: 'Bielle-manivelle spatiale (3 pivots + glissière)', court: 'Bielle-manivelle P-P-P-G', type: 'fermee', NL: 4, NP: 4, Ic: 4, m: 1,
+  { nom: 'Bielle-manivelle spatiale (3 pivots + glissière)', court: 'Bielle-manivelle P-P-P-G', type: 'fermee', sk: 'bm', NL: 4, NP: 4, Ic: 4, m: 1,
     g: () => graphDraw(ringGraph('Pivot (O, z)', 'Pivot (A, z)', 'Pivot (B, z)', 'Glissière (x)')),
     why: 'Les axes (O, z), (A, z), (B, z) sont parallèles : sur les 6 équations de la fermeture, seules 3 sont utiles (r<sub>c</sub> = 3). h = 6 + 1 − 4 = <b>3</b>. (Le modèle plan, lui, est isostatique.)' },
-  { nom: 'Bielle-manivelle isostatique (pivot, 2 sphériques, glissière)', court: 'Bielle-manivelle P-S-S-G', type: 'fermee', NL: 4, NP: 4, Ic: 8, m: 2,
+  { nom: 'Bielle-manivelle isostatique (pivot, 2 sphériques, glissière)', court: 'Bielle-manivelle P-S-S-G', type: 'fermee', sk: 'bms', NL: 4, NP: 4, Ic: 8, m: 2,
     g: () => graphDraw(ringGraph('Pivot (O, z)', 'Sphérique (A)', 'Sphérique (B)', 'Glissière (x)')),
     why: 'm = 2 : 1 mobilité utile (rotation de la manivelle) + 1 mobilité interne (rotation propre de la bielle autour de la droite (AB)). h = 6 + 2 − 8 = <b>0</b>.' }
 ];
@@ -1086,7 +1244,7 @@ function renderCH() {
     type: 'button', class: 'chip' + (i === CH.idx ? ' on' : ''), 'aria-pressed': i === CH.idx ? 'true' : 'false',
     onclick: () => { CH.idx = i; renderCH(); }
   }, x.nom))));
-  box.append(h('div', { class: 'gfig' }, h('p', { class: 'gcap', html: '<b>Graphe des liaisons</b> (bâti = double cercle)' }), h('div', { html: item.g() })));
+  box.append(h('div', { html: mkFig(item.sk, item.g(), '(bâti = double cercle)') }));
   box.append(h('div', { class: 'gstats' },
     h('div', { class: 'stat' }, h('span', null, 'N_L / N_P'), h('b', null, item.NL + ' / ' + item.NP)),
     h('div', { class: 'stat' }, h('span', null, 'γ'), h('b', null, String(g))),
@@ -1102,15 +1260,15 @@ WORKSHOPS.push({ id: 'chaines', title: 'Chaînes ouvertes / fermées', hint: 'É
 
 /* ============ ATELIER 6 : RENDRE ISOSTATIQUE ============ */
 const ISO_PRE = [
-  { nom: 'Porte : 2 pivots coaxiaux', l: [{ t: 'pivot', o: 'z', p: 'A' }, { t: 'pivot', o: 'z', p: 'B' }],
+  { nom: 'Porte : 2 pivots coaxiaux', sk: 'porte', l: [{ t: 'pivot', o: 'z', p: 'A' }, { t: 'pivot', o: 'z', p: 'B' }],
     texte: `Une porte est reliée au bâti par deux charnières modélisées par deux <b>pivots coaxiaux</b> d'axes ${axS('A', 'z')} et ${axS('B', 'z')}, avec B = A + z : B appartient à l'axe (A, ${VH('z')}), les deux axes sont confondus. Le mouvement voulu est la rotation autour de cet axe.`,
     indice: `Remplacer un seul pivot par une sphère-cylindre d'axe ${axS('A', 'z')} donne I<sub>c</sub> = 5 et h = 2 : <b>toujours hyperstatique</b>. Il faut gagner h = 5 ddl au total (I<sub>c</sub> de 2 à 7), donc modifier les deux liaisons (+3 et +2).`,
     sol: `Sphère-cylindre d'axe ${axS('A', 'z')} en A + <b>appui plan</b> de normale ${axS('B', 'z')} en B : I<sub>c</sub> = 4 + 3 = 7, h = 0. Ce n'est pas la seule solution : sphérique + sphère-cylindre, pivot glissant + sphère-plan de normale ${VH('z')}, sphérique à doigt + sphère-plan… (recherche exhaustive ci-dessous). <b>Piège :</b> sphère-cylindre + <b>sphère-plan</b> (5 ddl) donne I<sub>c</sub> = 9 et m = 3, soit une sphérique : ce n'est plus un pivot.` },
-  { nom: '2 sphériques (pivot)', l: [{ t: 'spherique', o: 'z', p: 'A' }, { t: 'spherique', o: 'z', p: 'B' }],
+  { nom: '2 sphériques (pivot)', sk: 'sph2', l: [{ t: 'spherique', o: 'z', p: 'A' }, { t: 'spherique', o: 'z', p: 'B' }],
     texte: `Un solide est relié au bâti par deux <b>sphériques</b> de centres A et B, avec B = A + z : c'est un pivot d'axe ${axS('A', 'z')}, hyperstatique de degré 1.`,
     indice: `h = 1 : il suffit de gagner 1 ddl, en remplaçant une sphérique par une liaison à 4 ddl dont la direction est celle de l'axe (AB).`,
     sol: `Remplacer une sphérique par une <b>sphère-cylindre d'axe ${axS('B', 'z')}</b> (son axe passe par A) : I<sub>c</sub> = 3 + 4 = 7, h = 0.` },
-  { nom: '2 pivots glissants non coaxiaux', l: [{ t: 'pivotglissant', o: 'z', p: 'A' }, { t: 'pivotglissant', o: 'z', p: 'C' }],
+  { nom: '2 pivots glissants non coaxiaux', sk: 'pg2', l: [{ t: 'pivotglissant', o: 'z', p: 'A' }, { t: 'pivotglissant', o: 'z', p: 'C' }],
     texte: `Un solide est guidé par deux <b>pivots glissants</b> d'axes ${axS('A', 'z')} et ${axS('C', 'z')}, avec C = A + x : les axes sont parallèles mais <b>pas coaxiaux</b> (AC n'est pas colinéaire à ${VH('z')}). L'entraxe bloque la rotation : on obtient une glissière de direction ${VH('z')}, hyperstatique de degré 3.`,
     indice: `Il faut gagner h = 3 ddl en modifiant une seule liaison, sans libérer la rotation autour de ${'z'} : la normale de la liaison choisie doit être perpendiculaire à ${'z'} et à AC.`,
     sol: `Garder le pivot glissant d'axe ${axS('A', 'z')} et remplacer l'autre par une <b>sphère-plan</b> de normale ${axS('C', 'y')} : I<sub>c</sub> = 2 + 5 = 7, h = 0. La recherche exhaustive montre que c'est la seule solution (à l'échange des deux liaisons près).` }
@@ -1169,6 +1327,7 @@ function renderIso() {
   ISO_PRE.forEach((x, i) => pre.append(h('button', { type: 'button', class: 'chip' + (i === ISO.pre ? ' on' : ''), 'aria-pressed': i === ISO.pre ? 'true' : 'false', onclick: () => { isoLoad(i); renderIso(); } }, x.nom)));
   const txt = $('#iso-text'); txt.innerHTML = '';
   txt.append(h('div', { class: 'verdict warn', html: '<b>Problème.</b> ' + p.texte }));
+  txt.append(h('div', { html: mkFig(p.sk, graphPar(p.l.map(x => llab(x.t, x.o, x.p)), 0), '(montage initial)') }));
   const row = h('div', { class: 'files' },
     h('button', { class: 'btn', type: 'button', onclick: () => { ISO.showHint = !ISO.showHint; renderIso(); } }, ISO.showHint ? 'Masquer l\'indice' : 'Indice'),
     h('button', { class: 'btn', type: 'button', onclick: () => { ISO.showSol = !ISO.showSol; renderIso(); } }, ISO.showSol ? 'Masquer la solution' : 'Voir la solution'),
@@ -1188,9 +1347,9 @@ function renderIsoRes() {
   const rel = axisRel(ISO.l[0], ISO.l[1]);
   if (rel) box.append(h('p', { class: 'small', html: '<b>Géométrie :</b> ' + rel }));
   box.append(h('div', { class: 'gfig' },
-    h('p', { class: 'gcap', html: '<b>Graphe de liaisons du montage</b> (2 arcs en parallèle entre 1 et 2) et liaison équivalente' }),
-    h('div', { html: graphPar(ISO.l.map(x => llab(x.t, x.o, x.p))) }),
-    h('div', { html: graphChain([eqLab]) })));
+    h('p', { class: 'gcap', html: '<b>Graphe de liaisons du montage testé</b> (2 arcs en parallèle entre le bâti 0 et le solide 1) et liaison équivalente' }),
+    h('div', { html: graphPar(ISO.l.map(x => llab(x.t, x.o, x.p)), 0) }),
+    h('div', { html: graphChain([eqLab], 0) })));
   box.append(h('div', { class: 'gstats' },
     h('div', { class: 'stat' }, h('span', null, 'I_c = Σ ddl'), h('b', null, String(r.Ic))),
     h('div', { class: 'stat' }, h('span', null, 'm'), h('b', null, String(r.m))),
@@ -1732,7 +1891,7 @@ const ACT = {
       'Parcourez le tableau et classez les liaisons de 0 à 5 ddl.',
       'Cliquez sur chaque liaison : repérez mouvements autorisés et actions transmissibles.',
       'Vérifiez la dualité : ddl + nombre d\'inconnues statiques = 6.',
-      'Pour chaque liaison, repérez sur le schéma le point (A) et le vecteur (flèche verte) qui la caractérisent : un axe, c\'est un point et un vecteur.',
+      'Pour chaque liaison, repérez sur le schéma le point (A) et le vecteur (flèche rose) qui la caractérisent : un axe, c\'est un point et un vecteur.',
       'Avec le sélecteur « Schémas » (3D, 2D, 3D + 2D), comparez la vue spatiale et les deux vues planes (de profil et de face) de chaque liaison.',
       'Attention aux anciens noms : ponctuelle = sphère-plan (5 ddl) ; appui plan = plan-plan (3 ddl) ; rotule = sphérique.'
     ],
