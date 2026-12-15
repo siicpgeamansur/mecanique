@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Isolement et bilan des actions — Statique · CPGE 1re année</title>
+<meta name="description" content="Graphe de structure et choix d’isolement en statique : cliquez sur les solides à isoler, la page affiche les actions extérieures et l’équation à écrire.">
+<script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Mise en page : barre d'outils en haut, onglets d'ateliers, zone de travail blanche, panneau Activité à droite (feuille basse sur téléphone), vue Cours avec sommaire. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--line:#b9bfc7;
+  --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;--run:#2e8b3a;
+  --node-stroke:#33475b;
+  --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;--violet:#7b4fc2;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;display:flex;flex-direction:column;min-height:0}
+.band{background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sm{padding:3px 8px;font-size:12px}
+:is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;padding:7px 14px;font-weight:500;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.work{flex:1;min-height:0;display:flex;gap:10px;padding-block:10px}
+#stage{flex:1;min-width:0;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#hint{flex:none;padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}
+#scroller{flex:1;min-height:0;overflow:auto}
+.phead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+.phead b{font-size:15px}
+.phead .sub{color:var(--muted);font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pbody{overflow:auto;padding:12px;flex:1;min-height:0}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--fg)}
+input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.small{font-size:12px;color:var(--muted);margin:0 0 9px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:60;max-width:90vw}
+#dlg{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlgbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:88%;display:flex;flex-direction:column}
+.dlgbox header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dlgbox header b{font-size:16px}
+.dlgbox .dbody{padding:14px 16px;overflow:auto}
+.dlgbox h3{margin:14px 0 4px;font-size:14px}.dlgbox p,.dlgbox li{margin:4px 0;font-size:13.5px}
+#act{flex:none;width:clamp(280px,24vw,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0;max-height:100%}
+#act .pbody{font-size:13.5px}
+.goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}
+.defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi p{margin:6px 0}
+.defi summary{cursor:pointer;font-weight:500;color:var(--accent-ink)}
+fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.opt input{margin-top:3px;width:auto;flex:none}
+.opt.good{background:rgba(30,122,46,.15)}.opt.bad{background:rgba(192,40,31,.15)}
+.why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+.score{font-weight:600;font-size:15px;margin:4px 0 8px}
+/* cours */
+#course{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.ctop,.cwrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--line);background:var(--bar)}
+.cwrap{flex:1;min-height:0;display:flex;gap:28px;padding-block:14px}
+.ctoc{flex:none;width:250px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.ctoc button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-left:3px solid transparent;background:transparent;cursor:pointer;font-size:13.5px}
+.ctoc button:hover{background:var(--panel2)}
+.ctoc button.on{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.ctoc-sel{display:none;margin:8px max(16px,env(safe-area-inset-left,0px)) 0;width:auto}
+.cbody{flex:1;min-width:0;overflow:auto;max-width:860px;padding-right:6px}
+.ckick{color:var(--muted);font-size:12.5px;margin:0}
+.cbody h2{font-size:26px;margin:2px 0 12px;text-wrap:balance}
+.cbody h3{font-size:16.5px;margin:22px 0 6px}
+.cbody p,.cbody li{font-size:14.5px;line-height:1.6}
+.cbody ul,.cbody ol{padding-left:22px}.cbody li{margin-bottom:4px}
+.cbody table{display:block;overflow-x:auto;max-width:100%}
+.ctable{border-collapse:collapse;font-size:13.5px;margin:8px 0 12px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.ctable th{background:var(--panel2);font-weight:600}
+.retain{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:9px 12px;margin:16px 0 6px;font-size:14px}
+.formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}
+pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;font-size:14px}.gloss dt{font-weight:600}.gloss dd{margin:0}
+.cpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 32px}
+/* ateliers */
+#ws{padding:16px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:980px}
+#ws h2{font-size:24px;margin:0 0 8px;text-wrap:balance}
+#ws h3{font-size:16.5px;margin:24px 0 6px}
+#ws p,#ws li{font-size:14.5px;line-height:1.55}
+#ws .small{font-size:12.5px}
+.opts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.opts .fld{margin:0}
+.opts input[type=range]{width:200px;max-width:100%}
+.opts input[type=text]{font-family:var(--font-mono);min-width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:14px;font-family:var(--font-mono);overflow-wrap:anywhere}
+.verdict{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:14px;background:var(--panel2);border:1px solid var(--line)}
+.verdict.yes{background:rgba(30,122,46,.15);border-color:var(--ok)}.verdict.no{background:rgba(192,40,31,.13);border-color:var(--bad)}.verdict.warn{background:rgba(154,91,0,.13);border-color:var(--warn)}
+.dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.dt{border-collapse:collapse;width:100%;font-size:13.5px}
+.dt th,.dt td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.dt thead th{background:var(--panel2);font-weight:600}
+.dt td.m{font-family:var(--font-mono);font-size:12.5px}
+.dt tr:last-child td{border-bottom:0}
+/* barres de tri */
+.stagebox{border:1px solid var(--line);border-radius:10px;padding:10px 10px 6px;background:#fff;margin:8px 0}
+.rowname{font-size:12px;color:var(--muted);margin:4px 2px 0}
+.bars{display:flex;align-items:flex-end;gap:4px;height:176px;padding-top:4px}
+.bars.short{height:120px}
+.bcol{flex:1 1 0;max-width:54px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bcol .v{font:600 12px var(--font-mono);margin-bottom:2px}
+.bcol .b{width:100%;border-radius:5px 5px 0 0;background:#9fb4ca;border:1px solid #6f8aa6;min-height:3px}
+.bcol .i{font:11px var(--font-mono);color:var(--muted);margin-top:3px}
+.bcol.sorted .b{background:rgba(30,122,46,.75);border-color:var(--ok)}
+.bcol.scan .b{background:var(--accent);border-color:var(--accent-ink)}
+.bcol.key .b{background:#e8a33a;border-color:var(--warn)}
+.bcol.swap .b{background:#e8a33a;border-color:var(--warn)}
+.bcol.min .b{background:var(--violet);border-color:#52308f}
+.bcol.pivot .b{background:var(--bad);border-color:#8e1d15}
+.bcol.left .b{background:#b9d3ee;border-color:var(--accent)}
+.bcol.right .b{background:#f3d6a6;border-color:var(--warn)}
+.bcol.dim{opacity:.32}
+.bcol.empty .b{background:transparent;border:1px dashed var(--line)}
+.leg{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 6px}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid #6f8aa6;background:#9fb4ca}
+.leg i.s{background:rgba(30,122,46,.75);border-color:var(--ok)}.leg i.c{background:var(--accent);border-color:var(--accent-ink)}.leg i.k{background:#e8a33a;border-color:var(--warn)}.leg i.m{background:var(--violet);border-color:#52308f}.leg i.p{background:var(--bad);border-color:#8e1d15}
+/* cellules (comptage) */
+.cells{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}
+.cell{width:40px;text-align:center}
+.cell .v{border:1px solid var(--line);border-radius:6px;padding:6px 0;font:600 14px var(--font-mono);background:#fff;min-height:33px}
+.cell .i{font:11px var(--font-mono);color:var(--muted);margin-top:2px}
+.cell.scan .v{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cell.key .v{background:#e8a33a;border-color:var(--warn)}
+.cell.sorted .v{background:rgba(30,122,46,.2);border-color:var(--ok)}
+.cell.zero .v{color:#9aa3ad}
+/* comparaison */
+.cmpr{display:grid;grid-template-columns:120px 1fr 80px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.cmpr i{display:block;height:12px;background:var(--accent);border-radius:3px;min-width:2px}
+.cmpr em{font-style:normal;font-family:var(--font-mono);text-align:right}
+.seqr{display:flex;gap:4px;flex-wrap:wrap}
+.card{border:1px solid var(--line);border-radius:6px;padding:2px 7px;font:600 12.5px var(--font-mono);background:#fff}
+.card.t1{border-color:#2e6da4;color:#1b4a76}.card.t2{border-color:#9a5b00;color:#7a4700}.card.t3{border-color:#7b4fc2;color:#52308f}.card.t4{border-color:#1e7a2e;color:#1e7a2e}.card.t5{border-color:#c0281f;color:#8e1d15}.card.t6{border-color:#33475b;color:#33475b}
+@media (max-width:820px){
+  .ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}
+  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:70%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .work{flex-direction:column;gap:8px}
+  .cell{width:30px}.cell .v{font-size:12px}
+  .cmpr{grid-template-columns:90px 1fr 70px}
+  .bcol .v{font-size:11px}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s,background .12s}.bcol .b{transition:height .15s}}
+/* ajouts : graphiques, fractions, mesures */
+.plotbox{border:1px solid var(--line);border-radius:10px;background:#fff;margin:8px 0;padding:4px 4px 2px;overflow:hidden}
+.plotbox canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.plotbox.grab canvas{cursor:grab}
+.plotbox .ptitle{font-size:12px;color:var(--muted);margin:2px 8px}
+.pleg{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 2px 6px}
+.pleg i{display:inline-block;width:18px;height:0;border-top:3px solid #888;vertical-align:middle;margin-right:5px}
+.pleg i.d{border-top-style:dashed}.pleg i.o{width:9px;height:9px;border:0;border-radius:50%;background:#888}
+.tgl{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;margin:0 12px 6px 0}
+.tgl input{width:auto;margin:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.92em;line-height:1.25}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.fr>span:last-child{padding:0 3px}
+.math i,.formula i,.kv i,.mi{font-family:'Times New Roman','STIX Two Text',serif;font-style:italic;font-size:1.06em}
+.formula{line-height:1.9}
+.kv{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+.kv td,.kv th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:middle}
+.kv th{background:var(--panel2);font-weight:600}
+.kv td.m,.kv td.n{font-family:var(--font-mono);font-size:12.5px;white-space:nowrap}
+.kv tr.hl td{background:var(--accent-soft)}
+.kv .good{color:var(--ok);font-weight:600}.kv .bad{color:var(--bad);font-weight:600}
+.badge{display:inline-block;border-radius:12px;padding:2px 10px;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:var(--panel2)}
+.badge.ok{background:rgba(30,122,46,.15);border-color:var(--ok);color:var(--ok)}
+.badge.warn{background:rgba(154,91,0,.14);border-color:var(--warn);color:var(--warn)}
+.badge.no{background:rgba(192,40,31,.13);border-color:var(--bad);color:var(--bad)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 16px;align-items:start}
+.two>*{min-width:0}
+.numin{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:6px 0}
+.numin .fld{margin:0;width:110px}
+.blk{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 10px;margin:8px 0}
+.blk svg{display:block;max-width:100%;height:auto}
+.sect{border-top:1px solid var(--line);margin-top:22px;padding-top:4px}
+.ctrl{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 4px}
+.ctrl .fld{margin:0;min-width:160px}
+.ctrl input[type=range]{width:190px;max-width:100%}
+.gauge{height:14px;border-radius:7px;background:linear-gradient(90deg,#2e8b3a 0,#2e8b3a 45%,#e8a33a 62%,#c0281f 80%);position:relative;margin:8px 4px 14px;border:1px solid var(--line)}
+.gauge b{position:absolute;top:-5px;width:4px;height:22px;background:var(--fg);border-radius:2px;transform:translateX(-2px)}
+.gauge u{position:absolute;top:18px;font:11px var(--font-mono);color:var(--muted);text-decoration:none;transform:translateX(-50%)}
+.nom{width:100%;max-width:520px}
+@media (max-width:820px){.ctrl input[type=range]{width:100%}.ctrl .fld{min-width:140px;flex:1 1 140px}}
+
+.vc{position:relative;display:inline-block;font-style:normal}
+.vc::before{content:'→';position:absolute;left:50%;top:-.8em;transform:translateX(-50%);font-size:.7em;font-style:normal}
+.dv{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 12px 10px;margin:10px 0}
+.dv .stp{padding:4px 10px;margin:7px 0;border-left:3px solid var(--accent);background:var(--panel2);border-radius:0 8px 8px 0;line-height:2;overflow-x:auto}
+.dv .stp.last{border-left-color:var(--ok);background:rgba(30,122,46,.10)}
+.dv .stp small{display:block;color:var(--muted);line-height:1.4}
+.dv .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.exq{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--panel)}
+.exq.ok{border-color:var(--ok)}
+.exq .ops{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.exq .ops button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 10px;font-size:13.5px;cursor:pointer;text-align:left;font-family:inherit;line-height:1.8}
+.exq .ops button:hover{border-color:var(--accent)}
+.exq .ops button.good{background:rgba(30,122,46,.15);border-color:var(--ok)}
+.exq .ops button.bad{background:rgba(192,40,31,.13);border-color:var(--bad)}
+.cand{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0;cursor:pointer;background:var(--panel);line-height:1.9;overflow-x:auto}
+.cand.sel{border-color:var(--accent);background:var(--accent-soft)}
+.cand .sw{width:14px;height:14px;border-radius:3px;flex:none;margin-top:7px}
+.cand .tag{margin-left:auto;flex:none}
+.mtab td:first-child{white-space:nowrap}
+</style>
+<style>
+/* --- charte commune SII : lien catalogue, vue Quiz, bouton de thème --- */
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+#quiz .ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bar)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbody .ckick{color:var(--muted);font-size:12.5px;margin:0}
+.qtag{font:500 11.5px var(--font-mono,monospace);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+#quiz fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+#quiz fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+#quiz .opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+#quiz .opt input{margin-top:3px;width:auto;flex:none}
+#quiz .opt.good{background:rgba(30,122,46,.15)}#quiz .opt.bad{background:rgba(192,40,31,.15)}
+#quiz .why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+#quiz .score{font-weight:600;font-size:15px;margin:4px 0 8px}
+@media (max-width:820px){.files .btn{padding:5px 8px}}
+
+/* --- thème sombre (charte commune) --- */
+:root[data-theme="dark"]{
+  --bg:#14181d;--bar:#1d232a;--panel:#1a2026;--panel2:#232a32;--field:#11161b;--line:#3a434d;
+  --fg:#e8ebee;--muted:#9aa4ae;--accent:#5b9bd5;--accent-fg:#0d1620;--accent-soft:#1f3347;--accent-ink:#a9cdf0;--run:#5fbf6a;
+  --node-stroke:#a9b6c4;--ok:#5fbf6a;--warn:#e0a040;--bad:#ef6b61;--violet:#b08cf0;
+  color-scheme:dark}
+
+/* couleurs claires codées en dur : équivalents sombres */
+:root[data-theme="dark"] .stagebox{background-color:var(--panel)}
+:root[data-theme="dark"] .cell .v{background-color:var(--panel)}
+:root[data-theme="dark"] .card{background-color:var(--panel)}
+:root[data-theme="dark"] .plotbox{background-color:var(--panel)}
+:root[data-theme="dark"] :is(#ws,#course,.cbody,#act) svg :is([fill="#fff"],[fill="#ffffff"],[fill="white"]){fill:var(--panel)}
+:root[data-theme="dark"] :is(#ws,#course,.cbody,#act) svg :is([fill="#111"],[fill="#000"],[fill="#222"],[fill="#111111"],[fill="black"]){fill:var(--fg)}
+:root[data-theme="dark"] :is(#ws,#course,.cbody,#act) svg :is([stroke="#111"],[stroke="#000"],[stroke="#222"],[stroke="#111111"],[stroke="black"]){stroke:var(--fg)}</style>
+<style>
+/* couleurs des solides : charte sii-cinematique (S0 bâti, S1 bleu, S2 vert, S3 rouge, S4 orange) */
+:root{--S0:#5f5f5f;--S1:#005ac8;--S2:#009141;--S3:#d22323;--S4:#e67d00}
+:root[data-theme="dark"]{--S0:#aab2bb;--S1:#5b9bd5;--S2:#4fbf7a;--S3:#ef6b61;--S4:#f0a040}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="band"><div class="inner row">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="5" y1="20" x2="13" y2="6" stroke="var(--node-stroke)" stroke-width="2"/><line x1="13" y1="6" x2="21" y2="20" stroke="var(--node-stroke)" stroke-width="2"/><circle cx="5" cy="20" r="3.2" fill="var(--bad)"/><circle cx="13" cy="6" r="3.2" fill="var(--accent)"/><circle cx="21" cy="20" r="3.2" fill="var(--accent)"/></svg><span>Isolement et bilan des actions <small>SII - CPGE 1ère année</small></span></div>
+    <span class="spacer"></span>
+    <div class="files">
+      <a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a>
+      <button class="btn" id="bAct" type="button" aria-pressed="false">Activité</button>
+      <button class="btn" id="bCourse" type="button" aria-pressed="false">Cours</button>
+      <button class="btn" id="bQuiz" type="button" aria-pressed="false">Quiz</button>
+      <button class="btn" id="bHelp" type="button">Aide</button>
+      <button class="btn icon" id="bThemeC" type="button" aria-pressed="false" aria-label="Thème sombre" title="Passer en thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </div></header>
+  <div class="band" id="modes"><div class="inner row"><div class="seg" id="wsSeg" role="tablist" aria-label="Ateliers"></div></div></div>
+  <main class="inner work" id="work">
+    <section id="stage"><div id="hint"></div><div id="scroller"><div id="ws"></div></div></section>
+    <aside id="act" hidden aria-label="Activité"></aside>
+  </main>
+  <section id="course" hidden aria-label="Cours"></section>
+  <section id="quiz" hidden aria-label="Quiz"></section>
+</div>
+<div id="dlg" hidden></div>
+<div id="toast" hidden></div>
+
+<script>
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(k));
+  return el;
+}
+function isSmall() { try { return window.matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+const KEYS = { act: 'atelier-isolement-v1' };
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
+const WORKSHOPS = [];
+const TIMERS = new Set();
+function stopAll() { TIMERS.forEach(f => f()); TIMERS.clear(); }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function nf(v, d) { d = d == null ? 2 : d; let s = (+v).toFixed(d); if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, ''); if (s === '-0') s = '0'; return s.replace('.', ','); }
+const rd = (v, d) => Number((+v).toFixed(d));
+function nfx(v, d) { return (+v).toFixed(d).replace('.', ','); }
+const fr = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+function stats(list) { return h('div', { class: 'gstats' }, list.map(k => h('div', { class: 'stat' }, h('span', null, k[0]), h('b', null, k[1])))); }
+function chipsRow(items, cur, cb, label) { return h('div', { class: 'chips', role: 'group', 'aria-label': label || '' }, items.map(it => h('button', { type: 'button', class: 'chip' + (cur === it[0] ? ' on' : ''), 'aria-pressed': cur === it[0] ? 'true' : 'false', onclick: () => cb(it[0]) }, it[1]))); }
+function sld(o) {
+  const out = h('b'), inp = h('input', { type: 'range', id: o.id, min: o.min, max: o.max, step: o.step, 'aria-label': o.label }), f = o.fmt || (v => nf(v, o.d == null ? 2 : o.d));
+  inp.value = o.val; const upd = () => { out.textContent = f(+inp.value) + (o.unit ? ' ' + o.unit : ''); };
+  inp.addEventListener('input', () => { upd(); o.on(+inp.value); }); upd();
+  const el = h('label', { class: 'fld' }, h('span', null, h('span', { class: 'mi', html: o.label }), ' = ', out), inp);
+  el.set = v => { inp.value = v; upd(); }; el.inp = inp; return el;
+}
+function tgl(label, val, cb) { const i = h('input', { type: 'checkbox' }); i.checked = !!val; i.addEventListener('change', () => cb(i.checked)); return h('label', { class: 'tgl' }, i, label); }
+function verdict(text, kind) { return h('div', { class: 'verdict' + (kind ? ' ' + kind : ''), 'aria-live': 'polite', html: text }); }
+function kvTable(rows, head) { return h('div', { class: 'dwrap' }, h('table', { class: 'kv' }, head ? h('thead', null, h('tr', null, head.map(t => h('th', null, t)))) : null, h('tbody', null, rows.map(r => h('tr', { class: r.hl ? 'hl' : '' }, r.c.map((c, i) => h('td', { class: i > 0 ? 'm' : '', html: c }))))))); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.k); toast.k = setTimeout(() => { t.hidden = true; }, 2200); }
+
+/* ---------- modèles : graphes de structure ---------- */
+const LT = { piv: { n: 2, nm: 'pivot' }, pivm: { n: 3, nm: 'pivot motorisée' }, gli: { n: 2, nm: 'glissière' }, ver: { n: 3, nm: 'glissière du vérin' } };
+const plain = s => s.replace(/<sub>(.*?)<\/sub>/g, '$1').replace(/<\/?i>/g, '');
+const MECH = {
+  m1: { t: 'Presse à bielle-manivelle', tf: ['2'], tgt: { lab: 'couple moteur <i>C</i><sub>m</sub>', why: 'le couple moteur est l’action de 0 sur 1 dans la liaison 0–1 : il n’apparaît que si 1 est dans Σ' },
+    intro: 'Le moteur, placé dans la liaison pivot 0–1, exerce sur la manivelle 1 un couple <i>C</i><sub>m</sub> ; la bielle 2 pousse le piston 3 qui exerce l’effort <i>F</i><sub>p</sub> sur la pièce. Poids négligés, liaisons parfaites, problème plan. <b>Objectif : déterminer <i>C</i><sub>m</sub>.</b> Cliquez sur les solides à isoler.',
+    act: [['0', '1', '<i>C</i><sub>m</sub>', 2]], gp: { 0: [110, 85], 1: [450, 85], 2: [450, 195], 3: [110, 195] }, nm: { 0: 'Bâti', 1: 'Manivelle', 2: 'Bielle', 3: 'Piston' },
+    lia: [['0', '1', 'pivm', 'O', 'pivot d’axe (O, {z0})', 'moteur : couple <i>C</i><sub>m</sub>'], ['1', '2', 'piv', 'A', 'pivot d’axe (A, {z0})'], ['2', '3', 'piv', 'B', 'pivot d’axe (B, {z0})'], ['3', '0', 'gli', '', 'glissière de direction {x0}']],
+    ext: [['3', '<i>F</i><sub>p</sub>', 'effort de pressage (connu)', 0, [52, 254]]],
+    good: {
+      '2': { role: 'Solide à deux forces', u: 1, eq: 'Pas d’équation à poser : 2 n’est soumise qu’à deux actions (en A et en B), donc elles sont <b>égales, opposées et portées par (AB)</b>. Une seule inconnue : l’intensité <i>F</i><sub>23</sub>.' },
+      '3': { role: 'Étape 1 : trouver <i>F</i><sub>23</sub>', u: 3, eq: '<b>TRS projeté sur la direction de la glissière</b> : −<i>F</i><sub>p</sub> + <i>F</i><sub>23</sub> cosβ = 0. La réaction normale de 0 sur 3 est perpendiculaire à cette direction : elle disparaît.' },
+      '1': { role: 'Étape 2 : trouver <i>C</i><sub>m</sub> (<i>F</i><sub>21</sub> connue grâce à l’étape 1)', u: 3, eq: '<b>TMS en O</b> : <i>C</i><sub>m</sub> + <i>M</i><sub>O</sub>(<i>F</i><sub>21</sub>) = 0. La force de 0 sur 1 passe par O : elle disparaît.' } } },
+  m2: { t: 'Benne et vérin', tf: ['2', '3'], tgt: { lab: 'effort du vérin <i>F</i><sub>v</sub>', why: 'l’effort du vérin est une action <b>intérieure</b> à Σ (ou ne coupe pas la frontière)' },
+    intro: 'Une benne 1 de poids <i>P</i> (centre de gravité G) est maintenue par un vérin (corps 2, tige 3) articulé en B sur le châssis et en A sur la benne. Poids du vérin négligé, liaisons parfaites, problème plan. <b>Objectif : déterminer l’effort <i>F</i><sub>v</sub> dans le vérin.</b>',
+    act: [['2', '3', '<i>F</i><sub>v</sub>', 2]], gp: { 0: [110, 85], 1: [450, 85], 3: [450, 195], 2: [110, 195] }, nm: { 0: 'Châssis', 1: 'Benne', 2: 'Corps du vérin', 3: 'Tige du vérin' },
+    lia: [['0', '1', 'piv', 'O', 'pivot d’axe (O, {z0})'], ['1', '3', 'piv', 'A', 'pivot d’axe (A, {z0})'], ['3', '2', 'ver', '', 'glissière de direction {x2}', 'vérin : effort <i>F</i><sub>v</sub>'], ['2', '0', 'piv', 'B', 'pivot d’axe (B, {z0})']],
+    ext: [['1', '<i>P</i>', 'poids de la benne en G (connu)', 0, [508, 30]]],
+    good: {
+      '2,3': { role: 'Solide à deux forces (vérin entier)', u: 1, eq: 'Le vérin n’est soumis qu’aux actions en B et en A (la glissière 2-3 est <b>intérieure</b>) : elles sont <b>égales, opposées et portées par (AB)</b>. Une seule inconnue : <i>F</i><sub>v</sub>.' },
+      '1': { role: 'Isolement efficace', u: 3, eq: '<b>TMS en O</b> : <i>F</i><sub>v</sub> · <i>d</i> − <i>P</i> · <i>e</i> = 0 (<i>d</i> : distance de O à (AB), <i>e</i> : distance de O à la verticale de G). La force de 0 sur 1 disparaît : <i>F</i><sub>v</sub> = <i>P e</i> / <i>d</i>.' } } }
+};
+
+/* ---------- analyse d'un isolement ---------- */
+function analyze(M, sel) {
+  const inn = s => sel.has(s), cut = [], inte = []; let U = 0;
+  M.lia.forEach(l => {
+    const ia = inn(l[0]), ib = inn(l[1]);
+    if (ia && ib) inte.push(l);
+    else if (ia || ib) { const o = ia ? l[1] : l[0], i = ia ? l[0] : l[1]; let n = LT[l[2]].n, red = false;
+      if (M.tf.includes(o) && !M.tf.some(inn)) { n = 1; red = true; }
+      cut.push({ l, o, i, n, red }); U += n; }
+  });
+  const ext = M.ext.filter(e => inn(e[0])); ext.forEach(e => { U += e[3]; });
+  const ap = cut.some(c => c.red || c.l[2] === 'ver' || c.l[2] === 'pivm');
+  const key = [...sel].sort().join(','), g = M.good[key];
+  const tf = sel.size > 0 && !ext.length && cut.length === 2 && cut.every(c => c.l[2] === 'piv');
+  let kind, msg;
+  const why = M.tgt.why;
+  if (g) { kind = 'yes'; msg = '<b>' + g.role + '.</b> Isolement pertinent dans la stratégie de résolution.'; }
+  else if (ap && U <= 3) { kind = 'yes'; msg = '<b>Isolement efficace</b> : la grandeur cherchée apparaît et il n’y a que ' + U + ' inconnue(s) pour 3 équations.'; }
+  else if (ap) { kind = 'warn'; msg = 'La grandeur cherchée apparaît, mais il y a <b>' + U + ' inconnues pour 3 équations</b> : un seul bilan ne suffit pas. Isolez d’abord un sous-ensemble plus petit (par exemple un solide à deux forces).'; }
+  else if (U <= 3) { kind = 'warn'; msg = 'Bilan résoluble (' + U + ' inconnues), mais la grandeur cherchée n’y figure pas : ' + why + '. Utile seulement comme <b>étape intermédiaire</b>.'; }
+  else { kind = 'no'; msg = '<b>Mauvais choix</b> : ' + U + ' inconnues pour 3 équations, et la grandeur cherchée n’apparaît pas (' + why + ').'; }
+  let eq;
+  if (g) eq = g.eq;
+  else {
+    const pts = {}; cut.forEach(c => { const p = c.l[3]; if (c.l[2] === 'piv' && p) pts[p] = (pts[p] || 0) + c.n; });
+    const best = Object.keys(pts).sort((x, y) => pts[y] - pts[x])[0];
+    eq = '<b>PFS sur Σ</b> : théorème de la résultante (2 projections) et du moment (1 équation).' + (best ? ' Moment en <b>' + best + '</b> : élimine ' + pts[best] + ' inconnue(s).' : '') + (cut.some(c => c.l[2] !== 'piv') ? ' Projeter sur la direction de la glissière élimine la réaction normale.' : '');
+  }
+  return { cut, inte, ext, U, ap, kind, msg, eq, g, tf, uTxt: g ? String(g.u) + (tf ? ' (solide à 2 forces)' : '') : String(U) };
+}
+
+/* ---------- graphe de structure et schémas : conventions du catalogue sii-cinematique (S0 à S4) ---------- */
+const SUB = '₀₁₂₃₄';
+const vtS = s => s.replace(/\{([xyz])(\d)\}/g, (m, a, i) => '<tspan fill="var(--S' + i + ')" font-style="italic" font-weight="600">' + a + '⃗' + SUB[i] + '</tspan>');
+const vtH = s => s.replace(/\{([xyz])(\d)\}/g, (m, a, i) => '<span style="color:var(--S' + i + ');font-weight:600"><i>' + a + '⃗</i>' + SUB[i] + '</span>');
+const TXT = (x, y, t, o) => { o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.an || 'middle') + '" font-size="' + (o.sz || 12.5) + '" font-weight="' + (o.w || 400) + '" fill="' + (o.c || 'var(--fg)') + '"' + (o.it ? ' font-style="italic"' : '') + ' style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">' + t + '</text>'; };
+function gSvg(M, sel) {
+  const P = M.gp, ctr = [280, 140]; let s = '<svg viewBox="0 0 560 285" role="group" aria-label="Graphe de structure : ' + M.t + '" style="width:100%;max-width:640px">';
+  const sb = t => t.replace(/<sub>(.*?)<\/sub>/g, '<tspan font-size="10" dy="3">$1</tspan><tspan dy="-3"></tspan>').replace(/<\/?i>/g, '');
+  const arr = (a, b, w, c) => { const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n, hl = 9 + 4 * w, hw = 4 + 2 * w;
+    return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + (b[0] - hl * ux * .8) + '" y2="' + (b[1] - hl * uy * .8) + '" stroke="' + c + '" stroke-width="' + (2.5 * w) + '"/><polygon points="' + b[0] + ',' + b[1] + ' ' + (b[0] - hl * ux + hw * uy) + ',' + (b[1] - hl * uy - hw * ux) + ' ' + (b[0] - hl * ux - hw * uy) + ',' + (b[1] - hl * uy + hw * ux) + '" fill="' + c + '"/>'; };
+  M.lia.forEach((l, k) => {
+    const A = P[l[0]], B = P[l[1]], ia = sel.has(l[0]), ib = sel.has(l[1]), c = ia !== ib, inn = ia && ib, col = c ? 'var(--warn)' : inn ? 'var(--muted)' : 'var(--fg)';
+    const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, dx = B[0] - A[0], dy = B[1] - A[1], nn = Math.hypot(dx, dy), ex = dx / nn, ey = dy / nn, rr = 28; let x = mx, y = my, an = 'middle';
+    s += '<line x1="' + (A[0] + rr * ex) + '" y1="' + (A[1] + rr * ey) + '" x2="' + (B[0] - rr * ex) + '" y2="' + (B[1] - rr * ey) + '" stroke="' + col + '" stroke-width="' + (c ? 3.5 : 2) + '"' + (inn ? ' stroke-dasharray="7 5"' : '') + '/>';
+    if (k === 0) y = my - 12; else if (k === 2) y = my + 22; else { x = k === 1 ? mx - 14 : mx + 14; an = k === 1 ? 'end' : 'start'; y = my + 4; }
+    s += TXT(x, y, vtS(l[4]), { an, w: c ? 600 : 400 });
+    if (c) s += TXT(mx, my + 6, '✂', { c: 'var(--warn)', sz: 18 });
+  });
+  (M.act || []).forEach(a => { const A = P[a[0]], B = P[a[1]], on = sel.has(a[0]) !== sel.has(a[1]), col = on ? 'var(--fg)' : 'var(--line)';
+    const dx = B[0] - A[0], dy = B[1] - A[1], nn = Math.hypot(dx, dy), ex = dx / nn, ey = dy / nn, mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2; let nx = -ey, ny = ex; if (nx * (ctr[0] - mx) + ny * (ctr[1] - my) < 0) { nx = -nx; ny = -ny; }
+    const o = 22, m = 40; s += arr([A[0] + m * ex + o * nx, A[1] + m * ey + o * ny], [B[0] - m * ex + o * nx, B[1] - m * ey + o * ny], a[3], col) + TXT(mx + (o + 18) * nx, my + (o + 18) * ny + 5, sb(a[2]), { c: col === 'var(--line)' ? 'var(--muted)' : 'var(--fg)', sz: 14, w: 600 }); });
+  M.ext.forEach(e => { const N = P[e[0]], T = e[4], on = sel.has(e[0]), col = on ? 'var(--fg)' : 'var(--line)', vx = T[0] - N[0], vy = T[1] - N[1], vn = Math.hypot(vx, vy), ux = vx / vn, uy = vy / vn;
+    s += arr(T, [N[0] + 30 * ux, N[1] + 30 * uy], 1, col) + TXT(T[0] + 14 * ux, T[1] + 14 * uy + 5, sb(e[1]), { c: on ? 'var(--fg)' : 'var(--muted)', sz: 14, w: 600 }); });
+  Object.keys(P).forEach(k => { const [x, y] = P[k], on = sel.has(k), top = y < 150, C = 'var(--S' + k + ')';
+    const body = (on ? '<circle cx="' + x + '" cy="' + y + '" r="35" fill="none" stroke="var(--warn)" stroke-width="2.5" stroke-dasharray="6 4"/>' : '') + '<circle cx="' + x + '" cy="' + y + '" r="26" fill="' + C + '" fill-opacity="' + (on ? .38 : .12) + '" stroke="' + C + '" stroke-width="3.5"/>' + TXT(x, y + 6.5, k, { c: C, sz: 19, w: 700 }) + TXT(x, top ? y - 42 : y + 51, M.nm[k], { c: 'var(--muted)', sz: 11.5 });
+    s += k === '0' ? '<g data-s="0" style="cursor:not-allowed">' + body + '</g>' : '<g data-s="' + k + '" tabindex="0" role="button" aria-pressed="' + on + '" aria-label="Solide ' + k + ' ' + M.nm[k] + '" style="cursor:pointer">' + body + '</g>'; });
+  return s + '</svg>';
+}
+/* schéma cinématique plan (symboles : barre, tige, pivot = cercle, glissière = rectangle, bâti hachuré) */
+function kinSvg(key, sel) {
+  const M = MECH[key], some = sel.size > 0, inS = k => sel.has(String(k)), C = k => 'var(--S' + k + ')';
+  const g = (k, b) => '<g opacity="' + (!some || inS(k) ? 1 : 0.28) + '">' + b + '</g>';
+  const cutL = i => { const l = M.lia[i]; return sel.has(l[0]) !== sel.has(l[1]); };
+  const halo = (p, i) => cutL(i) ? '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="20" fill="none" stroke="var(--warn)" stroke-width="2.5" stroke-dasharray="5 3"/>' : '';
+  const L = (a, b, k, w) => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + C(k) + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+  const piv = (p, k) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9" fill="var(--panel)" stroke="' + C(k) + '" stroke-width="3.5"/>';
+  const bat = (p, len) => { let s = L(p, [p[0], p[1] + len], 0, 3) + L([p[0] - 24, p[1] + len], [p[0] + 24, p[1] + len], 0, 3); for (let h = -18; h <= 24; h += 9) s += '<line x1="' + (p[0] + h) + '" y1="' + (p[1] + len) + '" x2="' + (p[0] + h - 9) + '" y2="' + (p[1] + len + 10) + '" stroke="' + C(0) + '" stroke-width="1.6"/>'; return s; };
+  const arrow = (a, b, c, w) => { const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n; return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + (b[0] - 9 * ux) + '" y2="' + (b[1] - 9 * uy) + '" stroke="' + c + '" stroke-width="' + w + '"/><polygon points="' + b[0] + ',' + b[1] + ' ' + (b[0] - 11 * ux + 5 * uy) + ',' + (b[1] - 11 * uy - 5 * ux) + ' ' + (b[0] - 11 * ux - 5 * uy) + ',' + (b[1] - 11 * uy + 5 * ux) + '" fill="' + c + '"/>'; };
+  const vec = (p, ang, k, lbl, lx, ly) => { const a = ang * Math.PI / 180, ux = Math.cos(a), uy = -Math.sin(a), s0 = [p[0] + 10 * ux, p[1] + 10 * uy], e = [s0[0] + 50 * ux, s0[1] + 50 * uy]; return arrow(s0, e, C(k), 2.2) + TXT(e[0] + lx, e[1] + ly, lbl, { c: C(k), w: 600, it: 1 }); };
+  const lab = (x, y, t, k) => TXT(x, y, t, { c: C(k), sz: 16, w: 700 }), nom = (x, y, t, an) => TXT(x, y, t, { an, sz: 13, it: 1 });
+  const rep0 = p => arrow(p, [p[0] + 50, p[1]], C(0), 2.2) + arrow(p, [p[0], p[1] - 50], C(0), 2.2) + '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="var(--panel)" stroke="' + C(0) + '" stroke-width="2"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="2" fill="' + C(0) + '"/>' + TXT(p[0] + 60, p[1] + 4, 'x⃗₀', { c: C(0), it: 1, w: 600, an: 'start' }) + TXT(p[0] + 2, p[1] - 56, 'y⃗₀', { c: C(0), it: 1, w: 600 }) + TXT(p[0] - 16, p[1] + 17, 'z⃗₀', { c: C(0), it: 1, w: 600 });
+  let s = '<svg viewBox="0 0 560 285" role="img" aria-label="Schéma cinématique : ' + M.t + '" style="width:100%;max-width:640px">';
+  if (key === 'm1') {
+    const O = [95, 190], A = [146.4, 128.7], B = [345.2, 190], R = [463, 190], Q = [411, 190];
+    s += bat(O, 36) + bat(Q, 36) + rep0([30, 100]) + g(1, L(O, A, 1, 6)) + g(2, L(A, B, 2, 6)) + g(3, L(B, R, 3, 4));
+    s += '<rect x="382" y="176.4" width="58" height="27.2" rx="2" fill="var(--panel)" stroke="' + C(0) + '" stroke-width="3.5"/>' + halo(Q, 3);
+    s += g(1, piv(O, 1)) + g(2, piv(A, 2)) + g(3, piv(B, 3)) + halo(O, 0) + halo(A, 1) + halo(B, 2);
+    const r = 36, a1 = 150 * Math.PI / 180, a2 = 390 * Math.PI / 180, P1 = [O[0] + r * Math.cos(a1), O[1] + r * Math.sin(a1)], P2 = [O[0] + r * Math.cos(a2), O[1] + r * Math.sin(a2)];
+    s += g(1, '<path d="M ' + P1[0] + ' ' + P1[1] + ' A ' + r + ' ' + r + ' 0 1 1 ' + P2[0] + ' ' + P2[1] + '" fill="none" stroke="var(--fg)" stroke-width="3"/><polygon points="' + P2[0] + ',' + P2[1] + ' ' + (P2[0] + 4) + ',' + (P2[1] - 11) + ' ' + (P2[0] + 12) + ',' + (P2[1] - 3) + '" fill="var(--fg)"/>' + TXT(O[0] - 54, O[1] - 42, 'C<tspan font-size="10" dy="3">m</tspan>', { sz: 14, w: 600 }));
+    s += g(3, arrow([548, 190], [468, 190], 'var(--fg)', 3.5) + TXT(512, 176, 'F<tspan font-size="10" dy="3">p</tspan>', { sz: 14, w: 600 }));
+    s += g(1, vec(A, 50, 1, 'x⃗₁', 10, -4)) + g(2, arrow([193, 118], [241, 133], C(2), 2.2) + TXT(250, 126, 'x⃗₂', { c: C(2), w: 600, it: 1 }));
+    s += nom(80, 182, 'O', 'end') + nom(134, 122, 'A', 'end') + nom(345, 172, 'B') + lab(134, 174, '1', 1) + lab(240, 182, '2', 2) + lab(452, 167, '3', 3) + lab(60, 240, '0', 0);
+  } else {
+    const O = [110, 150], E = [395, 95], B = [305, 248], pt = t => [O[0] + t * (E[0] - O[0]), O[1] + t * (E[1] - O[1])], A = pt(0.38), G = pt(0.72);
+    const Ls = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / Ls, uy = (B[1] - A[1]) / Ls, nx = uy, ny = -ux, ang = Math.atan2(uy, ux) * 180 / Math.PI;
+    const Q = (t, n) => [A[0] + t * ux + n * nx, A[1] + t * uy + n * ny], R0 = Q(58, 0);
+    s += bat(O, 40) + bat(B, 20) + rep0([30, 125]) + g(1, L(O, E, 1, 6) + L(E, [E[0], E[1] + 26], 1, 6)) + g(3, L(A, Q(104, 0), 3, 4));
+    const gp = [Q(72, 13.6), Q(72, 36), Q(Ls, 36), Q(Ls, 9)].map(p => p[0] + ',' + p[1]).join(' ');
+    s += g(2, '<polyline points="' + gp + '" fill="none" stroke="' + C(2) + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(' + R0[0] + ' ' + R0[1] + ') rotate(' + ang + ')"><rect x="-23" y="-13.6" width="46" height="27.2" rx="2" fill="var(--panel)" stroke="' + C(2) + '" stroke-width="3.5"/></g>') + halo(R0, 2);
+    s += g(1, piv(O, 1)) + g(3, piv(A, 3)) + g(2, piv(B, 2)) + halo(O, 0) + halo(A, 1) + halo(B, 3);
+    s += g(1, '<circle cx="' + G[0] + '" cy="' + G[1] + '" r="5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>' + arrow(G, [G[0], G[1] + 58], 'var(--fg)', 3.5) + TXT(G[0] + 14, G[1] - 8, 'G', { it: 1, sz: 13 }) + TXT(G[0] + 14, G[1] + 38, 'P', { sz: 14, w: 600 }) + vec(E, 10.9, 1, 'x⃗₁', 8, -4));
+    const xa = Q(40, -32), xb = Q(90, -32);
+    s += g(2, arrow(xa, xb, C(2), 2.2) + TXT(xb[0] + 10 * ux - 4, xb[1] + 10 * uy + 6, 'x⃗₂', { c: C(2), w: 600, it: 1 }));
+    s += nom(96, 146, 'O', 'end') + nom(A[0] - 14, A[1] - 10, 'A', 'end') + nom(B[0] + 16, B[1] + 4, 'B', 'start') + lab(360, 84, '1', 1) + lab(Q(112, 52)[0], Q(112, 52)[1], '2', 2) + lab(Q(12, -20)[0], Q(12, -20)[1], '3', 3) + lab(70, 214, '0', 0);
+  }
+  return s + '</svg>';
+}
+const kinBox = (key, sel) => [h('div', { class: 'blk', html: kinSvg(key, sel) }), h('p', { class: 'small', html: 'Axes des pivots : <i>z</i><sub>0</sub> perpendiculaire au plan (sortant). Solides hors de Σ estompés ; liaisons coupées entourées en orange pointillé.' })];
+function schemaRow(key, M, sel, toggle) { return h('div', { class: 'two' }, h('div', null, h('h3', null, 'Schéma cinématique'), ...kinBox(key, sel)), h('div', null, h('h3', null, 'Graphe de structure : cliquez pour isoler'), ...graphBox(M, sel, toggle))); }
+
+function graphBox(M, sel, toggle) {
+  const box = h('div', { class: 'blk', html: gSvg(M, sel) });
+  box.querySelectorAll('[data-s]').forEach(g => { const f = () => toggle(g.dataset.s); g.addEventListener('click', f); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
+  const leg = h('div', { class: 'pleg', html: '<span><i style="border-top-color:var(--warn);border-top-width:5px"></i>liaison coupée ✂ (actions à écrire)</span><span><i class="d" style="border-top-color:var(--muted)"></i>liaison intérieure (à ne pas écrire)</span><span><i class="o" style="background:none;border:2px dashed var(--warn)"></i>frontière du système isolé Σ</span><span>flèche double : action motrice (0→1, 2→3) · flèche simple : action extérieure</span>' });
+  return [box, leg];
+}
+function bilan(M, sel) {
+  const out = [];
+  if (!sel.size) return [verdict('Aucun solide isolé. Cliquez sur un ou plusieurs solides : <b>Σ</b> est l’ensemble choisi, le bâti n’est jamais isolé.')];
+  const A = analyze(M, sel);
+  out.push(verdict(A.msg, A.kind));
+  out.push(stats([['Système isolé Σ', '{' + [...sel].sort().join(', ') + '}'], ['Inconnues', A.uTxt], ['Équations (plan)', '3'], ['Grandeur cherchée', A.ap ? 'apparaît' : 'absente']]));
+  const rows = A.cut.map(c => ({ c: ['Action de ' + c.o + ' sur ' + c.i + (c.l[3] ? ' en ' + c.l[3] : ''), 'liaison coupée : ' + vtH(c.l[4]) + (c.l[5] ? ' — ' + c.l[5] : ''), c.red ? '1 (direction (AB) connue)' : String(c.n)] }))
+    .concat(A.ext.map(e => ({ hl: !!e[3], c: [e[1] + ' sur ' + e[0], e[2], e[3] ? '1' : 'connue'] })));
+  out.push(h('h3', null, 'Actions mécaniques extérieures à Σ'));
+  out.push(rows.length ? kvTable(rows, ['Action', 'Nature', 'Inconnues']) : h('p', { class: 'small' }, 'Aucune : Σ est en équilibre sans action extérieure.'));
+  if (A.inte.length) out.push(h('p', { class: 'small', html: '<b>Actions intérieures, à ne pas écrire</b> : ' + A.inte.map(l => 'liaison ' + l[0] + '–' + l[1] + ' (' + LT[l[2]].nm + ')').join(' ; ') + '. Action et réaction s’annulent à l’intérieur de Σ.' }));
+  out.push(h('h3', null, 'Équation à écrire'), h('div', { class: 'formula', html: A.eq }));
+  const nin = M.tf.filter(x => sel.has(x)).length;
+  if (nin && nin < M.tf.length) out.push(verdict('<b>Piège</b> : isoler seulement une partie du vérin fait apparaître l’effort de la glissière 2-3, qui n’est plus une inconnue « simple ».', 'warn'));
+  return out;
+}
+
+/* ---------- ateliers ---------- */
+const XS = { m1: new Set(), m2: new Set() };
+const mountMech = key => root => {
+  const M = MECH[key], sel = XS[key];
+  const draw = () => { root.innerHTML = '';
+    root.append(h('h2', null, M.t), h('p', { html: M.intro }), schemaRow(key, M, sel, s => { if (s === '0') { toast('Le bâti est le référentiel : on ne l’isole pas.'); return; } sel.has(s) ? sel.delete(s) : sel.add(s); draw(); }), 
+      h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => { sel.clear(); draw(); } }, 'Tout désélectionner')), ...bilan(M, sel)); };
+  draw();
+};
+WORKSHOPS.push({ id: 'l1', title: 'Presse à bielle-manivelle', hint: 'Cliquez sur les solides à isoler : la page liste les actions extérieures et l’équation à écrire. Trouvez la séquence 2 → 3 → 1.', mount: mountMech('m1'), reset: () => XS.m1.clear(), leave: stopAll });
+WORKSHOPS.push({ id: 'l2', title: 'Benne et vérin', hint: 'Comparez Σ = {1}, {2, 3} et {1, 2, 3} : seul un de ces isolements donne F_v en une équation.', mount: mountMech('m2'), reset: () => XS.m2.clear(), leave: stopAll });
+
+const TRAIN = [
+  { m: 'm1', q: 'Trouver <i>F</i><sub>23</sub> (effort dans la bielle) en une seule équation.', a: '3', w: 'Isoler le piston 3 : 3 inconnues (<i>F</i><sub>23</sub> dirigée selon (AB), réaction de 0 sur 3), et une projection sur l’axe élimine la réaction normale.' },
+  { m: 'm1', q: 'Déterminer la direction de l’action transmise par la bielle.', a: '2', w: 'La bielle 2 est un solide à deux forces : les actions en A et B sont portées par (AB).' },
+  { m: 'm1', q: '<i>F</i><sub>21</sub> étant connue, trouver <i>C</i><sub>m</sub> en une seule équation.', a: '1', w: 'Isoler la manivelle 1 et écrire le moment en O : l’action de 0 sur 1 disparaît.' },
+  { m: 'm2', q: 'Montrer que l’action du vérin sur la benne est portée par (AB).', a: '2,3', w: 'En isolant le vérin entier {2, 3}, la glissière devient intérieure : il reste deux actions seulement, en B et en A.' },
+  { m: 'm2', q: 'Trouver <i>F</i><sub>v</sub> en une seule équation (moment).', a: '1', w: 'Σ = {1} : l’effort du vérin traverse la frontière, la direction (AB) est connue, et le moment en O élimine la réaction en O.' }
+];
+const X3 = { i: 0, sel: new Set(), res: null, shown: false };
+WORKSHOPS.push({ id: 'l3', title: 'Entraînement', hint: 'Pour chaque objectif, cliquez sur le bon système à isoler puis validez. Un seul isolement est correct.', leave: stopAll,
+  reset: () => { X3.i = 0; X3.sel.clear(); X3.res = null; X3.shown = false; },
+  mount: root => {
+    const draw = () => { const T = TRAIN[X3.i], M = MECH[T.m]; root.innerHTML = '';
+      root.append(h('h2', null, 'Quel isolement choisir ?'), chipsRow(TRAIN.map((t, i) => [i, 'Question ' + (i + 1)]), X3.i, i => { X3.i = i; X3.sel.clear(); X3.res = null; X3.shown = false; draw(); }, 'Questions'),
+        h('p', { html: '<b>' + M.t + '.</b> ' + T.q }), schemaRow(T.m, M, X3.sel, s => { if (s === '0') { toast('Le bâti n’est pas isolé.'); return; } X3.sel.has(s) ? X3.sel.delete(s) : X3.sel.add(s); X3.res = null; draw(); }));
+      const key = [...X3.sel].sort().join(',');
+      root.append(h('p', null, h('button', { class: 'btn pri', type: 'button', disabled: !X3.sel.size, onclick: () => { X3.res = key === T.a; draw(); } }, 'Valider'), ' ', h('button', { class: 'btn', type: 'button', onclick: () => { X3.shown = true; draw(); } }, 'Voir la solution')));
+      if (X3.res === true) root.append(verdict('<b>Correct.</b> ' + T.w, 'yes'));
+      else if (X3.res === false) root.append(verdict('<b>Pas tout à fait.</b> Σ = {' + key.replace(/,/g, ', ') + '} ne convient pas pour cet objectif. ' + analyze(M, X3.sel).msg, 'no'));
+      if (X3.shown) root.append(verdict('<b>Solution :</b> Σ = {' + T.a.replace(/,/g, ', ') + '}. ' + T.w, 'warn'));
+    };
+    draw();
+  } });
+
+/* ---------- activités ---------- */
+const ACT = {
+  l1: { title: 'Presse à bielle-manivelle', level: 'Niveau 1 · Découvrir', time: '25 min', course: 'strat',
+    goal: 'Choisir la séquence d’isolements qui mène à C_m sans jamais écrire plus de 3 inconnues.',
+    steps: ['Isolez {1, 2, 3} : combien d’inconnues ? Le couple C_m apparaît-il ? Peut-on conclure avec 3 équations ?', 'Isolez {2} : combien d’actions extérieures ? Que peut-on dire de leur direction ?', 'Isolez {3} puis lisez l’équation conseillée : quelle projection élimine la réaction de 0 sur 3 ?', 'Isolez {1} : pourquoi faut-il avoir traité {3} avant ?'],
+    defi: { q: 'Quelle est la séquence minimale d’isolements pour obtenir C_m, et pourquoi pas {1, 2, 3} ?', a: '<b>{2} → {3} → {1}</b>. Sur {1, 2, 3}, il y a 5 inconnues (3 pour la liaison motorisée 0–1 : X, Y et C_m ; 2 pour la glissière) pour 3 équations.' },
+    qcm: [
+      { q: 'Quelles actions écrit-on pour Σ = {1, 2} ?', o: ['Celles de 0 sur 1, de 3 sur 2 et C_m', 'Toutes les liaisons du mécanisme', 'Celle de 2 sur 1 aussi', 'Seulement C_m'], a: 0, w: 'La liaison 1–2 est intérieure : elle ne s’écrit pas.' },
+      { q: 'Pourquoi la bielle est-elle un solide à deux forces ?', o: ['Seulement deux pivots, ni charge ni poids', 'Elle est très longue', 'Elle a deux liaisons glissière', 'Parce qu’elle est en mouvement'], a: 0, w: 'Deux actions, en équilibre : égales, opposées, selon la droite qui joint les deux points.' },
+      { q: 'Quels éléments géométriques caractérisent une pivot ?', o: ['Un axe (un point et une direction)', 'Un centre seulement', 'Un plan et sa normale', 'Une direction seulement'], a: 0, w: 'Pivot : axe (A, x). Une sphérique n’a qu’un centre.' },
+      { q: 'Quelle équation donne F₂₃ à partir de {3} sans la réaction de 0 sur 3 ?', o: ['Projection sur l’axe de la glissière', 'Moment en B', 'Projection perpendiculaire à l’axe', 'Moment en O'], a: 0, w: 'La réaction normale est perpendiculaire à l’axe : sa projection sur l’axe est nulle.' }] },
+  l2: { title: 'Benne et vérin', level: 'Niveau 1 · Découvrir', time: '20 min', course: 'erreurs',
+    goal: 'Repérer le piège classique : isoler un ensemble qui rend l’effort cherché intérieur.',
+    steps: ['Isolez {1, 2, 3} : l’effort du vérin apparaît-il ?', 'Isolez {2, 3} : quelle est la nature de ce solide ?', 'Isolez {1} : quelle équation élimine la réaction en O ?', 'Isolez {3} seul : que se passe-t-il pour la glissière 2–3 ?'],
+    defi: { q: 'Pourquoi {1, 2, 3} est-il un mauvais choix pour F_v alors qu’il a l’air « simple » ?', a: 'Le vérin est <b>intérieur</b> : son effort est une action intérieure, absente du bilan. De plus 4 inconnues (O et B).' },
+    qcm: [
+      { q: 'Pour trouver F_v, quel isolement est le plus direct ?', o: ['{1} avec un moment en O', '{1, 2, 3}', '{2} seul', '{3} seul'], a: 0, w: 'Seule la benne fait apparaître l’effort du vérin avec peu d’inconnues.' },
+      { q: 'Que devient une action intérieure à Σ dans le bilan ?', o: ['Elle disparaît (action et réaction)', 'Elle s’ajoute', 'Elle est doublée', 'Elle devient connue'], a: 0, w: 'Principe des actions réciproques : égales et opposées.' },
+      { q: 'Quels éléments caractérisent une liaison sphère-plan (ponctuelle) ?', o: ['Le centre de la sphère et la normale au plan', 'Un axe seulement', 'Une direction seulement', 'Aucun'], a: 0, w: 'L’action est portée par la normale au plan passant par le centre : 1 inconnue.' },
+      { q: 'Le poids de la benne s’écrit si…', o: ['la benne est dans Σ', 'la benne est hors de Σ', 'toujours', 'jamais'], a: 0, w: 'On n’écrit que les actions extérieures à Σ appliquées sur les solides de Σ.' }] },
+  l3: { title: 'Entraînement', level: 'Niveau 2 · Comprendre', time: '20 min', course: 'erreurs',
+    goal: 'Choisir sans hésiter le bon système à isoler pour un objectif donné.',
+    steps: ['Lisez l’objectif de la question, puis nommez la grandeur cherchée.', 'Avant de cliquer, décidez : cette grandeur doit-elle traverser la frontière de Σ ?', 'Comptez les inconnues : ≤ 3 ?', 'Validez, puis lisez la correction même en cas de réussite.'],
+    defi: { q: 'Dans la question 1, citez la liaison dont la réaction est éliminée par la projection.', a: 'La glissière 3–0 : sa réaction normale est perpendiculaire à l’axe de projection.' },
+    qcm: [
+      { q: 'La première question à se poser avant d’isoler est :', o: ['Quelle grandeur cherche-t-on ?', 'Quel solide est le plus gros ?', 'Où est le bâti ?', 'Quel est le poids ?'], a: 0, w: 'La grandeur cherchée doit apparaître comme action extérieure à Σ.' },
+      { q: 'Combien d’équations scalaires fournit le PFS dans un problème plan ?', o: ['3', '2', '6', '1'], a: 0, w: 'Deux projections de la résultante et un moment.' },
+      { q: 'Combien d’inconnues d’action pour une hélicoïdale (3D) ?', o: ['5', '3', '6', '1'], a: 0, w: '6 − 1 mobilité = 5 ; elle est caractérisée par son axe et son pas (à droite ou à gauche).' },
+      { q: 'Un isolement avec 5 inconnues pour 3 équations :', o: ['Doit être découpé en sous-isolements', 'Se résout quand même', 'Est toujours faux', 'Est un solide à deux forces'], a: 0, w: 'On isole des sous-ensembles ou on cherche des solides à deux forces.' }] }
+};
+
+/* ---------- cours ---------- */
+const COURSE = [];
+COURSE.push({ id: 'principe', t: 'Pourquoi isoler ?', h: `
+<p>Le <b>principe fondamental de la statique</b> (PFS) s’écrit toujours <b>sur un système isolé Σ</b> : l’ensemble des actions mécaniques extérieures à Σ est de torseur nul.</p>
+<div class="formula">{<i>T</i>(ext → Σ)} = {0} &nbsp;⇒&nbsp; <b>résultante nulle</b> et <b>moment nul</b> (3 équations scalaires en plan)</div>
+<p>Choisir Σ, c’est choisir <b>quelles actions apparaissent</b> dans les équations. Un mauvais choix noie la grandeur cherchée parmi trop d’inconnues, ou la cache à l’intérieur.</p>
+<div class="retain"><b>À retenir.</b> Une action n’entre dans le bilan que si elle est <b>extérieure à Σ</b> et <b>appliquée sur un solide de Σ</b>.</div>` });
+COURSE.push({ id: 'graphe', t: 'Graphe de structure et frontière', h: `
+<p>Le <b>graphe de structure</b> représente les solides (sommets) et les liaisons (arêtes). Les actions extérieures (poids, effort, moteur) sont portées par les sommets.</p>
+<ul><li>Isoler Σ = tracer une <b>frontière</b> autour de certains sommets.</li><li>Une arête <b>coupée</b> par la frontière : action de liaison <b>à écrire</b>.</li><li>Une arête <b>intérieure</b> : <b>à ne pas écrire</b>.</li><li>Le bâti n’est jamais isolé.</li></ul>
+<p>Le <b>schéma cinématique</b> donne la géométrie (axes, centres, directions) ; le graphe n’en donne que la structure.</p>` });
+COURSE.push({ id: 'liaisons', t: 'Liaisons normalisées et éléments géométriques', h: `
+<p>Une liaison n’est définie que par son <b>type</b> et ses <b>éléments géométriques caractéristiques</b> : sans eux, on ne sait ni où passent les actions, ni en quel point écrire un moment.</p>
+<table class="ctable"><thead><tr><th>Liaison</th><th>Éléments géométriques</th><th>Mobilités</th><th>Inconnues d’action (3D)</th></tr></thead><tbody>
+<tr><td>Sphérique (rotule)</td><td>centre (point)</td><td>3 R</td><td>3</td></tr>
+<tr><td>Pivot</td><td>axe (A, <i>x</i>)</td><td>1 R</td><td>5</td></tr>
+<tr><td>Glissière</td><td>direction <i>x</i></td><td>1 T</td><td>5</td></tr>
+<tr><td>Hélicoïdale</td><td>axe (A, <i>x</i>) et pas (à droite ou à gauche)</td><td>1 R/T liées</td><td>5</td></tr>
+<tr><td>Pivot glissant (cylindre-cylindre)</td><td>axe (A, <i>x</i>)</td><td>1 R, 1 T</td><td>4</td></tr>
+<tr><td>Sphérique à doigt</td><td>centre et direction du doigt</td><td>2 R</td><td>4</td></tr>
+<tr><td>Appui plan (plan-plan)</td><td>normale <i>n</i> du plan</td><td>2 T, 1 R</td><td>3</td></tr>
+<tr><td>Sphère-cylindre (linéaire annulaire)</td><td>centre de la sphère et direction du cylindre</td><td>3 R, 1 T</td><td>2</td></tr>
+<tr><td>Cylindre-plan (linéaire rectiligne)</td><td>ligne de contact (direction) et normale <i>n</i> du plan</td><td>2 R, 2 T</td><td>2</td></tr>
+<tr><td>Sphère-plan (ponctuelle)</td><td>centre de la sphère et normale <i>n</i> du plan</td><td>3 R, 2 T</td><td>1</td></tr>
+<tr><td>Encastrement</td><td>aucun</td><td>aucune</td><td>6</td></tr></tbody></table>
+<div class="retain"><b>À retenir.</b> Inconnues d’action = 6 − mobilités. Dans un problème plan, une pivot d’axe (A, <i>z</i>) donne 2 inconnues (<i>X</i>, <i>Y</i>) et une glissière 2 (une force normale et un moment).</div>` });
+COURSE.push({ id: 'bilan', t: 'Bilan des actions mécaniques extérieures', h: `
+<table class="ctable"><thead><tr><th>Liaison (plan)</th><th>Inconnues</th><th>Forme</th></tr></thead><tbody>
+<tr><td>Pivot</td><td>2</td><td>force en un point, pas de moment</td></tr>
+<tr><td>Glissière</td><td>2</td><td>force normale + moment</td></tr>
+<tr><td>Ponctuelle</td><td>1</td><td>force normale au contact</td></tr>
+<tr><td>Encastrement</td><td>3</td><td>force + moment</td></tr></tbody></table>
+<p>On ajoute les <b>actions à distance</b> (poids) et les <b>actions de contact connues</b> (effort sur la pièce, couple moteur).</p>
+<div class="retain"><b>À retenir.</b> Comptez les inconnues : si elles dépassent 3, isolez un sous-ensemble.</div>` });
+COURSE.push({ id: 'strat', t: 'Stratégie d’isolement', h: `
+<ol><li>Nommer la <b>grandeur cherchée</b>.</li><li>Chercher un <b>solide à deux forces</b> : deux actions seulement, donc direction connue.</li><li>Choisir Σ pour que la grandeur <b>traverse la frontière</b>.</li><li>Compter les inconnues (≤ 3).</li><li>Choisir l’équation qui <b>élimine</b> les inconnues inutiles : moment en un point de liaison, ou projection selon une direction.</li></ol>
+<div class="retain"><b>À retenir.</b> Un solide à deux forces transmet un effort selon la droite qui joint ses deux points d’application.</div>` });
+COURSE.push({ id: 'erreurs', t: 'Erreurs classiques', h: `
+<ul><li>Écrire une liaison <b>intérieure</b> à Σ.</li><li>Isoler un ensemble où la grandeur cherchée est <b>intérieure</b>.</li><li>Oublier le <b>poids</b> d’un solide de Σ (ou compter celui d’un solide hors Σ).</li><li>Compter 4 inconnues pour une bielle à deux forces au lieu d’1.</li><li>Écrire le moment en un point qui n’élimine rien.</li></ul>` });
+COURSE.push({ id: 'gloss', t: 'Glossaire', h: `
+<dl class="gloss"><dt>Système isolé Σ</dt><dd>Ensemble de solides sur lequel on écrit le PFS.</dd><dt>Action extérieure</dt><dd>Action d’un solide hors de Σ sur un solide de Σ.</dd><dt>Action intérieure</dt><dd>Action entre deux solides de Σ ; non écrite.</dd><dt>Solide à deux forces</dt><dd>Solide soumis à deux actions seulement ; elles sont portées par la droite qui joint les deux points.</dd><dt>PFS</dt><dd>Principe fondamental de la statique.</dd></dl>` });
+
+/* ---------- interface ---------- */
+const UI = { cur: 'l1' };
+const AS = { key: 'l1', tab: 'steps', open: false, st: lsGet(KEYS.act, {}), arm: null };
+const CS = { open: false, id: 'principe' };
+function actSave() { lsSet(KEYS.act, AS.st); }
+function actState() { return AS.st[AS.key] || (AS.st[AS.key] = { a: {}, checked: false, shown: false }); }
+function actScore(a) { const s = actState(); return a.qcm.filter((q, i) => s.a[i] === q.a).length; }
+function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
+function renderSeg() {
+  const seg = $('#wsSeg'); seg.innerHTML = '';
+  WORKSHOPS.forEach((w, i) => seg.append(h('button', { type: 'button', role: 'tab', 'aria-pressed': w.id === UI.cur ? 'true' : 'false', 'aria-selected': w.id === UI.cur ? 'true' : 'false', onclick: () => gotoWs(w.id) }, (i + 1) + '. ' + w.title)));
+}
+function mountWs() {
+  const w = wsById(UI.cur), root = $('#ws');
+  $('#hint').textContent = w.hint; root.innerHTML = '';
+  stopAll(); w.mount(root);
+  const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
+}
+function gotoWs(id) {
+  const old = wsById(UI.cur); if (old.leave) old.leave();
+  if (CS.open) { CS.open = false; renderCourse(); }
+  UI.cur = id; AS.key = id; AS.tab = 'steps';
+  renderSeg(); mountWs(); renderAct();
+}
+function renderAct() {
+  const box = $('#act'), btn = $('#bAct');
+  btn.setAttribute('aria-pressed', AS.open ? 'true' : 'false'); btn.classList.toggle('pri', AS.open);
+  box.hidden = !AS.open;
+  if (!AS.open) { box.innerHTML = ''; return; }
+  const oldB = box.querySelector('.pbody'), tag = AS.key + '|' + AS.tab, keep = oldB && box.dataset.k === tag ? oldB.scrollTop : 0;
+  box.dataset.k = tag;
+  box.innerHTML = '';
+  const a = ACT[AS.key];
+  const close = h('button', { class: 'btn sm', type: 'button', onclick: () => { AS.open = false; renderAct(); } }, 'Fermer');
+  box.append(h('div', { class: 'phead' }, h('b', null, 'Activité'), h('span', { class: 'sub' }, a.title), close));
+  const nq = a.qcm.length;
+  box.append(h('div', { class: 'tabs', role: 'tablist' },
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'steps' ? 'true' : 'false', onclick: () => { AS.tab = 'steps'; renderAct(); } }, 'Consignes'),
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'qcm' ? 'true' : 'false', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Questions (' + nq + ')')));
+  const body = h('div', { class: 'pbody' });
+  if (AS.tab === 'steps') {
+    body.append(h('p', { class: 'small' }, a.level + ' · environ ' + a.time), h('div', { class: 'goal' }, h('b', null, 'Objectif. '), a.goal));
+    body.append(h('ol', { class: 'steps' }, a.steps.map(s => h('li', { html: s }))));
+    body.append(h('div', { class: 'defi' }, h('b', null, 'Défi'), h('p', { html: a.defi.q }), h('details', null, h('summary', null, 'Voir la réponse'), h('p', { html: a.defi.a }))));
+    if (a.course) body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => openCourse(a.course) }, 'Voir le cours : ' + courseSection(a.course).t)));
+    body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: ev => {
+      const b = ev.currentTarget;
+      if (!AS.arm) { b.textContent = 'Confirmer ? Votre travail sera effacé'; AS.arm = setTimeout(() => { b.textContent = 'Recommencer l’atelier'; AS.arm = null; }, 3500); return; }
+      clearTimeout(AS.arm); AS.arm = null; wsById(UI.cur).reset(); mountWs(); renderAct(); } }, 'Recommencer l’atelier')));
+    body.append(h('p', null, h('button', { class: 'btn pri', type: 'button', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Passer aux questions')));
+  } else {
+    const s = actState(), show = s.checked || s.shown;
+    a.qcm.forEach((q, i) => {
+      const fs = h('fieldset', { class: 'q' }, h('legend', null, (i + 1) + '. ' + q.q));
+      q.o.forEach((o, j) => {
+        const good = show && j === q.a, bad = s.checked && !s.shown && s.a[i] === j && j !== q.a;
+        const inp = h('input', { type: 'radio', name: 'q' + i, checked: show && s.shown ? j === q.a : s.a[i] === j, disabled: show });
+        inp.addEventListener('change', () => { s.a[i] = j; actSave(); renderAct(); });
+        fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', null, o + (good ? '  ✓' : '') + (bad ? '  ✗' : ''))));
+      });
+      if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why' }, (miss ? 'Sans réponse. ' : '') + q.w)); }
+      body.append(fs);
+    });
+    const done = Object.keys(s.a).length;
+    body.append(h('p', { class: 'small' }, s.shown ? 'Réponses affichées.' : s.checked ? '' : done + ' réponse(s) sur ' + nq + '.'));
+    if (s.checked && !s.shown) body.append(h('p', { class: 'score' }, 'Score : ' + actScore(a) + ' / ' + nq));
+    const row = h('div', { class: 'files' });
+    if (!show) row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => { s.checked = true; actSave(); renderAct(); } }, 'Corriger'));
+    row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; actSave(); renderAct(); } }, 'Afficher les réponses'));
+    if (show) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { AS.st[AS.key] = { a: {}, checked: false, shown: false }; actSave(); renderAct(); } }, 'Recommencer'));
+    body.append(row);
+  }
+  box.append(body); body.scrollTop = keep;
+}
+function actToggle() { if (CS.open) { CS.open = false; renderCourse(); } AS.open = !AS.open; renderAct(); }
+$('#bAct').addEventListener('click', actToggle);
+
+function courseSection(id) { return COURSE.find(s => s.id === id) || COURSE[0]; }
+function renderCourse() {
+  const box = $('#course'), btn = $('#bCourse'), work = $('#work');
+  btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
+  box.hidden = !CS.open; work.hidden = CS.open; $('#modes').hidden = CS.open;
+  if (!CS.open) { box.innerHTML = ''; if (UI.mounted) { mountWs(); } return; }
+  stopAll();
+  box.innerHTML = '';
+  const cur = courseSection(CS.id), idx = COURSE.indexOf(cur);
+  const go = id => { CS.id = id; renderCourse(); };
+  const nav = h('nav', { class: 'ctoc', 'aria-label': 'Sommaire du cours' }, COURSE.map((s, i) => h('button', { type: 'button', class: s.id === cur.id ? 'on' : '', 'aria-current': s.id === cur.id ? 'true' : 'false', onclick: () => go(s.id) }, (i + 1) + '. ' + s.t)));
+  const sel = h('select', { class: 'ctoc-sel', 'aria-label': 'Choisir une section', onchange: e => go(e.target.value) }, COURSE.map((s, i) => h('option', { value: s.id, selected: s.id === cur.id }, (i + 1) + '. ' + s.t)));
+  const art = h('article', { class: 'cbody' });
+  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { class: 'math', html: cur.h }));
+  art.append(h('div', { class: 'cpn' },
+    idx > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => go(COURSE[idx - 1].id) }, '← ' + COURSE[idx - 1].t) : h('span'),
+    idx < COURSE.length - 1 ? h('button', { class: 'btn pri', type: 'button', onclick: () => go(COURSE[idx + 1].id) }, COURSE[idx + 1].t + ' →') : h('span')));
+  const top = h('div', { class: 'ctop' }, h('b', null, 'Cours : les lois entrée-sortie'), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { CS.open = false; renderCourse(); } }, 'Retour à l’atelier'));
+  box.append(top, sel, h('div', { class: 'cwrap' }, nav, art));
+  const sc = box.querySelector('.cwrap'); if (sc) sc.scrollTop = 0; box.scrollTop = 0;
+}
+function openCourse(id) { if (id) CS.id = id; CS.open = true; renderCourse(); }
+$('#bCourse').addEventListener('click', () => { CS.open = !CS.open; renderCourse(); });
+
+function closeDlg() { $('#dlg').hidden = true; $('#dlg').innerHTML = ''; }
+function openDlg(title, body) {
+  const d = $('#dlg'); d.innerHTML = ''; d.hidden = false;
+  d.append(h('div', { class: 'dlgbox', role: 'dialog', 'aria-label': title }, h('header', null, h('b', null, title), h('button', { class: 'btn sm', type: 'button', onclick: closeDlg }, 'Fermer')), h('div', { class: 'dbody' }, body)));
+  d.onclick = ev => { if (ev.target === d) closeDlg(); };
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
+$('#bHelp').addEventListener('click', () => {
+  openDlg('Aide', h('div', { html: '<p>Trois ateliers de statique sur le choix du système à isoler, avec schéma cinématique et éléments géométriques des liaisons : une presse à bielle-manivelle, une benne et son vérin, puis un entraînement avec validation.</p><h3>Utilisation</h3><ul><li>Cliquez sur un <b>solide du graphe</b> pour l’ajouter ou le retirer du système isolé Σ (le bâti n’est jamais isolé).</li><li>Les liaisons <b>rouges</b> (✂) sont coupées par la frontière : leurs actions s’écrivent. Les liaisons <b>vertes</b> en pointillés sont intérieures : on ne les écrit pas.</li><li>La page indique le nombre d’inconnues, si la grandeur cherchée apparaît, et l’équation conseillée.</li><li>Le bouton <b>Activité</b> propose consignes, défi et QCM ; <b>Cours</b> rappelle la méthode ; <b>Quiz</b> regroupe toutes les questions.</li></ul><h3>Vos données</h3><p>Les réponses aux QCM sont mémorisées dans ce navigateur uniquement.</p>' }));
+});
+(function init() { AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); UI.mounted = true; })();
+</script>
+
+<script>
+/* ===== Charte commune SII : vue Quiz (QCM de synthèse des ateliers) et thème commun ===== */
+(function () {
+  const q$ = s => document.querySelector(s);
+  const mk = (tag, attrs, ...kids) => { const e = document.createElement(tag); if (attrs) for (const k in attrs) { const v = attrs[k]; if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v); }
+    kids.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); }); return e; };
+  /* --- banque de questions : tous les QCM des activités --- */
+  const QUIZ = [];
+  const A_ = typeof ACT !== 'undefined' ? ACT : window.ACT;
+  const remount = () => { const f = typeof mountWs === 'function' ? mountWs : window.mountWs; if (typeof f === 'function') { try { f(); } catch (e) { /* atelier non redessiné */ } } };
+  try { for (const k in A_) (A_[k].qcm || []).forEach(x => QUIZ.push({ q: x.q, o: x.o, a: x.a, w: x.w || x.x || x.e || '', c: A_[k].title || '' })); } catch (e) { /* pas d’activités */ }
+  const KEY = 'sii-quiz-' + location.pathname;
+  let st; try { st = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { st = null; }
+  if (!st || !st.a) st = { a: {}, checked: false, shown: false };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* stockage indisponible */ } };
+  const QS = { open: false };
+  const bQ = q$('#bQuiz'), box = q$('#quiz');
+  if (!QUIZ.length && bQ) bQ.hidden = true;
+  function setFull(on) { const w = q$('#work'), m = q$('#modes'); if (w) w.hidden = on; if (m) m.hidden = on; }
+  function render() {
+    if (!box) return;
+    bQ.setAttribute('aria-pressed', QS.open ? 'true' : 'false'); bQ.classList.toggle('pri', QS.open);
+    box.hidden = !QS.open;
+    if (!QS.open) { box.innerHTML = ''; return; }
+    const keep = box.querySelector('.qwrap') ? box.querySelector('.qwrap').scrollTop : 0;
+    box.innerHTML = '';
+    const show = st.checked || st.shown, n = QUIZ.length;
+    const body = mk('div', { class: 'qbody' }, mk('p', { class: 'ckick' }, 'Quiz de synthèse · ' + n + ' questions'), mk('h2', null, 'Quiz'),
+      mk('p', { class: 'small' }, 'Toutes les questions des activités de la page, avec correction. L’atelier d’origine est indiqué à côté de chaque question.'));
+    QUIZ.forEach((q, i) => {
+      const fs = mk('fieldset', { class: 'q' }, mk('legend', null, (i + 1) + '. ', mk('span', { html: q.q }), q.c ? mk('span', { class: 'qtag' }, q.c) : null));
+      q.o.forEach((o, j) => {
+        const good = show && j === q.a, bad = st.checked && !st.shown && st.a[i] === j && j !== q.a;
+        const inp = mk('input', { type: 'radio', name: 'qz' + i, disabled: show });
+        inp.checked = show && st.shown ? j === q.a : st.a[i] === j;
+        inp.addEventListener('change', () => { st.a[i] = j; save(); render(); });
+        fs.append(mk('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, mk('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+      });
+      if (show) fs.append(mk('p', { class: 'why', html: (st.a[i] == null && !st.shown ? 'Sans réponse. ' : '') + q.w }));
+      body.append(fs);
+    });
+    const score = QUIZ.filter((q, i) => st.a[i] === q.a).length;
+    body.append(mk('p', { class: 'small' }, st.shown ? 'Réponses affichées.' : st.checked ? '' : Object.keys(st.a).length + ' réponse(s) sur ' + n + '.'));
+    if (st.checked && !st.shown) body.append(mk('p', { class: 'score' }, 'Score : ' + score + ' / ' + n));
+    const row = mk('div', { class: 'files' });
+    if (!show) row.append(mk('button', { class: 'btn pri', type: 'button', onclick: () => { st.checked = true; save(); render(); } }, 'Corriger'));
+    row.append(mk('button', { class: 'btn', type: 'button', onclick: () => { st.shown = true; save(); render(); } }, 'Afficher les réponses'));
+    if (show) row.append(mk('button', { class: 'btn', type: 'button', onclick: () => { st = { a: {}, checked: false, shown: false }; save(); render(); } }, 'Recommencer'));
+    body.append(row);
+    const wrap = mk('div', { class: 'qwrap' }, body);
+    box.append(mk('div', { class: 'ctop' }, mk('b', null, 'Quiz'), mk('button', { class: 'btn pri sm', type: 'button', onclick: () => close() }, 'Retour à l’atelier')), wrap);
+    wrap.scrollTop = keep;
+  }
+  function courseOpen() { const c = q$('#course'); return c && !c.hidden; }
+  function open() { if (courseOpen()) q$('#bCourse').click(); QS.open = true; setFull(true); render(); }
+  function close() { if (!QS.open) return; QS.open = false; render(); if (!courseOpen()) setFull(false); remount(); }
+  if (bQ) bQ.addEventListener('click', () => QS.open ? close() : open());
+  const bC = q$('#bCourse'); if (bC) bC.addEventListener('click', () => { if (QS.open) { QS.open = false; render(); } }, true);
+  ['#wsSeg', '#tabs', '#bAct'].forEach(s => { const e = q$(s); if (e) e.addEventListener('click', () => { if (QS.open) close(); }, true); });
+  /* --- thème commun --- */
+  const bT = q$('#bThemeC'), native = q$('#bTheme');
+  const cur = () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  function sync() { if (!bT) return; const d = cur() === 'dark'; bT.setAttribute('aria-pressed', d ? 'true' : 'false'); bT.title = d ? 'Passer en thème clair' : 'Passer en thème sombre'; }
+  function setTheme(t) {
+    if (native) { if (cur() !== t) native.click(); }
+    else { document.documentElement.setAttribute('data-theme', t); remount(); }
+    try { localStorage.setItem('sii-theme', t); } catch (e) { /* stockage indisponible */ }
+    window.dispatchEvent(new Event('themechange')); sync();
+  }
+  if (bT) bT.addEventListener('click', () => setTheme(cur() === 'dark' ? 'light' : 'dark'));
+  let pref = null; try { pref = localStorage.getItem('sii-theme'); } catch (e) { /* stockage indisponible */ }
+  if (!pref && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) pref = 'dark';
+  if (pref && pref !== cur()) setTheme(pref); else sync();
+})();
+</script>
+</body></html>
