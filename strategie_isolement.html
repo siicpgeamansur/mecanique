@@ -364,7 +364,7 @@ const MECH = {
     ext: [['1', '<i>P</i>', 'poids de la benne en G (connu)', 0, [508, 30]]],
     good: {
       '2,3': { role: 'Solide à deux forces (vérin entier)', u: 1, eq: 'Le vérin n’est soumis qu’aux actions en B et en A (la glissière 2-3 est <b>intérieure</b>) : elles sont <b>égales, opposées et portées par (AB)</b>. Une seule inconnue : <i>F</i><sub>v</sub>.' },
-      '1': { role: 'Isolement efficace', u: 3, eq: '<b>TMS en O</b> : <i>F</i><sub>v</sub> · <i>d</i> − <i>P</i> · <i>e</i> = 0 (<i>d</i> : distance de O à (AB), <i>e</i> : distance de O à la verticale de G). La force de 0 sur 1 disparaît : <i>F</i><sub>v</sub> = <i>P e</i> / <i>d</i>.' } } }
+      '1': { role: 'Étape 2 : trouver <i>F</i><sub>v</sub> (direction (AB) connue grâce à l’isolement de {2, 3})', u: 3, eq: '<b>TMS en O</b> : <i>F</i><sub>v</sub> · <i>d</i> − <i>P</i> · <i>e</i> = 0 (<i>d</i> : distance de O à (AB), <i>e</i> : distance de O à la verticale de G). La force de 0 sur 1 disparaît : <i>F</i><sub>v</sub> = <i>P e</i> / <i>d</i>.' } } }
 };
 
 /* ---------- analyse d'un isolement ---------- */
@@ -504,11 +504,11 @@ WORKSHOPS.push({ id: 'l1', title: 'Presse à bielle-manivelle', hint: 'Cliquez s
 WORKSHOPS.push({ id: 'l2', title: 'Benne et vérin', hint: 'Comparez Σ = {1}, {2, 3} et {1, 2, 3} : seul un de ces isolements donne F_v en une équation.', mount: mountMech('m2'), reset: () => XS.m2.clear(), leave: stopAll });
 
 const TRAIN = [
-  { m: 'm1', q: 'Trouver <i>F</i><sub>23</sub> (effort dans la bielle) en une seule équation.', a: '3', w: 'Isoler le piston 3 : 3 inconnues (<i>F</i><sub>23</sub> dirigée selon (AB), réaction de 0 sur 3), et une projection sur l’axe élimine la réaction normale.' },
+  { m: 'm1', q: 'La bielle étant un solide à deux forces (direction de <i>F</i><sub>23</sub> connue), trouver <i>F</i><sub>23</sub> en une seule équation.', a: '3', w: 'Isoler le piston 3 : 3 inconnues (<i>F</i><sub>23</sub> dirigée selon (AB), réaction de 0 sur 3), et une projection sur l’axe élimine la réaction normale.' },
   { m: 'm1', q: 'Déterminer la direction de l’action transmise par la bielle.', a: '2', w: 'La bielle 2 est un solide à deux forces : les actions en A et B sont portées par (AB).' },
   { m: 'm1', q: '<i>F</i><sub>21</sub> étant connue, trouver <i>C</i><sub>m</sub> en une seule équation.', a: '1', w: 'Isoler la manivelle 1 et écrire le moment en O : l’action de 0 sur 1 disparaît.' },
   { m: 'm2', q: 'Montrer que l’action du vérin sur la benne est portée par (AB).', a: '2,3', w: 'En isolant le vérin entier {2, 3}, la glissière devient intérieure : il reste deux actions seulement, en B et en A.' },
-  { m: 'm2', q: 'Trouver <i>F</i><sub>v</sub> en une seule équation (moment).', a: '1', w: 'Σ = {1} : l’effort du vérin traverse la frontière, la direction (AB) est connue, et le moment en O élimine la réaction en O.' }
+  { m: 'm2', q: 'On sait que l’effort du vérin est dirigé selon (AB). Trouver <i>F</i><sub>v</sub> en une seule équation (moment).', a: '1', w: 'Σ = {1} : l’effort du vérin traverse la frontière, sa direction (AB) est connue (3 inconnues au total), et le moment en O élimine la réaction en O. Sans cette information, il faudrait deux isolements : {2, 3} pour établir la direction, puis {1}.' }
 ];
 const X3 = { i: 0, sel: new Set(), res: null, shown: false };
 WORKSHOPS.push({ id: 'l3', title: 'Entraînement', hint: 'Pour chaque objectif, cliquez sur le bon système à isoler puis validez. Un seul isolement est correct.', leave: stopAll,
@@ -539,10 +539,10 @@ const ACT = {
       { q: 'Quelle équation donne F₂₃ à partir de {3} sans la réaction de 0 sur 3 ?', o: ['Projection sur l’axe de la glissière', 'Moment en B', 'Projection perpendiculaire à l’axe', 'Moment en O'], a: 0, w: 'La réaction normale est perpendiculaire à l’axe : sa projection sur l’axe est nulle.' }] },
   l2: { title: 'Benne et vérin', level: 'Niveau 1 · Découvrir', time: '20 min', course: 'erreurs',
     goal: 'Repérer le piège classique : isoler un ensemble qui rend l’effort cherché intérieur.',
-    steps: ['Isolez {1, 2, 3} : l’effort du vérin apparaît-il ?', 'Isolez {2, 3} : quelle est la nature de ce solide ?', 'Isolez {1} : quelle équation élimine la réaction en O ?', 'Isolez {3} seul : que se passe-t-il pour la glissière 2–3 ?'],
+    steps: ['Isolez {1, 2, 3} : l’effort du vérin apparaît-il ?', 'Isolez {2, 3} : quelle est la nature de ce solide ?', 'Isolez {1}, la direction (AB) étant connue grâce à {2, 3} : quelle équation élimine la réaction en O ?', 'Isolez {3} seul : que se passe-t-il pour la glissière 2–3 ?'],
     defi: { q: 'Pourquoi {1, 2, 3} est-il un mauvais choix pour F_v alors qu’il a l’air « simple » ?', a: 'Le vérin est <b>intérieur</b> : son effort est une action intérieure, absente du bilan. De plus 4 inconnues (O et B).' },
     qcm: [
-      { q: 'Pour trouver F_v, quel isolement est le plus direct ?', o: ['{1} avec un moment en O', '{1, 2, 3}', '{2} seul', '{3} seul'], a: 0, w: 'Seule la benne fait apparaître l’effort du vérin avec peu d’inconnues.' },
+      { q: 'Pour trouver F_v, quel isolement est le plus direct ?', o: ['{1} avec un moment en O', '{1, 2, 3}', '{2} seul', '{3} seul'], a: 0, w: 'Seule la benne fait apparaître l’effort du vérin avec peu d’inconnues, à condition d’avoir établi sa direction (AB) en isolant d’abord {2, 3}.' },
       { q: 'Que devient une action intérieure à Σ dans le bilan ?', o: ['Elle disparaît (action et réaction)', 'Elle s’ajoute', 'Elle est doublée', 'Elle devient connue'], a: 0, w: 'Principe des actions réciproques : égales et opposées.' },
       { q: 'Quels éléments caractérisent une liaison sphère-plan (ponctuelle) ?', o: ['Le centre de la sphère et la normale au plan', 'Un axe seulement', 'Une direction seulement', 'Aucun'], a: 0, w: 'L’action est portée par la normale au plan passant par le centre : 1 inconnue.' },
       { q: 'Le poids de la benne s’écrit si…', o: ['la benne est dans Σ', 'la benne est hors de Σ', 'toujours', 'jamais'], a: 0, w: 'On n’écrit que les actions extérieures à Σ appliquées sur les solides de Σ.' }] },
