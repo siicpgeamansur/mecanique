@@ -60,6 +60,7 @@ Aucune installation : chaque outil s'ouvre directement dans le navigateur.
 
 | Outil | Description |
 |---|---|
+| [Stratégies d'isolement](https://siicpgeamansur.github.io/mecanique/strategie_isolement.html) | Réfléchir aux stratégies d'isolement. |
 | [Arc-boutement](https://siicpgeamansur.github.io/mecanique/arc-boutement.html) | Visualiser le phénomène d'arc-boutement. |
 | [Poulies, courroies et palan](https://siicpgeamansur.github.io/mecanique/poulies_courroies_palan.html) | Visualiser les poulies et comprendre le principe du palan. |
 | [Équilibrage dynamique d'un rotor](https://siicpgeamansur.github.io/mecanique/equilibrage_dynamique.html) | Visualiser l'équilibrage dynamique d'un rotor. |
