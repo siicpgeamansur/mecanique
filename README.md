@@ -1,6 +1,6 @@
 # Mécanique – Simulateurs interactifs pour les Sciences de l'Ingénieur
 
-Collection d'interfaces web interactives pour visualiser et comprendre les notions de **mécanique** abordées en classes préparatoires (CPGE – SII) : cinématique, torseurs, liaisons, dynamique, statique et dimensionnement des actionneurs.
+Collection d'interfaces web interactives pour visualiser et comprendre les notions de **mécanique** abordées en classes préparatoires (CPGE – SII) : cinématique, torseurs, liaisons, dynamique, statique, dimensionnement des actionneurs et circuits hydrauliques.
 
 Aucune installation : chaque outil s'ouvre directement dans le navigateur.
 
@@ -74,6 +74,7 @@ Aucune installation : chaque outil s'ouvre directement dans le navigateur.
 | Outil | Description |
 |---|---|
 | [Trapèze de vitesse](https://siicpgeamansur.github.io/mecanique/trapeze_de_vitesse.html) | Dimensionner un actionneur commandé en trapèze de vitesse sur l'exemple d'un palan (moteur, réducteur à deux étages, tambour, charge) : animation du cycle, couple statique de maintien, couple dynamique en accélération, inertie équivalente et vérification du moteur (couple de pic, couple efficace, vitesse, accélération maximale admissible). |
+| [Circuits hydrauliques](https://siicpgeamansur.github.io/mecanique/circuits_hydrauliques.html) | Schémas hydrauliques normalisés (NF ISO 1219-1) interactifs, niveau PSI : piloter un vérin simple ou double effet (distributeur 3/2, 4/2 ou 4/3), un moteur hydraulique (centres fermé, tandem ou ouvert, limiteurs de choc) et deux vérins en séquence (soupape de séquence, réducteur de débit unidirectionnel). Distributeurs à commande manuelle ou électrique avec rappel par ressort, accumulateur, vannes, limiteur de pression ; haute pression en rouge, basse pression en bleu. Cours, activités et quiz. |
 
 ---
 

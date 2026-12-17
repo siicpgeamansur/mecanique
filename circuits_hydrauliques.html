@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier Circuits hydrauliques — Mécanique · CPGE 2e année</title>
+<meta name="description" content="Trois ateliers sur les circuits hydrauliques en représentation normalisée : piloter un vérin simple ou double effet, un moteur hydraulique, et deux vérins en séquence avec soupape de séquence, réducteur de débit, accumulateur et vannes.">
+<script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Mise en page : barre d'outils en haut, onglets d'ateliers, zone de travail, panneau Activité à droite (feuille basse sur téléphone), vue Cours avec sommaire. Même gabarit que les autres ateliers du site (voir CLAUDE.md). */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--line:#b9bfc7;
+  --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;--run:#2e8b3a;
+  --node-stroke:#33475b;
+  --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;
+  --ok-soft:rgba(30,122,46,.15);--warn-soft:rgba(154,91,0,.13);--bad-soft:rgba(192,40,31,.13);
+  --g-s:#cfe3f6;--g-p:#f6e2bf;--g-c:#d3ecd7;--g-ps:#dcd6ee;--g-m:#e4e8ee;
+  --overlay:rgba(10,16,22,.55);--shadow:rgba(0,0,0,.28);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#14181d;--bar:#1d232a;--panel:#191e24;--panel2:#212830;--field:#14181d;--line:#3b4551;
+  --fg:#e8ecf0;--muted:#9ba6b2;--accent:#5b9bd5;--accent-fg:#0b1620;--accent-soft:#203449;--accent-ink:#b3d4f2;--run:#62c673;
+  --node-stroke:#a7b8c9;
+  --ok:#62c673;--warn:#e3a94f;--bad:#f2766d;
+  --ok-soft:rgba(98,198,115,.18);--warn-soft:rgba(227,169,79,.17);--bad-soft:rgba(242,118,109,.17);
+  --g-s:#27425c;--g-p:#5b4420;--g-c:#25492d;--g-ps:#3d3760;--g-m:#2d3640;
+  --overlay:rgba(0,0,0,.65);--shadow:rgba(0,0,0,.6);color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;display:flex;flex-direction:column;min-height:0}
+.band{background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sm{padding:3px 8px;font-size:12px}
+:is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;padding:7px 14px;font-weight:500;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.work{flex:1;min-height:0;display:flex;gap:10px;padding-block:10px}
+#stage{flex:1;min-width:0;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#hint{flex:none;padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}
+#scroller{flex:1;min-height:0;overflow:auto}
+.phead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+.phead b{font-size:15px}
+.phead .sub{color:var(--muted);font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pbody{overflow:auto;padding:12px;flex:1;min-height:0}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}
+.fld b{color:var(--fg);font-family:var(--font-mono);font-weight:500}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--fg)}
+input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent)}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.small{font-size:12px;color:var(--muted);margin:0 0 9px}
+sub,sup{line-height:0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:60;max-width:90vw}
+#dlg{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlgbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:88%;display:flex;flex-direction:column}
+.dlgbox header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dlgbox header b{font-size:16px}
+.dlgbox .dbody{padding:14px 16px;overflow:auto}
+.dlgbox h3{margin:14px 0 4px;font-size:14px}.dlgbox p,.dlgbox li{margin:4px 0;font-size:13.5px}
+#act{flex:none;width:clamp(280px,24vw,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0;max-height:100%}
+#act .pbody{font-size:13.5px}
+.goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}
+.defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi p{margin:6px 0}
+.defi summary{cursor:pointer;font-weight:500;color:var(--accent-ink)}
+fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.opt input{margin-top:3px;width:auto;flex:none}
+.opt.good{background:var(--ok-soft)}.opt.bad{background:var(--bad-soft)}
+.why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+.score{font-weight:600;font-size:15px;margin:4px 0 8px}
+/* cours */
+#course{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.ctop,.cwrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--line);background:var(--bar)}
+.cwrap{flex:1;min-height:0;display:flex;gap:28px;padding-block:14px}
+.ctoc{flex:none;width:250px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.ctoc button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-left:3px solid transparent;background:transparent;cursor:pointer;font-size:13.5px}
+.ctoc button:hover{background:var(--panel2)}
+.ctoc button.on{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.ctoc-sel{display:none;margin:8px max(16px,env(safe-area-inset-left,0px)) 0;width:auto}
+.cbody{flex:1;min-width:0;overflow:auto;max-width:860px;padding-right:6px}
+.ckick{color:var(--muted);font-size:12.5px;margin:0}
+.cbody h2{font-size:26px;margin:2px 0 12px;text-wrap:balance}
+.cbody h3{font-size:16.5px;margin:22px 0 6px}
+.cbody p,.cbody li{font-size:14.5px;line-height:1.6}
+.cbody ul,.cbody ol{padding-left:22px}.cbody li{margin-bottom:4px}
+.cbody table{display:block;overflow-x:auto;max-width:100%}
+.ctable{border-collapse:collapse;font-size:13.5px;margin:8px 0 12px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.ctable th{background:var(--panel2);font-weight:600}
+.retain{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:9px 12px;margin:16px 0 6px;font-size:14px}
+.formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}
+.cpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 32px}
+/* ateliers */
+#ws{padding:16px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:1000px}
+#ws h2{font-size:24px;margin:0 0 8px;text-wrap:balance}
+#ws h3{font-size:16.5px;margin:24px 0 6px}
+#ws p{font-size:14.5px;line-height:1.55}
+#ws .small{font-size:12.5px}
+.zsh{border:1px solid var(--line);border-radius:10px;padding:9px 12px 3px;background:var(--panel2)}.zsh-t{margin-bottom:6px}.zsh .chips{margin-bottom:8px}
+.opts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.opts .fld{margin:0}
+.opts input[type=range]{width:220px;max-width:100%}
+.opts input[type=number]{width:96px;font-family:var(--font-mono)}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:6px 0 10px}
+.zgrid .fld{margin:0 0 6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:14px;font-family:var(--font-mono);overflow-wrap:anywhere}
+.verdict{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:14px;background:var(--panel2);border:1px solid var(--line)}
+.verdict.yes{background:var(--ok-soft);border-color:var(--ok)}.verdict.no{background:var(--bad-soft);border-color:var(--bad)}.verdict.warn{background:var(--warn-soft);border-color:var(--warn)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.two>div{min-width:0}
+.viewlbl{font-size:12.5px;color:var(--muted);margin:8px 0 2px!important}
+.gwrap{border:1px solid var(--line);border-radius:10px;overflow-x:auto;background:var(--bg)}
+svg.g{display:block;width:100%;height:auto}
+.formula.sm{font-size:13.5px;line-height:1.7}
+.calc{margin:6px 0 10px}.calc .formula{margin:4px 0}
+.chk{display:flex;flex-direction:column;gap:5px;margin:6px 0}
+.chk div{display:flex;gap:8px;align-items:baseline;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:13.5px}
+.chk .mk{flex:none;font-weight:700;width:1.2em;text-align:center}
+.chk .okk{background:var(--ok-soft);border-color:var(--ok)}.chk .okk .mk{color:var(--ok)}
+.chk .nok{background:var(--bad-soft);border-color:var(--bad)}.chk .nok .mk{color:var(--bad)}
+.tbl{overflow-x:auto;margin:8px 0}
+table.ctable{border-collapse:collapse;font-size:13px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.ctable th{background:var(--panel2);font-weight:600}
+.ctable td.n{font-family:var(--font-mono);text-align:right;white-space:nowrap}
+details.adv{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:12px 0;background:var(--panel)}
+details.adv summary{cursor:pointer;font-weight:600;color:var(--accent-ink)}
+details.adv[open] summary{margin-bottom:8px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;border:1.5px solid var(--node-stroke);vertical-align:-1px;margin-right:5px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0}
+/* dessins d'engrenages */
+.gear{stroke:var(--node-stroke);stroke-width:1.2;stroke-linejoin:round}
+.gear.s{fill:var(--g-s)}.gear.p{fill:var(--g-p)}.gear.c{fill:var(--g-c)}.gear.m{fill:var(--g-m)}.gear.in{fill:var(--g-s)}.gear.out{fill:var(--g-c)}
+.pitch{fill:none;stroke:var(--muted);stroke-dasharray:4 3;stroke-width:.8;opacity:.75}
+.hub{fill:var(--bg);stroke:var(--node-stroke);stroke-width:1.2}
+.mk{fill:var(--bad)}
+.arm{fill:var(--g-ps);stroke:var(--node-stroke);stroke-width:1.2;opacity:.62}
+.shaft{stroke:var(--node-stroke);stroke-width:1.6}
+.gtxt{font:600 12px var(--font-mono);fill:var(--fg);text-anchor:middle}
+.gtxt.sm{font-size:10.5px;font-weight:500;fill:var(--muted)}
+.gtxt.l{text-anchor:start}
+.dirtxt{font:600 15px var(--font-ui);fill:var(--accent-ink);text-anchor:middle}
+.hatchln{stroke:var(--node-stroke);stroke-width:1.1}
+.fixlbl{font:600 11px var(--font-ui);fill:var(--bad);text-anchor:middle}
+.ground{stroke:var(--node-stroke);stroke-width:1}
+.rect{stroke:var(--node-stroke);stroke-width:1.2}
+.rect.in{fill:var(--g-s)}.rect.out{fill:var(--g-c)}.rect.s{fill:var(--g-s)}.rect.p{fill:var(--g-p)}.rect.c{fill:var(--g-c)}.rect.m{fill:var(--g-m)}
+.bean{stroke:var(--node-stroke);stroke-width:1;fill:none;opacity:.7}
+.plot-ax{stroke:var(--muted);stroke-width:1}
+.plot-grid{stroke:var(--line);stroke-width:.7;stroke-dasharray:3 3}
+.plot-lbl{font:11px var(--font-mono);fill:var(--muted)}
+.plot-ttl{font:600 12px var(--font-ui);fill:var(--fg)}
+.curve{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round}
+.curve.fill{fill:var(--accent-soft);stroke:none}
+.cursor{stroke:var(--bad);stroke-width:1.4}
+.cdot{fill:var(--bad)}
+.rail{position:relative;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);margin:8px 0}
+.rail .car{position:absolute;top:4px;width:34px;height:24px;margin-left:-17px;border-radius:5px;background:var(--accent);border:1px solid var(--accent-ink)}
+/* exercices */
+.exs{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);margin:8px 0}
+.exs p{margin:4px 0}
+.fieldrow{display:flex;gap:10px 16px;flex-wrap:wrap;margin:10px 0}
+.fieldrow .fld{margin:0;min-width:150px;flex:1 1 150px}
+.fieldrow input{font-family:var(--font-mono)}
+.fieldrow input.okk{border-color:var(--ok);background:var(--ok-soft)}
+.fieldrow input.nok{border-color:var(--bad);background:var(--bad-soft)}
+.solbox{border-left:3px solid var(--accent);padding:2px 12px;margin:10px 0;background:var(--panel2);border-radius:0 8px 8px 0}
+.scoreline{font:500 12.5px var(--font-mono);color:var(--muted);margin:2px 0}
+@media (max-width:820px){
+  .ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}
+  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:70%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px var(--shadow);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .work{flex-direction:column;gap:8px}
+}
+/* illustrations du cours */
+.fig{margin:14px 0;max-width:100%}
+.fig .gwrap{background:var(--bg)}
+.fig figcaption{font-size:13px;line-height:1.5;color:var(--muted);margin:6px 2px 0}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0;align-items:start}
+.figrow .fig{margin:0;min-width:0}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s,background .12s}}
+/* atelier hydraulique : couleurs haute et basse pression, panneaux, symboles normalisés */
+:root{--hp:#d32f2f;--bp:#1e5fbf;--hp-soft:rgba(211,47,47,.17);--bp-soft:rgba(30,95,191,.13);--pilot:#6b7480;--air:rgba(120,130,140,.08)}
+:root[data-theme="dark"]{--hp:#ff6b6b;--bp:#6aa8ff;--hp-soft:rgba(255,107,107,.22);--bp-soft:rgba(106,168,255,.17);--pilot:#9aa6b2;--air:rgba(200,210,220,.06)}
+#ws{max-width:1320px}
+var{font-family:'STIX Two Text','Times New Roman',Times,serif;font-style:italic}
+.hyd{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);gap:14px;align-items:start}
+@media (max-width:1000px){.hyd{grid-template-columns:1fr}}
+.schema{border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow-x:auto}
+@media (max-width:700px){.schema svg{min-width:640px}}
+.schema svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.panel{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 12px;min-width:0}
+.panel h3{margin:0 0 8px!important;font-size:14.5px!important}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.side .gstats{grid-template-columns:repeat(2,minmax(0,1fr));margin:4px 0}
+.side .stat b{font-size:13px}
+.note{font-size:13.5px;line-height:1.5;padding:8px 10px;border-radius:6px;background:var(--panel2);min-height:3.2em;margin:8px 0 0}
+.transport{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:8px}
+.transport select{width:auto}
+.srow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline;margin:6px 0}
+.srow label{font-size:13px}
+.srow output{font-family:var(--font-mono);font-size:13px;white-space:nowrap}
+.srow input[type=range]{grid-column:1/-1;width:100%;margin:2px 0 0}
+.panel .chips{margin:4px 0 8px}
+.panel .small{margin:4px 0}
+/* symboles */
+svg .sy{fill:none;stroke:var(--node-stroke);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+svg .syb{fill:var(--bg);stroke:var(--node-stroke);stroke-width:1.6}
+svg .syf{fill:var(--node-stroke);stroke:none}
+svg .syn{fill:none;stroke:var(--node-stroke);stroke-width:1.3}
+svg .pil{fill:none;stroke:var(--pilot);stroke-width:1.2;stroke-dasharray:5 3}
+svg .pp{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+svg .pp.hp{stroke:var(--hp)} svg .pp.bp{stroke:var(--bp)}
+svg .pf{fill:none;stroke:var(--bg);stroke-width:1.5;stroke-dasharray:3 11;stroke-linecap:round;opacity:.95;pointer-events:none}
+svg .jd.hp{fill:var(--hp)} svg .jd.bp{fill:var(--bp)}
+svg .ip,svg .ip0{fill:none;stroke:var(--node-stroke);stroke-width:1.5}
+svg .ip.hp{stroke:var(--hp);stroke-width:2.4} svg .ip.bp{stroke:var(--bp);stroke-width:2.4}
+svg .ah{fill:var(--node-stroke)} svg .ah.hp{fill:var(--hp)} svg .ah.bp{fill:var(--bp)}
+svg .dbox{fill:var(--bg);stroke:var(--node-stroke);stroke-width:1.6}
+svg .clk{cursor:pointer;outline:none}
+svg .dcell:hover .dbox{fill:var(--accent-soft)}
+svg .dcell:focus-visible .dbox,svg .clk:focus-visible .vbody{stroke:var(--accent);stroke-width:3}
+svg .coil.on .sol{fill:var(--warn-soft);stroke:var(--warn)}
+svg .vbody{stroke:var(--node-stroke);stroke-width:1.6}
+svg .vbody.vo{fill:var(--bg)} svg .vbody.vc{fill:var(--node-stroke)}
+svg .clk:hover .vbody{stroke:var(--accent)}
+svg .relon .rbox{fill:var(--hp-soft);stroke:var(--hp)}
+svg .ch{stroke:none} svg .ch.hp{fill:var(--hp-soft)} svg .ch.bp{fill:var(--bp-soft)} svg .ch.air{fill:var(--air)}
+svg .oil{stroke:none} svg .oil.hp{fill:var(--hp-soft)} svg .oil.bp{fill:var(--bp-soft)}
+svg .pist{fill:var(--node-stroke)}
+svg .rod{fill:var(--panel2);stroke:var(--node-stroke);stroke-width:1.3}
+svg .load{fill:var(--g-p);stroke:var(--node-stroke);stroke-width:1.3}
+svg .spk{stroke:var(--node-stroke);stroke-width:2.2;stroke-linecap:round}
+svg .mk{fill:var(--bad)}
+svg .hl{font:600 12px var(--font-ui);fill:var(--fg)}
+svg .hs{font:500 10.5px var(--font-ui);fill:var(--muted)}
+svg .hv{font:600 11.5px var(--font-mono);fill:var(--fg)}
+/* cours : planches de symboles */
+.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.symgrid.wide{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.symc{margin:0;min-width:0}
+.symc .gwrap{background:var(--bg);padding:4px}
+.symc svg{display:block;width:100%;height:auto;max-height:130px}
+.symc figcaption{font-size:12.5px;line-height:1.4;color:var(--muted);margin:5px 2px 0}
+.symc figcaption b{color:var(--fg);font-weight:600}
+.eq{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 16px;font-family:'STIX Two Text','Times New Roman',serif;font-size:18px;line-height:1.9;overflow-x:auto;margin:10px 0}
+.eq div{white-space:nowrap}
+.eq .why{font-family:var(--font-ui);font-size:13px;color:var(--muted);margin-left:10px}
+.live{border:1px dashed var(--muted);border-radius:6px;padding:10px 14px;font-size:14px;margin:12px 0}
+.live .hd{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px}
+.live b{font-family:var(--font-mono);font-weight:500}
+/* --- charte commune SII : lien catalogue, vue Quiz, bouton de thème --- */
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+#quiz .ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bar)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbody .ckick{color:var(--muted);font-size:12.5px;margin:0}
+.qtag{font:500 11.5px var(--font-mono,monospace);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+#quiz fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+#quiz fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+#quiz .opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+#quiz .opt input{margin-top:3px;width:auto;flex:none}
+#quiz .opt.good{background:rgba(30,122,46,.15)}#quiz .opt.bad{background:rgba(192,40,31,.15)}
+#quiz .why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+#quiz .score{font-weight:600;font-size:15px;margin:4px 0 8px}
+@media (max-width:820px){.files .btn{padding:5px 8px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="band"><div class="inner row">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9" cy="16" r="6.5" fill="none" stroke="var(--fg)" stroke-width="1.6"/><path d="M9 9.5 L5.6 14.6 H12.4 Z" fill="var(--fg)"/><path d="M15.5 16 H23 V5 H13" fill="none" stroke="var(--hp)" stroke-width="2"/><path d="M3 23 H23" stroke="var(--bp)" stroke-width="2"/></svg><span>Atelier Hydraulique <small>SI · CPGE</small></span></div>
+    <span class="spacer"></span>
+    <div class="files">
+      <a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a>
+      <button class="btn" id="bAct" type="button" aria-pressed="false">Activité</button>
+      <button class="btn" id="bCourse" type="button" aria-pressed="false">Cours</button>
+      <button class="btn" id="bQuiz" type="button" aria-pressed="false">Quiz</button>
+      <button class="btn" hidden id="bTheme" type="button" aria-pressed="false">Mode sombre</button>
+      <button class="btn" id="bHelp" type="button">Aide</button>
+      <button class="btn icon" id="bThemeC" type="button" aria-pressed="false" aria-label="Thème sombre" title="Passer en thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </div></header>
+  <div class="band" id="modes"><div class="inner row"><div class="seg" id="wsSeg" role="tablist" aria-label="Ateliers"></div></div></div>
+  <main class="inner work" id="work">
+    <section id="stage"><div id="hint"></div><div id="scroller"><div id="ws"></div></div></section>
+    <aside id="act" hidden aria-label="Activité"></aside>
+  </main>
+  <section id="course" hidden aria-label="Cours"></section>
+  <section id="quiz" hidden aria-label="Quiz"></section>
+</div>
+<div id="dlg" hidden></div>
+<div id="toast" hidden></div>
+
+<script>
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(k));
+  return el;
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function isSmall() { try { return window.matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+function reduced() { try { return window.matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } }
+const KEYS = { act: 'atelier-hydraulique-v1', theme: 'atelier-hydraulique-theme' };
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
+const WORKSHOPS = [];
+const ANIM = { fn: null, last: 0 };
+const TAU = 2 * Math.PI, DEG = 180 / Math.PI;
+const copy = o => JSON.parse(JSON.stringify(o));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function fx(v, d) {
+  if (d == null) d = 2;
+  if (!isFinite(v)) return '∞';
+  const f = Math.pow(10, d); let r = Math.round(v * f) / f; if (Object.is(r, -0)) r = 0;
+  let s = String(r); if (/e/.test(s)) s = r.toFixed(d);
+  return s.replace('.', ',').replace('-', '−');
+}
+const sg = (v, d) => (v > 0 ? '+' : '') + fx(v, d);
+function parseAns(s) {
+  s = String(s).trim().replace(/\s/g, '').replace(/[−–]/g, '-').replace(/,/g, '.');
+  if (/^[-+]?(\d+\.?\d*|\.\d+)\/[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) { const q = s.split('/'); return +q[0] / +q[1]; }
+  if (/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return +s;
+  return NaN;
+}
+function okAns(v, t, rel, abs) { rel = rel == null ? 0.02 : rel; abs = abs == null ? 0.005 : abs; return isFinite(v) && Math.abs(v - t) <= Math.max(abs, Math.abs(t) * rel); }
+const subz = s => String(s).replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>');
+function svgTxt(parent, attrs, str) {
+  const t = el('text', attrs, parent), parts = String(str).split(/_([A-Za-z0-9]+)/);
+  parts.forEach((p, i) => {
+    if (i % 2 === 0) { if (p) { const sp = el('tspan', {}, t); sp.textContent = p; if (i > 0) sp.setAttribute('dy', '-3'); } }
+    else { const sp = el('tspan', { dy: '3', 'font-size': '0.78em' }, t); sp.textContent = p; }
+  });
+  return t;
+}
+function stats(list) { return h('div', { class: 'gstats' }, list.map(k => h('div', { class: 'stat' }, h('span', { html: k[0] }), h('b', { html: k[1] })))); }
+function chipsRow(items, cur, cb, label) {
+  return h('div', { class: 'chips', role: 'group', 'aria-label': label || '' }, items.map(it => h('button', { type: 'button', class: 'chip' + (cur === it[0] ? ' on' : ''), 'aria-pressed': cur === it[0] ? 'true' : 'false', disabled: it[2] === true, html: subz(it[1]), onclick: () => cb(it[0]) })));
+}
+function rng(label, min, max, step, get, set, fmtFn) {
+  const out = h('b', null, fmtFn(get()));
+  const inp = h('input', { type: 'range', min, max, step, 'aria-label': label });
+  inp.value = get();
+  inp.addEventListener('input', () => { set(+inp.value); out.textContent = fmtFn(+inp.value); });
+  return h('label', { class: 'fld' }, h('span', { html: subz(label) + ' = ' }, out), inp);
+}
+let SVGN = 0;
+
+/* ---------- aides de dessin ---------- */
+function mkSvg(vb, label) { return el('svg', { class: 'g', viewBox: vb, role: 'img', 'aria-label': label }); }
+function figEl(node, cap, maxw) { return h('figure', { class: 'fig' }, h('div', { class: 'gwrap', style: maxw ? 'max-width:' + maxw + 'px' : null }, node), h('figcaption', { html: cap })); }
+function figRow(list) { return h('div', { class: 'figrow' }, list); }
+function arrowMk(svg) {
+  const d = el('defs', {}, svg), id = 'am' + (++SVGN), m = el('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, d);
+  el('path', { d: 'M0 0L10 5L0 10Z', fill: 'var(--accent-ink)' }, m);
+  return 'url(#' + id + ')';
+}
+function dimH(svg, ar, x1, x2, y, label) {
+  el('line', { x1: x1.toFixed(1), x2: x2.toFixed(1), y1: y, y2: y, stroke: 'var(--accent-ink)', 'stroke-width': 1.4, 'marker-start': ar, 'marker-end': ar }, svg);
+  svgTxt(svg, { class: 'gtxt', x: ((x1 + x2) / 2).toFixed(1), y: y - 5, style: 'font-size:11.5px' }, label);
+}
+function dimV(svg, ar, x, y1, y2, label, tx) {
+  el('line', { x1: x, x2: x, y1, y2, stroke: 'var(--accent-ink)', 'stroke-width': 1.4, 'marker-start': ar, 'marker-end': ar }, svg);
+  svgTxt(svg, { class: 'gtxt', x: tx, y: (y1 + y2) / 2 + 4, style: 'font-size:11.5px' }, label);
+}
+function hatchDefs(svg, id) {
+  const d = el('defs', {}, svg), p = el('pattern', { id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, d);
+  el('line', { x1: 0, y1: 0, x2: 0, y2: 6, class: 'hatchln' }, p);
+}
+
+function hydrateFigs(root) {
+  root.querySelectorAll('[data-fig]').forEach(ph => {
+    const f = FIGS[ph.getAttribute('data-fig')];
+    if (!f) { ph.remove(); return; }
+    try { ph.replaceWith(f()); } catch (e) { console.error('figure ' + ph.getAttribute('data-fig'), e); ph.remove(); }
+  });
+}
+function shuffled(n) { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ===================================================================
+   Circuits hydrauliques : symboles normalisés (NF ISO 1219-1) en SVG
+   =================================================================== */
+const HP_T = 8;              // bar : au-dessus, la conduite est dessinée en haute pression (rouge)
+let PIPES = [], DOTS = [], DYN = [];
+const P_ = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+function mapper(x, y, rot) {           // repère local -> repère du schéma (rotation en degrés)
+  const r = (rot || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  const m = (lx, ly) => [x + lx * c - ly * s, y + lx * s + ly * c];
+  m.ang = r; return m;
+}
+const pcls = p => (p >= HP_T ? 'hp' : 'bp');
+function ln(svg, a, b, cls) { return el('line', { x1: a[0].toFixed(1), y1: a[1].toFixed(1), x2: b[0].toFixed(1), y2: b[1].toFixed(1), class: cls || 'sy' }, svg); }
+function pl(svg, pts, cls) { return el('path', { d: P_(pts), class: cls || 'sy' }, svg); }
+function tx(svg, x, y, s, cls, anc) { const t = el('text', { x: x.toFixed(1), y: y.toFixed(1), class: cls || 'hl', 'text-anchor': anc || 'middle' }, svg); t.textContent = s; return t; }
+function head(svg, tip, ang, cls, size) {   // pointe de flèche pleine, ang = direction de déplacement
+  const L = size || 8, W = L * 0.45, c = Math.cos(ang), s = Math.sin(ang);
+  const b = [tip[0] - L * c, tip[1] - L * s];
+  return el('polygon', { points: [tip, [b[0] - W * s, b[1] + W * c], [b[0] + W * s, b[1] - W * c]].map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), class: cls || 'syf' }, svg);
+}
+function arrowL(svg, a, b, cls, hcls) { const ang = Math.atan2(b[1] - a[1], b[0] - a[0]); const l = ln(svg, a, [b[0] - 6 * Math.cos(ang), b[1] - 6 * Math.sin(ang)], cls); head(svg, b, ang, hcls); return l; }
+function zig(svg, a, b, n, amp, cls) {      // ressort
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, px = -uy, py = ux, pts = [a];
+  for (let i = 1; i < 2 * n; i++) { const t = i / (2 * n), sg = i % 2 ? 1 : -1; pts.push([a[0] + dx * t + px * amp * sg, a[1] + dy * t + py * amp * sg]); }
+  pts.push(b); return pl(svg, pts, cls || 'sy');
+}
+/* conduite : n() pression (bar), f() débit (L/min, compté dans le sens du tracé) */
+function pipe(svg, pts, n, f) {
+  const d = P_(pts);
+  const base = el('path', { d, class: 'pp bp' }, svg), fl = el('path', { d, class: 'pf' }, svg);
+  const o = { base, fl, n, f: f || (() => 0), off: Math.random() * 14, c: '' };
+  PIPES.push(o); return o;
+}
+function dot(svg, x, y, n) { const c = el('circle', { cx: x, cy: y, r: 4, class: 'jd bp' }, svg); DOTS.push({ c, n, k: '' }); return c; }
+function drawPipes(dt) {
+  for (const o of PIPES) {
+    const p = o.n(), k = pcls(p);
+    if (k !== o.c) { o.base.setAttribute('class', 'pp ' + k); o.c = k; }
+    const q = o.f();
+    if (Math.abs(q) > 0.05) {
+      o.off -= Math.sign(q) * Math.min(130, 14 + 4 * Math.abs(q)) * dt;
+      o.fl.style.strokeDashoffset = o.off.toFixed(1); o.fl.style.display = '';
+    } else o.fl.style.display = 'none';
+  }
+  for (const d of DOTS) { const k = pcls(d.n()); if (k !== d.k) { d.c.setAttribute('class', 'jd ' + k); d.k = k; } }
+  for (const f of DYN) f(dt);
+}
+
+/* --- appareils de base --- */
+function symTank(svg, x, y) { pl(svg, [[x - 15, y - 9], [x - 15, y + 5], [x + 15, y + 5], [x + 15, y - 9]]); }
+function symPump(svg, cx, cy, r, withMotor, lab) {
+  el('circle', { cx, cy, r, class: 'syb' }, svg);
+  head(svg, [cx, cy - r + 1], -Math.PI / 2, 'syf', r * 0.7);
+  if (withMotor) {
+    const mx = cx - r - 34;
+    ln(svg, [mx + 15, cy - 2.5], [cx - r, cy - 2.5]); ln(svg, [mx + 15, cy + 2.5], [cx - r, cy + 2.5]);
+    el('circle', { cx: mx, cy, r: 15, class: 'syb' }, svg); tx(svg, mx, cy + 5, 'M', 'hl');
+  }
+  if (lab) tx(svg, cx + r + 6, cy + 4, lab, 'hs', 'start');
+}
+function symMotorH(svg, cx, cy, r) {          // moteur hydraulique bidirectionnel, orifices à gauche et à droite
+  el('circle', { cx, cy, r, class: 'syb' }, svg);
+  head(svg, [cx - r + r * 0.68, cy], 0, 'syf', r * 0.62);
+  head(svg, [cx + r - r * 0.68, cy], Math.PI, 'syf', r * 0.62);
+}
+function symCheck(svg, x, y, dir) {           // clapet anti-retour, dir : sens passant ('up' | 'down' | 'left' | 'right')
+  const rot = { up: 0, down: 180, right: 90, left: -90 }[dir || 'up'], m = mapper(x, y, rot);
+  pl(svg, [m(-8, -7), m(0, 6), m(8, -7)]);
+  const c = m(0, -4); el('circle', { cx: c[0].toFixed(1), cy: c[1].toFixed(1), r: 5.2, class: 'syb' }, svg);
+}
+/* limiteur de pression (soupape) : entrée en (x,y), sortie en (x,y+50) dans le repère local ; rot pour tourner */
+function symRelief(svg, x, y, rot, opt) {
+  opt = opt || {};
+  const m = mapper(x, y, rot), g = el('g', { class: 'relief' }, svg);
+  const sq = [m(-17, 8), m(17, 8), m(17, 42), m(-17, 42)];
+  el('polygon', { points: sq.map(p => p.join(',')).join(' '), class: 'rbox syb' }, g);
+  const ga = el('g', {}, g);
+  arrowL(ga, m(8, 13), m(8, 37), 'sy', 'syf');
+  ln(g, m(0, 8), m(0, 11)); ln(g, m(0, 39), m(0, 42));
+  pl(g, [m(0, 3), m(-27, 3), m(-27, 25), m(-17, 25)], 'pil');
+  head(g, m(-17, 25), m.ang, 'syf', 6);
+  zig(g, m(17, 25), m(36, 25), 3, 5);
+  arrowL(g, m(20, 35), m(34, 15), 'sy', 'syf');
+  if (opt.drain) pl(g, [m(10, 42), m(10, 50), m(30, 50)], 'pil');
+  return {
+    g, set(on) {
+      g.classList.toggle('relon', !!on);
+      const a = m(0, 0), b = m(8, 0); ga.setAttribute('transform', on ? `translate(${(a[0] - b[0]).toFixed(1)} ${(a[1] - b[1]).toFixed(1)})` : '');
+    }
+  };
+}
+/* réducteur de débit réglable (étrangleur), vertical, centré en (x,y) */
+function symThrottle(svg, x, y) {
+  el('path', { d: `M${x - 8} ${y - 12} Q${x - 1} ${y} ${x - 8} ${y + 12}`, class: 'sy' }, svg);
+  el('path', { d: `M${x + 8} ${y - 12} Q${x + 1} ${y} ${x + 8} ${y + 12}`, class: 'sy' }, svg);
+  arrowL(svg, [x - 13, y + 13], [x + 13, y - 13], 'sy', 'syf');
+}
+function symAccu(svg, x, y) {                  // accumulateur à gaz : capsule (x centre, y haut), orifice en bas (y+60)
+  const g = el('g', {}, svg);
+  el('rect', { x: x - 16, y, width: 32, height: 56, rx: 16, class: 'syb' }, g);
+  const oil = el('rect', { x: x - 15, y: y + 40, width: 30, height: 15, class: 'oil bp' }, g);
+  const mem = el('line', { x1: x - 15, x2: x + 15, y1: y + 40, y2: y + 40, class: 'sy' }, g);
+  head(g, [x, y + 7], -Math.PI / 2, 'syn', 9);
+  ln(g, [x, y + 56], [x, y + 60]);
+  return {
+    set(frac, p) {                 // frac : volume d'huile / volume de l'accumulateur
+      const ym = y + 52 - 36 * Math.max(0, Math.min(1, frac));
+      mem.setAttribute('y1', ym.toFixed(1)); mem.setAttribute('y2', ym.toFixed(1));
+      oil.setAttribute('y', ym.toFixed(1)); oil.setAttribute('height', Math.max(0, y + 55 - ym).toFixed(1));
+      oil.setAttribute('class', 'oil ' + pcls(p));
+    }
+  };
+}
+function symGauge(svg, x, y, n, side) {       // manomètre au bout d'un piquage, valeur affichée à côté
+  el('circle', { cx: x, cy: y, r: 11, class: 'syb' }, svg);
+  arrowL(svg, [x - 6, y + 6], [x + 7, y - 7], 'sy', 'syf');
+  const t = tx(svg, side === 'l' ? x - 15 : x + 15, y + 4, '', 'hv', side === 'l' ? 'end' : 'start');
+  let last = '';
+  DYN.push(() => { const s = fx(Math.max(0, n()), 0) + ' bar'; if (s !== last) { t.textContent = s; last = s; } });
+}
+function symFilter(svg, x, y) {                // filtre sur conduite verticale, centré en (x,y)
+  el('polygon', { points: `${x},${y - 13} ${x + 12},${y} ${x},${y + 13} ${x - 12},${y}`, class: 'syb' }, svg);
+  ln(svg, [x - 12, y], [x + 12, y], 'pil');
+}
+/* vanne d'isolement (robinet à commande manuelle) : cliquable, ouverte = triangles creux, fermée = triangles pleins */
+function symValve(svg, x, y, vertical, get, set, label) {
+  const g = el('g', { class: 'clk', tabindex: 0, role: 'switch', 'aria-label': label }, svg);
+  const pts = vertical ? `${x - 9},${y - 12} ${x + 9},${y - 12} ${x - 9},${y + 12} ${x + 9},${y + 12}` : `${x - 12},${y - 9} ${x - 12},${y + 9} ${x + 12},${y - 9} ${x + 12},${y + 9}`;
+  el('rect', { x: x - 16, y: y - 16, width: 32, height: 32, fill: 'transparent', stroke: 'none' }, g);
+  const body = el('polygon', { points: pts, class: 'vbody' }, g);
+  const stem = vertical ? [[x, y], [x + 22, y]] : [[x, y], [x, y - 22]];
+  ln(g, stem[0], stem[1]);
+  const hnd = vertical ? ln(g, [x + 22, y - 8], [x + 22, y + 8]) : ln(g, [x - 8, y - 22], [x + 8, y - 22]);
+  const lab = vertical ? tx(svg, x - 14, y + 4, label, 'hs', 'end') : tx(svg, x, y + 26, label, 'hs');
+  const st = vertical ? tx(svg, x + 28, y + 4, '', 'hs', 'start') : tx(svg, x + 16, y - 18, '', 'hs', 'start');
+  const upd = () => { const o = get(); body.setAttribute('class', 'vbody ' + (o ? 'vo' : 'vc')); g.setAttribute('aria-checked', o ? 'true' : 'false'); st.textContent = o ? 'ouverte' : 'fermée'; };
+  const tog = () => { set(!get()); upd(); };
+  g.addEventListener('click', tog);
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
+  upd(); return { upd };
+}
+
+/* --- vérins --- */
+function mkCyl(svg, o) {
+  // o : {x, y, len, h, type:'DE'|'SE', rodTop:bool, name, load:label}
+  const { x, y, len, h } = o, travel = len - 22, rh = Math.round(h * 0.3);
+  const g = el('g', {}, svg);
+  const capCh = el('rect', { x: x + 2, y: y + 2, width: 10, height: h - 4, class: 'ch bp' }, g);
+  const rodCh = el('rect', { x: x + 20, y: y + 2, width: 10, height: h - 4, class: 'ch bp' }, g);
+  el('rect', { x, y, width: len, height: h, class: 'sy' }, g);
+  const mov = el('g', {}, g);
+  el('rect', { x: x + 4, y: y + 1, width: 8, height: h - 2, class: 'pist' }, mov);
+  const rodLen = len - 6;
+  el('rect', { x: x + 12, y: y + h / 2 - rh / 2, width: rodLen, height: rh, class: 'rod' }, mov);
+  const lx = x + 12 + rodLen;
+  el('rect', { x: lx, y: y - 6, width: 30, height: h + 12, rx: 3, class: 'load' }, mov);
+  const spr = o.type === 'SE' ? el('path', { d: '', class: 'sy' }, g) : null;
+  if (o.type === 'SE') { const vx = x + len - 14, vy = o.rodTop ? y : y + h; ln(g, [vx, vy], [vx, o.rodTop ? vy - 8 : vy + 8]); ln(g, [vx - 5, o.rodTop ? vy - 8 : vy + 8], [vx + 5, o.rodTop ? vy - 8 : vy + 8]); }
+  if (o.name) tx(svg, x + len / 2, o.rodTop ? y + h + 18 : y - 10, o.name, 'hl');
+  const fl = o.load ? tx(svg, 0, o.rodTop ? y + h + 16 : y - 10, '', 'hs') : null;
+  return {
+    capX: x + 12, rodX: x + len - 12, travel,
+    set(frac, pc, pr, flab) {
+      const px = x + 4 + travel * frac;
+      mov.setAttribute('transform', `translate(${(travel * frac).toFixed(1)} 0)`);
+      capCh.setAttribute('width', Math.max(0, px - x - 2).toFixed(1)); capCh.setAttribute('class', 'ch ' + pcls(pc));
+      rodCh.setAttribute('x', (px + 8).toFixed(1)); rodCh.setAttribute('width', Math.max(0, x + len - 2 - px - 8).toFixed(1)); rodCh.setAttribute('class', 'ch ' + (o.type === 'SE' ? 'air' : pcls(pr)));
+      if (spr) { const a = px + 9, b = x + len - 1, n = 6, pts = []; for (let i = 0; i <= 2 * n; i++) pts.push([a + (b - a) * i / (2 * n), y + h / 2 + (i === 0 || i === 2 * n ? 0 : (i % 2 ? -1 : 1) * (h / 2 - 5))]); spr.setAttribute('d', P_(pts)); }
+      if (fl) { fl.setAttribute('x', (lx + 15 + travel * frac).toFixed(1)); fl.textContent = flab || ''; }
+    }
+  };
+}
+
+/* --- distributeur : cases cliquables qui se translatent devant les orifices fixes --- */
+const PORTS4 = { A: [0.3, 't'], B: [0.7, 't'], P: [0.3, 'b'], T: [0.7, 'b'] };
+const PORTS3 = { A: [0.3, 't'], P: [0.3, 'b'], T: [0.7, 'b'] };
+const BOX = {
+  pa_bt: { c: [['P', 'A'], ['B', 'T']] }, pb_at: { c: [['P', 'B'], ['A', 'T']] },
+  ferme: { b: ['A', 'B', 'P', 'T'] }, tandem: { u: true, b: ['A', 'B'] }, ouvert: { h: true },
+  pa_t: { c: [['P', 'A']], b: ['T'] }, at_p: { c: [['A', 'T']], b: ['P'] },
+  pa_b: { c: [['P', 'A']], b: ['B', 'T'] }
+};
+function mkDist(svg, o) {
+  // o : {x (bord gauche de la case active), y (haut), w, h, ports, boxes:[clés BOX], rest, cmd:'man'|'elec', name, latch:()=>bool, pp:()=>({P,A,B,T})}
+  const D = { o, pos: o.rest, target: o.rest, cur: o.rest, coil: null };
+  const n = o.boxes.length, w = o.w, hh = o.h;
+  const outer = el('g', { class: 'dist' }, svg);
+  const mov = el('g', {}, outer);
+  const IP = [];  // chemins internes : {i, from, els}
+  const px = k => o.ports[k][0] * w, py = k => (o.ports[k][1] === 't' ? 0 : hh);
+  o.boxes.forEach((key, i) => {
+    const bx = i * w, def = BOX[key];
+    const cell = el('g', { class: 'clk dcell', tabindex: 0, role: 'button', 'aria-label': 'Case ' + (i + 1) + ' du distributeur ' + (o.name || '') }, mov);
+    el('rect', { x: bx, y: 0, width: w, height: hh, class: 'dbox' }, cell);
+    const gi = el('g', { class: 'dint' }, cell);
+    (def.c || []).forEach(([a, b]) => {
+      const A = [bx + px(a), py(a) === 0 ? 4 : hh - 4], B = [bx + px(b), py(b) === 0 ? 3 : hh - 3];
+      const ang = Math.atan2(B[1] - A[1], B[0] - A[0]);
+      const l = ln(gi, A, [B[0] - 6 * Math.cos(ang), B[1] - 6 * Math.sin(ang)], 'ip');
+      const hd = head(gi, B, ang, 'ah', 8);
+      IP.push({ i, from: a, els: [l], hd });
+    });
+    (def.b || []).forEach(k => {
+      const x0 = bx + px(k), top = py(k) === 0, y1 = top ? 0 : hh, y2 = top ? 11 : hh - 11;
+      ln(gi, [x0, y1], [x0, y2], 'ip0'); ln(gi, [x0 - 6, y2], [x0 + 6, y2], 'ip0');
+    });
+    if (def.u) { const l = pl(gi, [[bx + px('P'), hh], [bx + px('P'), hh - 14], [bx + px('T'), hh - 14], [bx + px('T'), hh]], 'ip'); IP.push({ i, from: 'P', els: [l] }); }
+    if (def.h) {
+      const ls = [ln(gi, [bx + 0.3 * w, 0], [bx + 0.3 * w, hh], 'ip'), ln(gi, [bx + 0.7 * w, 0], [bx + 0.7 * w, hh], 'ip'), ln(gi, [bx + 0.3 * w, hh / 2], [bx + 0.7 * w, hh / 2], 'ip')];
+      IP.push({ i, from: 'P', els: ls });
+    }
+    const down = ev => { ev.preventDefault(); act(i, true); };
+    cell.addEventListener('pointerdown', down);
+    cell.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); act(i, true); } });
+    cell.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') act(i, false); });
+  });
+  // commandes aux extrémités (elles se déplacent avec le tiroir)
+  const L = 0, R = n * w, my = hh / 2;
+  const sol = (xe, side, lab, i) => {
+    const s = side, x1 = xe + s * 3, x2 = xe + s * 17;
+    const g = el('g', { class: 'clk coil', tabindex: -1 }, mov);
+    ln(g, [xe, my + 6], [x1, my + 6]);
+    el('rect', { x: Math.min(x1, x2), y: my - 3, width: 14, height: 18, class: 'syb sol' }, g);
+    ln(g, [Math.min(x1, x2), my + 15], [Math.max(x1, x2), my - 3]);
+    tx(mov, (x1 + x2) / 2, hh + 13, lab, 'hs');
+    g.addEventListener('pointerdown', ev => { ev.preventDefault(); act(i, true); });
+    return g;
+  };
+  const coils = {};
+  if (o.cmd === 'elec') {
+    coils[0] = sol(L, -1, 'Y1', 0);
+    if (n === 3) { coils[2] = sol(R, 1, 'Y2', 2); zig(mov, [L, my - 9], [L - 18, my - 9], 3, 4); zig(mov, [R, my - 9], [R + 18, my - 9], 3, 4); }
+    else zig(mov, [R, my], [R + 20, my], 3, 5);
+  } else {
+    ln(mov, [L, my], [L - 9, my]); ln(mov, [L - 9, my], [L - 19, my - 12]); el('circle', { cx: L - 21, cy: my - 14, r: 3, class: 'syb' }, mov);
+    ln(mov, [R, my], [R + 8, my]); el('rect', { x: R + 8, y: my - 7, width: 12, height: 14, class: 'syb' }, mov);
+    for (let k = 0; k < n; k++) pl(mov, [[R + 8, my - 5 + k * 10 / Math.max(1, n - 1) - 2], [R + 12, my - 5 + k * 10 / Math.max(1, n - 1)], [R + 8, my - 5 + k * 10 / Math.max(1, n - 1) + 2]]);
+  }
+  if (o.name) { const xl = o.x + n * w + 28; String(o.name).split('|').forEach((t, k, a) => tx(svg, xl, o.y + hh / 2 + 4 + (k - (a.length - 1) / 2) * 13, t, 'hs', 'start')); }
+  function act(i, down) {
+    if (o.cmd === 'man') { if (down) D.target = i; return; }
+    if (o.latch && o.latch()) { if (down) { D.target = (D.target === i || i === o.rest) ? o.rest : i; D.coil = D.target === o.rest ? null : D.target; } return; }
+    if (down && i !== o.rest) { D.target = i; D.coil = i; }
+    if (!down) { D.target = o.rest; D.coil = null; }
+  }
+  const release = () => { if (o.cmd === 'elec' && !(o.latch && o.latch()) && D.coil != null) { D.target = o.rest; D.coil = null; } };
+  window.addEventListener('pointerup', release); window.addEventListener('pointercancel', release); window.addEventListener('blur', release);
+  D.dispose = () => { window.removeEventListener('pointerup', release); window.removeEventListener('pointercancel', release); window.removeEventListener('blur', release); };
+  D.press = (i, down) => act(i, down);
+  D.step = dt => {
+    D.pos += (D.target - D.pos) * Math.min(1, dt * 12);
+    if (Math.abs(D.target - D.pos) < 0.004) D.pos = D.target;
+    D.cur = Math.round(D.pos);
+    mov.setAttribute('transform', `translate(${(o.x - D.pos * w).toFixed(1)} ${o.y})`);
+    const pp = o.pp ? o.pp() : {};
+    for (const ip of IP) {
+      const on = !o.static && ip.i === D.cur && Math.abs(D.pos - D.cur) < 0.15, k = on ? pcls(pp[ip.from] || 0) : '';
+      if (ip.k !== k) { ip.els.forEach(e => e.setAttribute('class', on ? 'ip ' + k : 'ip')); if (ip.hd) ip.hd.setAttribute('class', on ? 'ah ' + k : 'ah'); ip.k = k; }
+    }
+    for (const k in coils) coils[k].classList.toggle('on', D.coil == +k);
+  };
+  D.step(0);
+  return D;
+}
+/* aide : point de raccordement d'un orifice du distributeur */
+const dPort = (o, k) => [o.x + o.ports[k][0] * o.w, o.ports[k][1] === 't' ? o.y : o.y + o.h];
+
+
+/* ===================================================================
+   Modèle hydraulique commun
+   Pressions en bar, débits en L/min, sections en cm², efforts en N.
+   Chaque nœud de pression est résolu par dichotomie : débit entrant = somme des débits sortants
+   (fonctions croissantes de la pression), ce qui reste stable même avec un accumulateur.
+   =================================================================== */
+const GC = 20, GT = 4, GR = 8, GA = 0.4, GD = 0.6, GL = 0.015;   // conductances (L/min/bar)
+const ACC = { V0: 1.0, p0: 50 };                                // accumulateur : 1 L, prégonflage 50 bar
+const area = dmm => Math.PI * dmm * dmm / 400;                 // cm²
+function solveP(qin, out) {
+  if (qin - out(0) <= 0) return 0;
+  let lo = 0, hi = 800;
+  for (let i = 0; i < 46; i++) { const m = (lo + hi) / 2; if (qin - out(m) > 0) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+const qRel = (p, pr) => GR * Math.max(0, p - pr);
+function accState() { return { Vo: 0, pa: ACC.p0 }; }
+function accP(a) { return a.Vo > 1e-6 ? ACC.p0 * ACC.V0 / (ACC.V0 - a.Vo) : ACC.p0; }
+function accQ(a, p) { return a.Vo <= 1e-6 ? GA * Math.max(0, p - ACC.p0) : GA * (p - a.pa); }   // vers l'accumulateur
+function accStep(a, q, dt) { a.Vo = clamp(a.Vo + q / 60 * dt, 0, 0.9 * ACC.V0); a.pa = accP(a); }
+const kW = (p, q) => p * q / 600;
+let SPEED = 1, PAUSE = false;
+function stopSim() { ANIM.fn = null; if (CUR_DIST) { CUR_DIST.forEach(d => d.dispose && d.dispose()); CUR_DIST = null; } }
+let CUR_DIST = null;
+
+/* --- mise en page commune d'un atelier hydraulique --- */
+function hydShell(root, title, intro, vb, label) {
+  PIPES = []; DOTS = []; DYN = [];
+  root.append(h('h2', null, title), h('p', { class: 'small', html: intro }));
+  const svg = el('svg', { viewBox: vb, role: 'img', 'aria-label': label });
+  const leg = h('div', { class: 'leg' },
+    h('span', null, h('i', { class: 'sw', style: 'background:var(--hp);border-color:var(--hp)' }), 'Haute pression (≥ ' + HP_T + ' bar)'),
+    h('span', null, h('i', { class: 'sw', style: 'background:var(--bp);border-color:var(--bp)' }), 'Basse pression, retour au réservoir'),
+    h('span', null, '◦◦◦ sens de circulation de l’huile'));
+  const side = h('div', { class: 'side' });
+  const tbar = h('div', { class: 'transport' });
+  const bP = h('button', { class: 'btn sm', type: 'button', onclick: () => { PAUSE = !PAUSE; bP.textContent = PAUSE ? 'Lecture' : 'Pause'; } }, PAUSE ? 'Lecture' : 'Pause');
+  const sp = h('select', { 'aria-label': 'Vitesse de la simulation', onchange: e => { SPEED = +e.target.value; } }, [['0.25', 'Ralenti × 0,25'], ['0.5', 'Ralenti × 0,5'], ['1', 'Temps réel'], ['2', 'Accéléré × 2']].map(o => h('option', { value: o[0], selected: +o[0] === SPEED }, o[1])));
+  tbar.append(bP, sp);
+  root.append(h('div', { class: 'hyd' }, h('div', null, h('div', { class: 'schema' }, svg), leg, tbar), side));
+  return { svg, side, tbar };
+}
+function panel(title, ...kids) { return h('div', { class: 'panel' }, h('h3', null, title), ...kids); }
+function srow(label, unit, min, max, step, get, set, d) {
+  const out = h('output', null, fx(get(), d) + ' ' + unit);
+  const inp = h('input', { type: 'range', min, max, step, 'aria-label': label.replace(/<[^>]+>/g, '') });
+  inp.value = get();
+  inp.addEventListener('input', () => { set(+inp.value); out.textContent = fx(+inp.value, d) + ' ' + unit; });
+  return h('div', { class: 'srow' }, h('label', { html: label }), out, inp);
+}
+function readouts(list) {   // list : [libellé, fonction -> texte]
+  const items = list.map(([l, f]) => { const b = h('b'); return { b, f, el: h('div', { class: 'stat' }, h('span', { html: l }), b) }; });
+  let t = 1;
+  DYN.push(dt => { t += dt; if (t < 0.12) return; t = 0; items.forEach(it => { const s = it.f(); if (it.b.textContent !== s) it.b.textContent = s; }); });
+  return h('div', { class: 'gstats' }, items.map(i => i.el));
+}
+function noteBox(fn) { const n = h('p', { class: 'note' }); let t = 1, last = ''; DYN.push(dt => { t += dt; if (t < 0.2) return; t = 0; const s = fn(); if (s !== last) { n.innerHTML = s; last = s; } }); return n; }
+function cmdPanel(S, rebuild, holdBtns) {
+  const kids = [chipsRow([['man', 'Manuelle (levier à crans)'], ['elec', 'Électrique, rappel par ressort']], S.cmd, v => { S.cmd = v; rebuild(); }, 'Type de commande')];
+  if (S.cmd === 'elec') {
+    const cb = h('input', { type: 'checkbox' }); cb.checked = !!S.latch;
+    cb.addEventListener('change', () => { S.latch = cb.checked; });
+    kids.push(h('label', { class: 'small', style: 'display:flex;gap:6px;align-items:center;margin:4px 0' }, cb, 'Commande maintenue (bouton à accrochage)'));
+    if (holdBtns) kids.push(h('div', { class: 'files' }, holdBtns));
+    kids.push(h('p', { class: 'small', html: 'Maintenez le clic (ou la touche Espace) sur une case ou sur une bobine : dès que vous relâchez, le ressort ramène le tiroir en position de repos.' }));
+  } else kids.push(h('p', { class: 'small', html: 'Cliquez sur une case du distributeur : le tiroir se translate et la case choisie relie les orifices. Le crantage la maintient en place.' }));
+  return panel('Commande du distributeur', ...kids);
+}
+function holdButton(D, i, lab) {
+  const b = h('button', { class: 'btn sm', type: 'button' }, lab);
+  b.addEventListener('pointerdown', ev => { ev.preventDefault(); D().press(i, true); });
+  b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); D().press(i, true); } });
+  b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') D().press(i, false); });
+  return b;
+}
+function pumpPanel(S, extra) {
+  return panel('Groupe hydraulique',
+    chipsRow([['on', 'Pompe en marche'], ['off', 'Pompe à l’arrêt']], S.pump ? 'on' : 'off', v => { S.pump = v === 'on'; mountWs(); }, 'Pompe'),
+    srow('Cylindrée × vitesse : débit pompe <var>Q</var><sub>p</sub>', 'L/min', 2, 30, 1, () => S.Qp, v => { S.Qp = v; }, 0),
+    srow('Tarage du limiteur <var>p</var><sub>max</sub>', 'bar', 40, 200, 5, () => S.pr, v => { S.pr = v; }, 0),
+    extra || null);
+}
+function loopWith(step, D) {
+  ANIM.fn = dt => {
+    const hdt = PAUSE ? 0 : dt * SPEED;
+    if (hdt > 0) { const n = 8; for (let i = 0; i < n; i++) step(hdt / n); }
+    D.forEach(d => d.step(dt));
+    drawPipes(hdt);
+  };
+}
+
+/* ======================= Atelier 1 : piloter un vérin ======================= */
+const V0 = { type: 'DE', dt: '43', cmd: 'elec', latch: false, pump: true, Qp: 12, pr: 120, F: 6, D: 50, d: 28, L: 0.3, x: 0, v: 0, v1: true, v2: false };
+const V = Object.assign({}, V0, { acc: accState() });
+const Ff = 150;                                      // frottements du vérin (N)
+const Fs = x => 500 + 2000 * x;                      // ressort du vérin simple effet (N)
+const VS = { p: 0, q: 0, qr: 0, qa: 0, qd: 0, pA: 0, pB: 0, pT: 0, qA: 0, qB: 0, qT: 0, conn: 'hold', Qin: 0 };
+function vBoxes() { return V.type === 'SE' ? ['pa_t', 'at_p'] : V.dt === '42' ? ['pa_bt', 'pb_at'] : ['pa_bt', 'ferme', 'pb_at']; }
+function vConn(i) { const b = vBoxes()[i]; return b === 'pa_t' || b === 'pa_bt' ? 'ext' : b === 'pb_at' ? 'ret' : b === 'at_p' ? 'vent' : 'hold'; }
+function vStep(dt, D) {
+  const S = area(V.D), Sr = S - area(V.d), x = V.x, L = V.L, se = V.type === 'SE';
+  const conn = vConn(D.cur), Qin = V.pump ? V.Qp : 0, a = V.acc;
+  const Ge = se ? GC : 1 / (1 / GC + (Sr / S) ** 2 / GT), Ger = 1 / (1 / GC + (S / Sr) ** 2 / GT);
+  const pn = (V.F * 1000 + (se ? Fs(x) : 0) + Ff) / (10 * S), pnr = Ff / (10 * Sr);
+  const qc = p => {
+    if (conn === 'ext') { let q = Ge * (p - pn); if (x >= L - 1e-9) q = Math.min(q, 0); if (x <= 1e-9 || !se) q = Math.max(q, 0); if (!se && x >= L - 1e-9) q = 0; return q; }
+    if (conn === 'ret') return x > 1e-9 ? Math.max(0, Ger * (p - pnr)) : 0;
+    return 0;
+  };
+  const qa = p => V.v1 ? accQ(a, p) : 0, qd = p => (V.v1 && V.v2 ? GD * p : 0);
+  const p = solveP(Qin, p => qRel(p, V.pr) + qa(p) + qd(p) + qc(p));
+  const q = qc(p), qr = qRel(p, V.pr);
+  let qacc = qa(p), qdr = qd(p);
+  if (!V.v1) { qdr = V.v2 ? GD * a.pa : 0; qacc = -qdr; accStep(a, qacc, dt); } else accStep(a, qacc, dt);
+  let v = 0, pA = 0, pB = 0, qT = 0;
+  if (conn === 'ext') { v = q / (6 * S); pA = p; if (!se) { qT = q * Sr / S; pB = qT / GT; } }
+  else if (conn === 'ret') { v = -q / (6 * Sr); pB = p; qT = q * S / Sr; pA = qT / GT; }
+  else if (conn === 'vent') { const ps = x > 1e-9 ? Fs(x) / (10 * S) : 0; qT = GT * ps; v = -qT / (6 * S); pA = ps; }
+  V.x = clamp(x + v * dt, 0, L); V.v = v;
+  Object.assign(VS, { p, q, qr, qa: qacc, qd: qdr, Qin, conn, pA, pB, pT: qT / GT, qT, qA: conn === 'ext' ? q : -Math.abs(v) * 6 * S * (conn === 'ret' || conn === 'vent' ? 1 : 0), qB: conn === 'ext' ? -qT : conn === 'ret' ? q : 0 });
+  if (!V.v1 && !V.v2) VS.qd = 0;
+}
+function mountVerin(root) {
+  const se = V.type === 'SE';
+  const { svg, side } = hydShell(root, 'Piloter un vérin', 'Choisissez un vérin <b>simple effet</b> (retour par ressort, distributeur 3/2) ou <b>double effet</b> (distributeur 4/2 ou 4/3 à centre fermé). Pilotez le distributeur en cliquant sur ses cases, ouvrez ou fermez les vannes de l’accumulateur et observez la pression, le débit et le mouvement.', '25 15 725 540', 'Schéma hydraulique : groupe de puissance, distributeur et vérin');
+  // vérin
+  const cyl = mkCyl(svg, { x: 280, y: 40, len: 220, h: 50, type: V.type, name: se ? 'Vérin simple effet' : 'Vérin double effet', load: true });
+  const dO = { x: 400, y: 250, w: 70, h: 40, ports: se ? PORTS3 : PORTS4, boxes: vBoxes(), rest: se ? 1 : V.dt === '42' ? 1 : 1, cmd: V.cmd, name: se ? 'Distributeur 3/2' : V.dt === '42' ? 'Distributeur 4/2' : 'Distributeur 4/3|à centre fermé', latch: () => V.latch, pp: () => ({ P: VS.p, A: VS.conn === 'ext' ? VS.p : VS.pA, B: VS.conn === 'ret' ? VS.p : VS.pB, T: VS.pT }) };
+  const A = dPort(dO, 'A'), P = dPort(dO, 'P'), T = dPort(dO, 'T');
+  pipe(svg, [A, [A[0], 200], [cyl.capX, 200], [cyl.capX, 90]], () => VS.pA, () => VS.qA);
+  if (!se) { const B = dPort(dO, 'B'); pipe(svg, [B, [B[0], 215], [cyl.rodX, 215], [cyl.rodX, 90]], () => VS.pB, () => VS.qB); }
+  pipe(svg, [T, [T[0], 320], [580, 320], [580, 388]], () => VS.pT, () => VS.qT);
+  symFilter(svg, 580, 401); pipe(svg, [[580, 414], [580, 470]], () => 0, () => VS.qT); symTank(svg, 580, 474);
+  tx(svg, 594, 405, 'Filtre', 'hs', 'start');
+  // groupe de puissance (bus d'alimentation)
+  const yb = 360;
+  pipe(svg, [P, [P[0], yb]], () => VS.p, () => -VS.q);
+  pipe(svg, [[100, yb], [175, yb]], () => VS.p, () => VS.Qin);
+  pipe(svg, [[175, yb], [300, yb]], () => VS.p, () => VS.Qin - VS.qr);
+  pipe(svg, [[300, yb], [P[0], yb]], () => VS.p, () => VS.q);
+  dot(svg, 175, yb, () => VS.p); dot(svg, 300, yb, () => VS.p); dot(svg, 235, yb, () => VS.p);
+  pipe(svg, [[100, yb], [100, 382]], () => VS.p, () => -VS.Qin); symCheck(svg, 100, 390, 'up'); pipe(svg, [[100, 396], [100, 420]], () => VS.Qin > 0 ? VS.p : 0, () => -VS.Qin);
+  symPump(svg, 100, 440, 20, true); tx(svg, 100, 408, '', 'hs');
+  pipe(svg, [[100, 460], [100, 520]], () => 0, () => -VS.Qin); symTank(svg, 100, 524);
+  tx(svg, 128, 445, 'Pompe', 'hs', 'start');
+  pipe(svg, [[175, yb], [175, 382]], () => VS.p, () => VS.qr);
+  const rel = symRelief(svg, 175, 374); pipe(svg, [[175, 416], [175, 520]], () => 0, () => VS.qr); symTank(svg, 175, 524);
+  tx(svg, 183, 462, 'Limiteur', 'hs', 'start'); tx(svg, 183, 474, 'de pression', 'hs', 'start');
+  pipe(svg, [[235, yb], [235, 332]], () => VS.p, () => 0); symGauge(svg, 235, 321, () => VS.p, 'r');
+  // accumulateur et vannes
+  pipe(svg, [[300, yb], [300, 378]], () => VS.p, () => VS.qa + VS.qd);
+  symValve(svg, 300, 390, true, () => V.v1, v => { V.v1 = v; }, 'V1');
+  const pacc = () => V.v1 ? VS.p : V.acc.pa;
+  pipe(svg, [[300, 402], [300, 470]], pacc, () => V.v1 ? VS.qa + VS.qd : VS.qa);
+  dot(svg, 300, 430, pacc);
+  const acc = symAccu(svg, 300, 470); tx(svg, 324, 495, 'Accumulateur', 'hs', 'start');
+  pipe(svg, [[300, 430], [362, 430]], pacc, () => VS.qd); symValve(svg, 374, 430, false, () => V.v2, v => { V.v2 = v; }, 'V2 (décharge)');
+  pipe(svg, [[386, 430], [420, 430], [420, 470]], () => 0, () => VS.qd); symTank(svg, 420, 474);
+  // distributeur (dessiné en dernier pour être au-dessus)
+  const D = mkDist(svg, dO);
+  CUR_DIST = [D];
+  DYN.push(() => {
+    rel.set(VS.qr > 0.05); acc.set(V.acc.Vo / ACC.V0, V.acc.pa);
+    const F = (VS.conn === 'ext' ? Math.max(0, VS.pA * area(V.D) * 10 - (se ? Fs(V.x) : 0) - Ff) : 0);
+    cyl.set(V.x / V.L, VS.pA, VS.pB, V.F > 0 ? 'F = ' + fx(V.F, 1) + ' kN' : '');
+  });
+  // panneau latéral
+  const S = area(V.D), Sr = S - area(V.d);
+  side.append(
+    panel('Vérin',
+      chipsRow([['SE', 'Simple effet'], ['DE', 'Double effet']], V.type, v => { V.type = v; V.x = 0; mountWs(); }, 'Type de vérin'),
+      se ? null : chipsRow([['42', 'Distributeur 4/2'], ['43', 'Distributeur 4/3 centre fermé']], V.dt, v => { V.dt = v; mountWs(); }, 'Distributeur'),
+      srow('Effort résistant en sortie <var>F</var>', 'kN', 0, 30, 0.5, () => V.F, v => { V.F = v; }, 1),
+      h('p', { class: 'small', html: 'Alésage D = ' + V.D + ' mm, tige d = ' + V.d + ' mm, course ' + fx(V.L * 1000, 0) + ' mm : S = ' + fx(S, 2) + ' cm², S − s = ' + fx(Sr, 2) + ' cm².' })),
+    cmdPanel(V, () => mountWs(), V.cmd === 'elec' ? (se || V.dt === '42' ? [holdButton(() => D, 0, 'Maintenir Y1')] : [holdButton(() => D, 0, 'Maintenir Y1 (sortie)'), holdButton(() => D, 2, 'Maintenir Y2 (rentrée)')]) : null),
+    pumpPanel(V),
+    panel('Mesures', readouts([
+      ['Pression pompe <var>p</var>', () => fx(VS.p, 1) + ' bar'],
+      ['Débit pompe', () => fx(VS.Qin, 1) + ' L/min'],
+      ['Débit vers le vérin', () => fx(Math.abs(VS.q), 1) + ' L/min'],
+      ['Débit au limiteur', () => fx(VS.qr, 1) + ' L/min'],
+      ['Vitesse de tige', () => fx(V.v * 1000, 0) + ' mm/s'],
+      ['Position de tige', () => fx(V.x * 1000, 0) + ' mm'],
+      ['Effort max. <var>p</var><sub>max</sub>·S', () => fx(V.pr * S / 100, 1) + ' kN'],
+      ['Puissance hydraulique', () => fx(kW(VS.p, VS.Qin), 2) + ' kW'],
+      ['Puissance perdue (limiteur)', () => fx(kW(VS.p, VS.qr), 2) + ' kW'],
+      ['Huile dans l’accumulateur', () => fx(V.acc.Vo, 2) + ' L à ' + fx(V.acc.pa, 0) + ' bar']
+    ]), noteBox(vNote)),
+    h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => { V.x = 0; V.acc = accState(); mountWs(); } }, 'Remettre le vérin en position rentrée et vider l’accumulateur')));
+  loopWith(dt => vStep(dt, D), [D]);
+}
+function vNote() {
+  const se = V.type === 'SE', S = area(V.D), pn = (V.F * 1000 + (se ? Fs(V.x) : 0) + Ff) / (10 * S);
+  if (!V.pump && VS.p < 1 && V.acc.Vo < 0.01) return 'Pompe à l’arrêt et accumulateur vide : aucune puissance hydraulique n’est disponible.';
+  if (VS.conn === 'ext') {
+    if (pn > V.pr && V.x < V.L - 1e-6) return '<b>Effort trop grand.</b> Il faudrait ' + fx(pn, 0) + ' bar pour vaincre l’effort, mais le limiteur est taré à ' + fx(V.pr, 0) + ' bar : la tige reste immobile et tout le débit part au réservoir par le limiteur.';
+    if (V.x >= V.L - 1e-6) return '<b>Tige en butée.</b> Le débit ne peut plus entrer dans le vérin : la pression monte jusqu’au tarage du limiteur (' + fx(V.pr, 0) + ' bar) et le débit de la pompe est dissipé en chaleur dans le limiteur' + (V.v1 ? ', après avoir rempli l’accumulateur.' : '.');
+    if (!V.pump) return 'Pompe à l’arrêt : c’est l’accumulateur qui fournit le débit. Sa pression baisse à mesure qu’il se vide (loi de Mariotte).';
+    return '<b>Sortie de tige.</b> La pression s’établit à la valeur imposée par la charge : p ≈ F/S = ' + fx(pn, 1) + ' bar, inférieure au tarage. Vitesse v = Q/S.' + (se ? ' Le ressort se comprime.' : ' L’huile de la chambre annulaire retourne au réservoir (basse pression).');
+  }
+  if (VS.conn === 'ret') return V.x <= 1e-6 ? '<b>Tige rentrée en butée</b> : la pression monte au tarage du limiteur.' : '<b>Rentrée de tige.</b> La section annulaire S − s étant plus petite, la tige rentre plus vite qu’elle ne sort, et le débit de retour (côté fond) est plus grand que le débit de la pompe.';
+  if (VS.conn === 'vent') return V.x > 1e-6 ? '<b>Rentrée par le ressort.</b> La chambre est reliée au réservoir : le ressort chasse l’huile. Côté pompe, l’orifice P est bloqué : la pression monte au tarage du limiteur.' : 'Position de repos : chambre à l’échappement, orifice P bloqué. Le débit de la pompe passe par le limiteur (ou charge l’accumulateur).';
+  return '<b>Centre fermé.</b> Les orifices A et B sont bloqués : la tige est immobilisée. Côté pompe, la pression monte au tarage et le débit passe par le limiteur' + (V.v1 ? ' une fois l’accumulateur chargé.' : '.');
+}
+WORKSHOPS.push({ id: 'c1', title: 'Vérin', hint: 'Cliquez sur une case du distributeur (ou maintenez le clic en commande électrique) pour faire sortir ou rentrer la tige.', mount: mountVerin, reset: () => { Object.assign(V, V0, { acc: accState() }); } });
+
+/* ======================= Atelier 2 : moteur hydraulique ======================= */
+const M0 = { centre: 'ferme', cmd: 'man', latch: false, pump: true, Qp: 12, pr: 120, Cyl: 25, Cr: 20, J: 0.5, w: 0, th: 0, vu: false };
+const MO = Object.assign({}, M0);
+const MS = { p: 0, qr: 0, qu: 0, qP: 0, qT: 0, pA: 0, pB: 0, qA: 0, qB: 0, Cm: 0, choc: 0, Qin: 0, s: 0 };
+const fv = 0.004;
+function mStep(dt, D) {
+  const s = D.cur === 0 ? 1 : D.cur === 2 ? -1 : 0, c = MO.centre, Qin = MO.pump ? MO.Qp : 0;
+  const k = MO.Cyl * 60 / (2 * Math.PI * 1000), pchoc = MO.pr + 30, w = MO.w;
+  const path = p => s ? s * k * w + GL * p : (c === 'tandem' || c === 'ouvert') ? GT * p : 0;
+  const qu = p => (MO.vu ? GD * 10 * p : 0);
+  const p = solveP(Qin, p => qRel(p, MO.pr) + qu(p) + path(p));
+  const qr = qRel(p, MO.pr), qP = path(p);
+  let Cm = 0, choc = 0, pA = 0, pB = 0;
+  const pret = Math.abs(k * w) / GT;
+  if (s) { Cm = s * MO.Cyl * Math.max(0, p - pret) / (20 * Math.PI) * 0.95; if (s > 0) { pA = p; pB = pret; } else { pB = p; pA = pret; } }
+  else if (c === 'ouvert') { Cm = -Math.sign(w) * MO.Cyl * pret / (20 * Math.PI); pA = pB = pret; }
+  else if (Math.abs(w) > 1e-4) { Cm = -Math.sign(w) * MO.Cyl * pchoc / (20 * Math.PI); choc = Math.sign(w); if (w > 0) { pB = pchoc; } else { pA = pchoc; } }
+  let nw;
+  if (Math.abs(w) < 1e-6) nw = Math.abs(Cm) <= MO.Cr ? 0 : (Cm - Math.sign(Cm) * MO.Cr) / MO.J * dt;
+  else { nw = w + (Cm - Math.sign(w) * MO.Cr - fv * w) / MO.J * dt; if (nw * w < 0 && !(s && Math.sign(Cm) === Math.sign(nw))) nw = 0; }
+  MO.w = nw; MO.th += nw * dt;
+  const qm = k * nw;
+  Object.assign(MS, { p, qr, qu: qu(p), qP, Qin, s, Cm, choc, pA, pB, qA: qm, qB: -qm, qT: s ? Math.abs(qm) : (c === 'tandem' || c === 'ouvert') ? qP : 0 });
+}
+function mountMoteur(root) {
+  const { svg, side } = hydShell(root, 'Piloter un moteur hydraulique', 'Un moteur hydraulique à deux sens de rotation est piloté par un distributeur 4/3. Choisissez le <b>centre</b> du distributeur, faites tourner le moteur dans un sens puis dans l’autre et observez ce qui se passe en position centrale (freinage par les limiteurs de choc, roue libre, mise à vide de la pompe).', '20 0 710 600', 'Schéma hydraulique : moteur hydraulique piloté par un distributeur 4/3');
+  const cx = 420, cy = 130, fy = 44;
+  // charge entraînée : volant visible
+  const fw = el('g', {}, svg);
+  ln(svg, [cx - 2.5, cy - 24], [cx - 2.5, fy + 34]); ln(svg, [cx + 2.5, cy - 24], [cx + 2.5, fy + 34]);
+  el('circle', { cx, cy: fy, r: 34, class: 'syb' }, svg);
+  const spokes = el('g', {}, svg);
+  for (let i = 0; i < 3; i++) { const a = i * 2 * Math.PI / 3; ln(spokes, [cx, fy], [cx + 30 * Math.cos(a), fy + 30 * Math.sin(a)], 'spk'); }
+  el('circle', { cx: cx + 26, cy: fy, r: 4, class: 'mk' }, spokes);
+  el('circle', { cx, cy: fy, r: 4, class: 'syf' }, svg);
+  const rtxt = tx(svg, cx + 48, fy - 4, '', 'hv', 'start'), rtx2 = tx(svg, cx + 48, fy + 12, '', 'hs', 'start');
+  tx(svg, cx - 48, fy + 4, 'Charge entraînée', 'hs', 'end');
+  symMotorH(svg, cx, cy, 24); tx(svg, cx + 34, cy - 12, 'Moteur hydraulique', 'hs', 'start');
+  const dO = { x: 385, y: 340, w: 70, h: 40, ports: PORTS4, boxes: ['pa_bt', MO.centre, 'pb_at'], rest: 1, cmd: MO.cmd, name: 'Distributeur 4/3|centre ' + { ferme: 'fermé', tandem: 'tandem', ouvert: 'ouvert' }[MO.centre], latch: () => MO.latch, pp: () => ({ P: MS.p, A: MS.pA, B: MS.pB, T: 0 }) };
+  const A = dPort(dO, 'A'), B = dPort(dO, 'B'), P = dPort(dO, 'P'), T = dPort(dO, 'T');
+  const xa = 330, xb = 510;
+  pipe(svg, [A, [A[0], 320], [xa, 320], [xa, cy], [cx - 24, cy]], () => MS.pA, () => MS.qA);
+  pipe(svg, [B, [B[0], 320], [xb, 320], [xb, cy], [cx + 24, cy]], () => MS.pB, () => MS.qB);
+  // limiteurs de choc croisés
+  const y1 = 200, y2 = 268;
+  dot(svg, xa, y1, () => MS.pA); dot(svg, xb, y1, () => MS.pA); dot(svg, xa, y2, () => MS.pB); dot(svg, xb, y2, () => MS.pB);
+  pipe(svg, [[xa, y1], [388, y1]], () => MS.pA, () => MS.choc < 0 ? 1 : 0); const r1 = symRelief(svg, 380, y1, -90); pipe(svg, [[430, y1], [xb, y1]], () => MS.pB, () => MS.choc < 0 ? 1 : 0);
+  pipe(svg, [[xb, y2], [452, y2]], () => MS.pB, () => MS.choc > 0 ? 1 : 0); const r2 = symRelief(svg, 460, y2, 90); pipe(svg, [[410, y2], [xa, y2]], () => MS.pA, () => MS.choc > 0 ? 1 : 0);
+  tx(svg, 520, 230, 'Limiteurs', 'hs', 'start'); tx(svg, 520, 242, 'de choc', 'hs', 'start');
+  // retour et groupe
+  pipe(svg, [T, [T[0], 410], [620, 410], [620, 470]], () => 0, () => MS.qT); symFilter(svg, 620, 483); pipe(svg, [[620, 496], [620, 545]], () => 0, () => MS.qT); symTank(svg, 620, 549);
+  const yb = 440;
+  pipe(svg, [P, [P[0], yb]], () => MS.p, () => -MS.qP);
+  pipe(svg, [[110, yb], [185, yb]], () => MS.p, () => MS.Qin);
+  pipe(svg, [[185, yb], [310, yb]], () => MS.p, () => MS.Qin - MS.qr);
+  pipe(svg, [[310, yb], [P[0], yb]], () => MS.p, () => MS.qP);
+  dot(svg, 185, yb, () => MS.p); dot(svg, 245, yb, () => MS.p); dot(svg, 310, yb, () => MS.p);
+  pipe(svg, [[110, yb], [110, 462]], () => MS.p, () => -MS.Qin); symCheck(svg, 110, 470, 'up'); pipe(svg, [[110, 476], [110, 495]], () => MS.p, () => -MS.Qin);
+  symPump(svg, 110, 515, 20, true); pipe(svg, [[110, 535], [110, 575]], () => 0, () => -MS.Qin); symTank(svg, 110, 579);
+  pipe(svg, [[185, yb], [185, 462]], () => MS.p, () => MS.qr); const rel = symRelief(svg, 185, 454); pipe(svg, [[185, 496], [185, 575]], () => 0, () => MS.qr); symTank(svg, 185, 579);
+  pipe(svg, [[245, yb], [245, 412]], () => MS.p, () => 0); symGauge(svg, 245, 401, () => MS.p, 'l');
+  pipe(svg, [[310, yb], [310, 488]], () => MS.p, () => MS.qu); symValve(svg, 310, 500, true, () => MO.vu, v => { MO.vu = v; }, 'V'); pipe(svg, [[310, 512], [310, 555]], () => 0, () => MS.qu); symTank(svg, 310, 559);
+  tx(svg, 338, 535, 'Vanne de mise à vide', 'hs', 'start');
+  const D = mkDist(svg, dO);
+  CUR_DIST = [D];
+  DYN.push(() => {
+    rel.set(MS.qr > 0.05); r1.set(MS.choc < 0); r2.set(MS.choc > 0);
+    spokes.setAttribute('transform', `rotate(${(MO.th * DEG * 0.08 % 360).toFixed(1)} ${cx} ${fy})`);
+    const N = MO.w * 60 / (2 * Math.PI);
+    rtxt.textContent = fx(Math.abs(N), 0) + ' tr/min'; rtx2.textContent = Math.abs(N) < 1 ? 'arrêt' : (N > 0 ? 'sens horaire' : 'sens trigonométrique') + ' (animation ralentie)';
+  });
+  const k = MO.Cyl * 60 / (2 * Math.PI * 1000);
+  side.append(
+    panel('Moteur et charge',
+      srow('Cylindrée <var>C</var><sub>yl</sub>', 'cm³/tr', 5, 60, 1, () => MO.Cyl, v => { MO.Cyl = v; }, 0),
+      srow('Couple résistant <var>C</var><sub>r</sub>', 'N·m', 0, 60, 1, () => MO.Cr, v => { MO.Cr = v; }, 0),
+      h('p', { class: 'small' }, 'Centre du distributeur 4/3 :'),
+      chipsRow([['ferme', 'Fermé'], ['tandem', 'Tandem (P→T)'], ['ouvert', 'Ouvert']], MO.centre, v => { MO.centre = v; mountWs(); }, 'Centre du distributeur')),
+    cmdPanel(MO, () => mountWs(), MO.cmd === 'elec' ? [holdButton(() => D, 0, 'Maintenir Y1'), holdButton(() => D, 2, 'Maintenir Y2')] : null),
+    pumpPanel(MO),
+    panel('Mesures', readouts([
+      ['Pression pompe <var>p</var>', () => fx(MS.p, 1) + ' bar'],
+      ['Vitesse moteur <var>N</var>', () => fx(Math.abs(MO.w * 60 / (2 * Math.PI)), 0) + ' tr/min'],
+      ['Vitesse théorique <var>Q</var><sub>p</sub>/<var>C</var><sub>yl</sub>', () => fx(MS.s ? 1000 * MS.Qin / MO.Cyl : 0, 0) + ' tr/min'],
+      ['Couple moteur', () => fx(Math.abs(MS.Cm), 1) + ' N·m'],
+      ['Puissance hydraulique pompe', () => fx(kW(MS.p, MS.Qin), 2) + ' kW'],
+      ['Puissance mécanique utile', () => fx(Math.abs(MO.Cr * MO.w) / 1000, 2) + ' kW'],
+      ['Puissance perdue au limiteur', () => fx(kW(MS.p, MS.qr), 2) + ' kW'],
+      ['Débit au limiteur', () => fx(MS.qr, 1) + ' L/min']
+    ]), noteBox(mNote)),
+    h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => { MO.w = 0; } }, 'Arrêter le moteur')));
+  loopWith(dt => mStep(dt, D), [D]);
+}
+function mNote() {
+  const N = MO.w * 60 / (2 * Math.PI), pn = MO.Cr * 20 * Math.PI / MO.Cyl / 0.95;
+  if (MS.s) {
+    if (pn > MO.pr) return '<b>Couple résistant trop grand.</b> Il faudrait ' + fx(pn, 0) + ' bar : le moteur cale et le débit part au limiteur.';
+    if (!MO.pump) return 'Pompe à l’arrêt : pas de débit, pas de rotation.';
+    return '<b>Rotation ' + (MS.s > 0 ? 'dans le sens 1' : 'dans le sens 2') + '.</b> La pression vaut environ 2π·C<sub>r</sub>/C<sub>yl</sub> = ' + fx(pn, 0) + ' bar ; la vitesse vaut Q/C<sub>yl</sub> aux fuites internes près. Inverser le croisement du tiroir inverse le sens de rotation.';
+  }
+  if (MS.choc) return '<b>Freinage.</b> Les orifices du moteur sont bloqués : entraîné par l’inertie de la charge, le moteur fonctionne en pompe. La pression monte côté sortie jusqu’au limiteur de choc (' + fx(MO.pr + 30, 0) + ' bar), qui protège le moteur et freine la charge.';
+  if (MO.centre === 'ouvert') return Math.abs(N) > 1 ? '<b>Roue libre.</b> Centre ouvert : A, B, P et T communiquent. Le moteur n’est plus freiné hydrauliquement et ralentit sous l’effet du seul couple résistant.' : '<b>Centre ouvert.</b> La pompe débite à vide vers le réservoir (pression faible, peu de pertes), mais la charge n’est pas maintenue.';
+  if (MO.centre === 'tandem') return '<b>Centre tandem.</b> P est relié à T : la pompe débite à vide, à basse pression, et l’énergie n’est pas gaspillée. A et B sont bloqués : le moteur est immobilisé.';
+  return '<b>Centre fermé.</b> Tout est bloqué : le moteur est immobilisé, mais la pompe débite sur le limiteur au tarage maximal. Toute sa puissance est perdue en chaleur' + (MO.vu ? ' (sauf si la vanne de mise à vide est ouverte).' : '. Ouvrez la vanne de mise à vide pour comparer.');
+}
+WORKSHOPS.push({ id: 'c2', title: 'Moteur hydraulique', hint: 'Cliquez sur la case de gauche ou de droite du distributeur pour faire tourner le moteur dans un sens ou dans l’autre, puis revenez au centre.', mount: mountMoteur, reset: () => { Object.assign(MO, M0); } });
+
+/* ======================= Atelier 3 : deux vérins en séquence ======================= */
+const Q0 = { cmd: 'elec', latch: false, pump: true, Qp: 10, pr: 120, ps: 60, gfr: 0.08, F1: 1.5, F2: 8, x1: 0, x2: 0, v1: true };
+const SQ = Object.assign({}, Q0, { acc: accState() });
+const C1g = { D: 40, d: 22, L: 0.1 }, C2g = { D: 50, d: 28, L: 0.25 };
+const QS_ = { p: 0, qr: 0, qa: 0, q1: 0, q2: 0, conn: 'hold', Qin: 0, p2: 0, pB: 0, pT: 0, qT: 0, sv: false, v1: 0, v2: 0 };
+function sStep(dt, D) {
+  const S1 = area(C1g.D), S1r = S1 - area(C1g.d), S2 = area(C2g.D), S2r = S2 - area(C2g.d);
+  const conn = D.cur === 0 ? 'ext' : D.cur === 2 ? 'ret' : 'hold', Qin = SQ.pump ? SQ.Qp : 0, a = SQ.acc;
+  const x1 = SQ.x1, x2 = SQ.x2;
+  const G1 = 1 / (1 / GC + (S1r / S1) ** 2 / GT), G1r = 1 / (1 / GC + (S1 / S1r) ** 2 / GT);
+  const G2 = 1 / (1 / GC + 1 / SQ.gfr + (S2r / S2) ** 2 / GT), G2r = 1 / (1 / GC + (S2 / S2r) ** 2 / GT);
+  const pF1 = (SQ.F1 * 1000 + Ff) / (10 * S1), pF2 = (SQ.F2 * 1000 + Ff) / (10 * S2), pth = Math.max(SQ.ps, pF2);
+  const q1 = p => conn === 'ext' ? (x1 < C1g.L - 1e-9 ? Math.max(0, G1 * (p - pF1)) : 0) : conn === 'ret' ? (x1 > 1e-9 ? Math.max(0, G1r * (p - Ff / (10 * S1r))) : 0) : 0;
+  const q2 = p => conn === 'ext' ? (x2 < C2g.L - 1e-9 ? Math.max(0, G2 * (p - pth)) : 0) : conn === 'ret' ? (x2 > 1e-9 ? Math.max(0, G2r * (p - Ff / (10 * S2r))) : 0) : 0;
+  const qa = p => SQ.v1 ? accQ(a, p) : 0;
+  const p = solveP(Qin, p => qRel(p, SQ.pr) + qa(p) + q1(p) + q2(p));
+  const Q1 = q1(p), Q2 = q2(p), qr = qRel(p, SQ.pr), qac = qa(p);
+  accStep(a, qac, dt);
+  let v1 = 0, v2 = 0, qT = 0, pB = 0, p2 = 0;
+  if (conn === 'ext') { v1 = Q1 / (6 * S1); v2 = Q2 / (6 * S2); qT = Q1 * S1r / S1 + Q2 * S2r / S2; pB = qT / GT; p2 = Q2 > 0.01 ? pF2 : x2 >= C2g.L - 1e-9 && p > SQ.ps ? p : 0; }
+  else if (conn === 'ret') { v1 = -Q1 / (6 * S1r); v2 = -Q2 / (6 * S2r); qT = Q1 * S1 / S1r + Q2 * S2 / S2r; pB = p; p2 = qT / GT; }
+  SQ.x1 = clamp(x1 + v1 * dt, 0, C1g.L); SQ.x2 = clamp(x2 + v2 * dt, 0, C2g.L);
+  const pA = conn === 'ext' ? p : conn === 'ret' ? qT / GT : 0;
+  Object.assign(QS_, { p, qr, qa: qac, q1: Q1, q2: Q2, conn, Qin, p2, pA, pB, pT: qT / GT, qT, sv: conn === 'ext' && p >= SQ.ps - 0.5 && x2 < C2g.L, v1, v2, qret1: conn === 'ret' ? Q1 * S1 / S1r : 0, qret2: conn === 'ret' ? Q2 * S2 / S2r : 0 });
+}
+function mountSequence(root) {
+  const { svg, side } = hydShell(root, 'Deux vérins en séquence', 'Cycle de perçage : le vérin <b>1</b> bride la pièce, puis le vérin <b>2</b> avance lentement pour percer. La <b>soupape de séquence</b> n’alimente le vérin 2 que lorsque la pression dépasse son tarage, c’est-à-dire quand le vérin 1 est en butée sur la pièce. Le <b>réducteur de débit unidirectionnel</b> règle la vitesse d’avance du vérin 2.', '0 0 860 640', 'Schéma hydraulique : deux vérins en séquence avec soupape de séquence et réducteur de débit');
+  const c1 = mkCyl(svg, { x: 60, y: 40, len: 160, h: 44, type: 'DE', rodTop: true, name: 'Vérin 1 : bridage', load: true });
+  const c2 = mkCyl(svg, { x: 430, y: 40, len: 180, h: 50, type: 'DE', rodTop: true, name: 'Vérin 2 : perçage', load: true });
+  const dO = { x: 250, y: 420, w: 70, h: 40, ports: PORTS4, boxes: ['pa_bt', 'ferme', 'pb_at'], rest: 1, cmd: SQ.cmd, name: 'Distributeur 4/3|à centre fermé', latch: () => SQ.latch, pp: () => ({ P: QS_.p, A: QS_.pA, B: QS_.pB, T: QS_.pT }) };
+  const A = dPort(dO, 'A'), B = dPort(dO, 'B'), P = dPort(dO, 'P'), T = dPort(dO, 'T');
+  const pa = () => QS_.pA;
+  // ligne A : fond du vérin 1 et branche du vérin 2
+  const ya = 360;
+  pipe(svg, [A, [A[0], ya]], pa, () => QS_.conn === 'ext' ? QS_.q1 + QS_.q2 : -(QS_.qret1 + QS_.qret2));
+  pipe(svg, [[A[0], ya], [c1.capX, ya], [c1.capX, 84]], pa, () => QS_.conn === 'ext' ? QS_.q1 : -QS_.qret1);
+  dot(svg, A[0], ya, pa); dot(svg, c1.capX, 230, pa);
+  pipe(svg, [[c1.capX, 230], [110, 230], [110, 214]], pa, () => 0); symGauge(svg, 110, 203, pa, 'r');
+  // soupape de séquence (entrée en bas) + clapet en parallèle
+  const xs = 380;
+  pipe(svg, [[A[0], ya], [xs, ya], [xs, 348]], pa, () => QS_.conn === 'ext' ? QS_.q2 : -QS_.qret2);
+  const sv = symRelief(svg, xs, 348, 180);
+  pl(svg, [[xs - 10, 306], [xs - 10, 296], [xs - 60, 296], [xs - 60, 306]], 'pil'); symTank(svg, xs - 60, 310);
+  tx(svg, xs - 26, 344, 'Soupape', 'hs', 'end'); tx(svg, xs - 26, 356, 'de séquence', 'hs', 'end');
+  const p2 = () => QS_.p2, pmid = () => (QS_.conn === 'ext' ? (QS_.q2 > 0.01 ? QS_.p2 + 2 : QS_.p2) : QS_.p2);
+  // dérivation par clapet anti-retour autour de la soupape (retour libre)
+  pipe(svg, [[xs, 356], [xs + 50, 356], [xs + 50, 316]], pa, () => 0); symCheck(svg, xs + 50, 306, 'down'); pipe(svg, [[xs + 50, 298], [xs + 50, 280], [xs, 280]], pmid, () => 0);
+  dot(svg, xs, 356, pa); dot(svg, xs, 280, pmid);
+  pipe(svg, [[xs, 298], [xs, 240]], pmid, () => QS_.conn === 'ext' ? QS_.q2 : -QS_.qret2);
+  // réducteur de débit unidirectionnel
+  pipe(svg, [[xs, 240], [xs, 222]], pmid, () => QS_.conn === 'ext' ? QS_.q2 : -QS_.qret2 * 0.1);
+  symThrottle(svg, xs, 208);
+  pipe(svg, [[xs, 194], [xs, 150]], p2, () => QS_.conn === 'ext' ? QS_.q2 : -QS_.qret2 * 0.1);
+  pipe(svg, [[xs, 232], [xs + 32, 232], [xs + 32, 216]], pmid, () => QS_.conn === 'ret' ? -QS_.qret2 * 0.9 : 0); symCheck(svg, xs + 32, 207, 'up'); pipe(svg, [[xs + 32, 199], [xs + 32, 180], [xs, 180]], p2, () => QS_.conn === 'ret' ? -QS_.qret2 * 0.9 : 0);
+  dot(svg, xs, 232, pmid); dot(svg, xs, 180, p2);
+  el('rect', { x: xs - 22, y: 172, width: 72, height: 68, class: 'pil', rx: 4 }, svg);
+  tx(svg, xs + 56, 200, 'Réducteur de débit', 'hs', 'start'); tx(svg, xs + 56, 212, 'unidirectionnel', 'hs', 'start');
+  pipe(svg, [[xs, 150], [c2.capX, 150], [c2.capX, 90]], p2, () => QS_.conn === 'ext' ? QS_.q2 : -QS_.qret2);
+  // ligne B : côtés tige
+  const pb = () => QS_.pB, yt = 18;
+  pipe(svg, [B, [B[0], 395], [830, 395], [830, yt], [c2.rodX, yt]], pb, () => QS_.conn === 'ret' ? QS_.q1 + QS_.q2 : -QS_.qT);
+  pipe(svg, [[c2.rodX, yt], [c1.rodX, yt], [c1.rodX, 40]], pb, () => QS_.conn === 'ret' ? QS_.q1 : QS_.conn === 'ext' ? -QS_.q1 * (1 - area(C1g.d) / area(C1g.D)) : 0);
+  pipe(svg, [[c2.rodX, yt], [c2.rodX, 40]], pb, () => QS_.conn === 'ret' ? QS_.q2 : QS_.conn === 'ext' ? -QS_.q2 * (1 - area(C2g.d) / area(C2g.D)) : 0);
+  dot(svg, c2.rodX, yt, pb);
+  // drain de la soupape de séquence
+  // groupe
+  const yb = 500;
+  pipe(svg, [T, [T[0], 480], [560, 480], [560, 520]], () => QS_.pT, () => QS_.qT); symFilter(svg, 560, 533); pipe(svg, [[560, 546], [560, 590]], () => 0, () => QS_.qT); symTank(svg, 560, 594);
+  pipe(svg, [P, [P[0], yb]], () => QS_.p, () => -(QS_.q1 + QS_.q2));
+  pipe(svg, [[70, yb], [140, yb]], () => QS_.p, () => QS_.Qin);
+  pipe(svg, [[140, yb], [220, yb]], () => QS_.p, () => QS_.Qin - QS_.qr);
+  pipe(svg, [[220, yb], [P[0], yb]], () => QS_.p, () => QS_.q1 + QS_.q2);
+  dot(svg, 140, yb, () => QS_.p); dot(svg, 220, yb, () => QS_.p); dot(svg, 200, yb, () => QS_.p);
+  pipe(svg, [[70, yb], [70, 522]], () => QS_.p, () => -QS_.Qin); symCheck(svg, 70, 530, 'up'); pipe(svg, [[70, 536], [70, 552]], () => QS_.p, () => -QS_.Qin);
+  symPump(svg, 70, 572, 20, true); pipe(svg, [[70, 592], [70, 620]], () => 0, () => -QS_.Qin); symTank(svg, 70, 624);
+  pipe(svg, [[140, yb], [140, 522]], () => QS_.p, () => QS_.qr); const rel = symRelief(svg, 140, 514); pipe(svg, [[140, 556], [140, 620]], () => 0, () => QS_.qr); symTank(svg, 140, 624);
+  pipe(svg, [[200, yb], [200, 483]], () => QS_.p, () => 0); symGauge(svg, 200, 472, () => QS_.p, 'r');
+  pipe(svg, [[220, yb], [220, 518]], () => QS_.p, () => QS_.qa); symValve(svg, 220, 530, true, () => SQ.v1, v => { SQ.v1 = v; }, 'V1');
+  const pac = () => SQ.v1 ? QS_.p : SQ.acc.pa;
+  pipe(svg, [[220, 542], [220, 560]], pac, () => QS_.qa);
+  const acc = symAccu(svg, 220, 560); tx(svg, 244, 590, 'Accumulateur', 'hs', 'start');
+  const D = mkDist(svg, dO);
+  CUR_DIST = [D];
+  DYN.push(() => {
+    rel.set(QS_.qr > 0.05); sv.set(QS_.sv); acc.set(SQ.acc.Vo / ACC.V0, SQ.acc.pa);
+    c1.set(SQ.x1 / C1g.L, QS_.pA, QS_.pB, SQ.x1 >= C1g.L - 1e-6 ? 'serrage ' + fx(QS_.pA * area(C1g.D) / 100, 1) + ' kN' : '');
+    c2.set(SQ.x2 / C2g.L, QS_.p2, QS_.pB, 'F₂ = ' + fx(SQ.F2, 1) + ' kN');
+  });
+  side.append(
+    panel('Réglages du circuit',
+      srow('Tarage de la soupape de séquence <var>p</var><sub>s</sub>', 'bar', 20, 150, 5, () => SQ.ps, v => { SQ.ps = v; }, 0),
+      srow('Ouverture du réducteur de débit', '', 0.02, 0.5, 0.01, () => SQ.gfr, v => { SQ.gfr = v; }, 2),
+      srow('Effort d’approche du vérin 1 <var>F</var><sub>1</sub>', 'kN', 0, 10, 0.5, () => SQ.F1, v => { SQ.F1 = v; }, 1),
+      srow('Effort de perçage du vérin 2 <var>F</var><sub>2</sub>', 'kN', 0, 30, 0.5, () => SQ.F2, v => { SQ.F2 = v; }, 1)),
+    cmdPanel(SQ, () => mountWs(), SQ.cmd === 'elec' ? [holdButton(() => D, 0, 'Maintenir Y1 (avance)'), holdButton(() => D, 2, 'Maintenir Y2 (retour)')] : null),
+    pumpPanel(SQ),
+    panel('Mesures', readouts([
+      ['Pression pompe <var>p</var>', () => fx(QS_.p, 1) + ' bar'],
+      ['Vérin 1 : position', () => fx(SQ.x1 * 1000, 0) + ' / ' + fx(C1g.L * 1000, 0) + ' mm'],
+      ['Vérin 2 : position', () => fx(SQ.x2 * 1000, 0) + ' / ' + fx(C2g.L * 1000, 0) + ' mm'],
+      ['Vitesse du vérin 2', () => fx(QS_.v2 * 1000, 0) + ' mm/s'],
+      ['Effort de serrage <var>p</var>·S<sub>1</sub>', () => fx(SQ.x1 >= C1g.L - 1e-6 && QS_.conn !== 'ret' ? QS_.pA * area(C1g.D) / 100 : 0, 1) + ' kN'],
+      ['Débit au limiteur', () => fx(QS_.qr, 1) + ' L/min'],
+      ['Puissance perdue (limiteur)', () => fx(kW(QS_.p, QS_.qr), 2) + ' kW'],
+      ['Huile dans l’accumulateur', () => fx(SQ.acc.Vo, 2) + ' L à ' + fx(SQ.acc.pa, 0) + ' bar']
+    ]), noteBox(sNote)),
+    h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => { SQ.x1 = 0; SQ.x2 = 0; SQ.acc = accState(); mountWs(); } }, 'Remettre les vérins en position rentrée')));
+  loopWith(dt => sStep(dt, D), [D]);
+}
+function sNote() {
+  const pF2 = (SQ.F2 * 1000 + Ff) / (10 * area(C2g.D)), pF1 = (SQ.F1 * 1000 + Ff) / (10 * area(C1g.D));
+  if (QS_.conn === 'ext') {
+    if (SQ.ps <= pF1) return '<b>Séquence perdue.</b> Le tarage de la soupape (' + fx(SQ.ps, 0) + ' bar) est inférieur à la pression d’approche du vérin 1 (' + fx(pF1, 0) + ' bar) : les deux vérins peuvent avancer en même temps et le perçage commencerait avant le bridage.';
+    if (SQ.x1 < C1g.L - 1e-6) return '<b>Phase 1 : bridage.</b> Le vérin 1 avance sous ' + fx(QS_.p, 0) + ' bar, pression inférieure au tarage de la soupape de séquence (' + fx(SQ.ps, 0) + ' bar) : le vérin 2 reste immobile.';
+    if (pF2 > SQ.pr) return 'Le vérin 1 est bridé, mais l’effort de perçage exige ' + fx(pF2, 0) + ' bar, plus que le tarage du limiteur : le vérin 2 ne peut pas avancer.';
+    if (SQ.x2 < C2g.L - 1e-6) return '<b>Phase 2 : perçage.</b> Le vérin 1 est en butée sur la pièce : la pression a dépassé ' + fx(SQ.ps, 0) + ' bar et la soupape de séquence s’est ouverte. Le réducteur de débit limite l’avance du vérin 2 ; le débit en excès part au limiteur, ce qui maintient la pression (et le serrage) au tarage.';
+    return '<b>Fin de course.</b> Les deux vérins sont en butée : tout le débit passe par le limiteur, au tarage maximal.';
+  }
+  if (QS_.conn === 'ret') return SQ.x1 + SQ.x2 > 1e-6 ? '<b>Retour.</b> Les deux côtés tige sont alimentés. L’huile du vérin 2 contourne la soupape et le réducteur par les clapets anti-retour : le retour est rapide. Attention, rien n’impose ici que le vérin 1 débride après le retour du foret.' : 'Les deux vérins sont rentrés : la pression monte au tarage du limiteur.';
+  return '<b>Centre fermé.</b> Les vérins sont immobilisés. ' + (SQ.v1 ? 'La pompe charge l’accumulateur, puis débite sur le limiteur.' : 'La pompe débite sur le limiteur.');
+}
+WORKSHOPS.push({ id: 'c3', title: 'Deux vérins en séquence', hint: 'Commandez l’avance (case de gauche) : observez le bridage, l’ouverture de la soupape de séquence puis l’avance lente du vérin de perçage.', mount: mountSequence, reset: () => { Object.assign(SQ, Q0, { acc: accState() }); } });
+
+
+/* ---------- activités (consignes, défi, QCM) ---------- */
+const ACT = {
+  c1: {
+    title: 'Vérin', level: 'Découverte', time: '35 min',
+    goal: 'Relier la position du distributeur au mouvement du vérin, et la pression à l’effort : la charge impose la pression, la pompe impose le débit, le limiteur borne la pression.',
+    steps: [
+      'Vérin <b>double effet</b>, distributeur 4/3, commande électrique. Maintenez Y1 : la tige sort. Relevez la pression et comparez-la à F/S. Relâchez : que fait le tiroir ? Que devient la pression pompe ?',
+      'Maintenez Y2 : la tige rentre. Comparez les vitesses de sortie et de rentrée, puis le débit de retour au réservoir et le débit de la pompe. Justifiez avec les sections S et S − s.',
+      'Augmentez l’effort résistant jusqu’à ce que la tige ne sorte plus. Quelle condition sur F, S et p<sub>max</sub> retrouvez-vous ? Où passe alors le débit de la pompe ?',
+      'Passez au <b>simple effet</b> (3/2). En position de repos, d’où vient l’effort de rentrée ? Pourquoi la vitesse de rentrée dépend-elle de la position de la tige ?',
+      'Accumulateur : V1 ouverte, laissez la pompe charger l’accumulateur, puis arrêtez la pompe et commandez une sortie. Quelle course obtient-on ? Que montre le manomètre ?',
+      'Fermez V1, ouvrez la vanne de décharge V2 : à quoi sert-elle avant une intervention de maintenance ?'
+    ],
+    defi: { q: 'Avec D = 50 mm, d = 28 mm et Q<sub>p</sub> = 12 L/min, calculez les vitesses de sortie et de rentrée, puis l’effort maximal de sortie pour p<sub>max</sub> = 120 bar. Vérifiez avec le simulateur.', a: 'S = 19,6 cm² et S − s = 13,5 cm². v<sub>sortie</sub> = Q/S = 12×10⁻³/60 / 19,6×10⁻⁴ ≈ 0,10 m/s ; v<sub>rentrée</sub> = Q/(S − s) ≈ 0,15 m/s. F<sub>max</sub> = p<sub>max</sub>·S = 120×10⁵ × 19,6×10⁻⁴ ≈ 23,6 kN (moins les frottements).' },
+    course: 'verins',
+    qcm: [
+      { q: 'Qui impose la pression dans la conduite d’alimentation d’un vérin qui se déplace ?', o: ['La charge (effort résistant)', 'La pompe', 'Le distributeur', 'Le réservoir'], a: 0, w: 'La pompe impose un débit. La pression s’établit à la valeur nécessaire pour vaincre l’effort : p ≈ F/S, tant qu’elle reste inférieure au tarage du limiteur.' },
+      { q: 'Un distributeur 4/3 possède :', o: ['4 orifices et 3 positions', '4 positions et 3 orifices', '4 cases et 3 commandes', '4 vérins et 3 pompes'], a: 0, w: 'Le premier nombre est le nombre d’orifices (P, T, A, B), le second le nombre de positions (cases).' },
+      { q: 'À débit égal, la tige d’un vérin double effet :', o: ['Rentre plus vite qu’elle ne sort', 'Sort plus vite qu’elle ne rentre', 'Sort et rentre à la même vitesse', 'Ne peut pas rentrer sans ressort'], a: 0, w: 'En rentrée, le débit alimente la section annulaire S − s, plus petite que S : v = Q/(S − s) > Q/S.' },
+      { q: 'Tige en butée, distributeur toujours commandé : où passe le débit de la pompe ?', o: ['Par le limiteur de pression, vers le réservoir', 'Dans le vérin', 'Il s’annule', 'Dans le distributeur, vers A'], a: 0, w: 'Une pompe volumétrique débite toujours. La pression monte jusqu’au tarage et le limiteur s’ouvre : la puissance p·Q est dissipée en chaleur.' },
+      { q: 'Avec une commande électrique à rappel par ressort, que se passe-t-il quand on coupe la bobine ?', o: ['Le ressort ramène le tiroir en position de repos', 'Le tiroir reste dans sa position', 'Le tiroir passe dans l’autre position extrême', 'La pompe s’arrête'], a: 0, w: 'C’est un distributeur monostable : la position de repos est celle dessinée du côté du ressort. Une commande manuelle à crans, elle, reste dans la position choisie.' },
+      { q: 'Accumulateur à gaz prégonflé à 50 bar, circuit à 120 bar. Lorsque la pompe s’arrête et qu’on consomme de l’huile :', o: ['La pression baisse à mesure que l’accumulateur se vide', 'La pression reste à 120 bar', 'La pression augmente', 'L’accumulateur ne peut rien fournir'], a: 0, w: 'Le gaz se détend (p·V = constante en isotherme) : la pression baisse jusqu’à la pression de prégonflage, où l’accumulateur est vide.' },
+      { q: 'Pourquoi une vanne de décharge est-elle obligatoire sur un circuit à accumulateur ?', o: ['Pour mettre l’accumulateur à pression nulle avant toute intervention', 'Pour augmenter la pression', 'Pour remplir le réservoir', 'Pour inverser le sens du vérin'], a: 0, w: 'Pompe arrêtée, un accumulateur reste sous pression et peut mettre un actionneur en mouvement : on le vide (et on contrôle au manomètre) avant d’ouvrir le circuit.' }
+    ]
+  },
+  c2: {
+    title: 'Moteur hydraulique', level: 'Approfondissement', time: '30 min',
+    goal: 'Relier débit et vitesse de rotation, pression et couple, et comparer les centres des distributeurs 4/3 du point de vue du freinage et de l’énergie.',
+    steps: [
+      'Centre fermé, commande manuelle. Cliquez sur la case de gauche : relevez N, p et le couple, puis comparez N à Q<sub>p</sub>/C<sub>yl</sub>. D’où vient l’écart ?',
+      'Revenez au centre pendant la rotation : quel appareil s’ouvre ? Pourquoi le moteur s’arrête-t-il, et que se passerait-il sans limiteurs de choc ?',
+      'Cliquez sur la case de droite : expliquez l’inversion du sens de rotation à partir des flèches de la case.',
+      'Comparez au centre la pression pompe et la puissance perdue avec un centre fermé, un centre tandem et un centre ouvert.',
+      'Centre ouvert : lancez le moteur puis revenez au centre. Comparez le temps d’arrêt avec le centre fermé. Dans quel cas la charge est-elle maintenue ?',
+      'Augmentez le couple résistant jusqu’au calage du moteur. Retrouvez la valeur limite à partir de p<sub>max</sub> et de C<sub>yl</sub>.'
+    ],
+    defi: { q: 'Moteur de cylindrée 25 cm³/tr, couple résistant 20 N·m, pompe 12 L/min, rendements unitaires. Calculez la pression de service, la vitesse de rotation et la puissance utile.', a: 'Δp = 2π·C/C<sub>yl</sub> = 2π × 20 / 25×10⁻⁶ ≈ 50 bar ; N = Q/C<sub>yl</sub> = 12 000 / 25 = 480 tr/min ; P = C·ω = 20 × 50,3 ≈ 1,0 kW, égale à Δp·Q = 50×10⁵ × 2×10⁻⁴ = 1,0 kW.' },
+    course: 'moteurs',
+    qcm: [
+      { q: 'La vitesse de rotation d’un moteur hydraulique est imposée par :', o: ['Le débit qui le traverse et sa cylindrée', 'La pression d’alimentation', 'Le couple résistant', 'Le tarage du limiteur'], a: 0, w: 'N = Q/C<sub>yl</sub> (au rendement volumétrique près) : c’est le débit qui fixe la vitesse.' },
+      { q: 'Le couple fourni par un moteur hydraulique vaut (rendement unitaire) :', o: ['Δp·C<sub>yl</sub>/(2π)', 'Δp·C<sub>yl</sub>', 'Q/C<sub>yl</sub>', '2π·Δp/C<sub>yl</sub>'], a: 0, w: 'Avec C<sub>yl</sub> en m³/tr, la cylindrée par radian vaut C<sub>yl</sub>/(2π) : C = Δp·C<sub>yl</sub>/(2π).' },
+      { q: 'Avec un centre tandem (P relié à T, A et B bloqués), au repos :', o: ['La pompe débite à vide et le moteur est bloqué', 'La pompe débite au tarage et le moteur tourne librement', 'Le moteur tourne à vitesse maximale', 'Le limiteur est ouvert en permanence'], a: 0, w: 'La pompe refoule directement au réservoir sous faible pression (peu de pertes) et les orifices du moteur sont bloqués.' },
+      { q: 'À quoi servent les limiteurs de choc montés en croix sur un moteur ?', o: ['À limiter la surpression au freinage quand les orifices sont fermés', 'À régler la vitesse du moteur', 'À filtrer l’huile', 'À inverser le sens de rotation'], a: 0, w: 'Quand on ferme brutalement les orifices, l’inertie entraîne le moteur qui pompe : la pression monte côté sortie. Le limiteur borne cette pression et assure un freinage progressif.' },
+      { q: 'Moteur au repos, centre fermé, pompe en marche : la puissance de la pompe est :', o: ['Entièrement dissipée dans le limiteur', 'Nulle', 'Transmise au moteur', 'Stockée dans le réservoir'], a: 0, w: 'Le débit ne peut aller que vers le limiteur, au tarage maximal : P = p<sub>max</sub>·Q<sub>p</sub> part en chaleur. D’où les centres tandem ou la mise à vide.' },
+      { q: 'Pour inverser le sens de rotation du moteur, on :', o: ['Inverse l’alimentation de ses orifices A et B', 'Inverse le sens de rotation de la pompe', 'Augmente la pression', 'Ferme le limiteur'], a: 0, w: 'La case croisée du distributeur envoie la pression en B et relie A au réservoir.' }
+    ]
+  },
+  c3: {
+    title: 'Deux vérins en séquence', level: 'Synthèse', time: '35 min',
+    goal: 'Comprendre comment des appareils de régulation de pression et de débit imposent un ordre de fonctionnement et une vitesse, et en faire le bilan énergétique.',
+    steps: [
+      'Laissez les réglages par défaut et commandez l’avance (Y1). Décrivez les deux phases et la pression lue à chaque phase.',
+      'Pendant le perçage, relevez le débit au limiteur et la puissance perdue. Pourquoi le circuit gaspille-t-il de l’énergie ?',
+      'Fermez puis ouvrez le réducteur de débit : quelle grandeur change ? Le débit de la pompe change-t-il ?',
+      'Baissez le tarage de la soupape de séquence sous la pression d’approche du vérin 1. Que devient l’ordre des mouvements ?',
+      'Relevez l’effort de serrage pendant le perçage. Quel réglage le fixe ?',
+      'Commandez le retour (Y2) : par où l’huile du vérin 2 retourne-t-elle au réservoir ? Quel vérin se rétracte en premier ?'
+    ],
+    defi: { q: 'Au retour, rien n’empêche le vérin 1 de débrider avant que le foret soit sorti de la pièce. Que faut-il ajouter au schéma pour imposer l’ordre « retour du vérin 2, puis débridage » ?', a: 'Une seconde soupape de séquence (avec son clapet anti-retour en parallèle) sur l’alimentation du côté tige du vérin 1 : elle ne s’ouvre que lorsque le vérin 2 est rentré en butée et que la pression de la ligne B monte. On peut aussi utiliser des capteurs de fin de course et deux distributeurs.' },
+    course: 'regulation',
+    qcm: [
+      { q: 'Une soupape de séquence :', o: ['Alimente un circuit secondaire quand la pression d’entrée atteint son tarage', 'Limite la pression maximale du circuit', 'Règle un débit', 'Empêche l’huile de revenir vers la pompe'], a: 0, w: 'C’est un appareil normalement fermé, piloté par la pression d’entrée, dont la sortie n’est pas reliée au réservoir mais à un autre récepteur (d’où son drain externe).' },
+      { q: 'Pour que le bridage précède le perçage, le tarage de la soupape de séquence doit être :', o: ['Supérieur à la pression d’approche du vérin 1 et inférieur au tarage du limiteur', 'Inférieur à la pression d’approche du vérin 1', 'Supérieur au tarage du limiteur', 'Nul'], a: 0, w: 'Pendant l’approche, la pression doit rester sous le tarage. Le tarage doit cependant pouvoir être atteint, donc rester sous celui du limiteur.' },
+      { q: 'Un réducteur de débit placé à l’entrée d’un vérin alimenté par une pompe à cylindrée fixe :', o: ['Réduit la vitesse, l’excès de débit passant par le limiteur', 'Réduit le débit de la pompe', 'Augmente la pression de la pompe sans pertes', 'Réduit l’effort du vérin'], a: 0, w: 'La pompe débite toujours Q<sub>p</sub> : ce que le réducteur ne laisse pas passer retourne au réservoir par le limiteur, sous la pression maximale (pertes).' },
+      { q: 'Pourquoi le réducteur de débit est-il dit unidirectionnel ?', o: ['Un clapet anti-retour en parallèle laisse le retour libre', 'Il ne fonctionne qu’à une pression', 'Il n’a qu’un orifice', 'Il n’est réglable que dans un sens'], a: 0, w: 'À l’aller l’huile passe par l’étranglement ; au retour, le clapet s’ouvre et le vérin rentre rapidement.' },
+      { q: 'Pendant le perçage, l’effort de serrage du vérin 1 vaut environ :', o: ['p<sub>max</sub>·S<sub>1</sub>', 'p<sub>s</sub>·(S<sub>1</sub> − s<sub>1</sub>)', 'F<sub>2</sub>', 'Q<sub>p</sub>/S<sub>1</sub>'], a: 0, w: 'Le vérin 1 est en butée sur la pièce, sa chambre est à la pression de la ligne A, que le limiteur maintient à son tarage pendant que le réducteur restreint le débit du vérin 2.' },
+      { q: 'Le rôle principal du limiteur de pression est :', o: ['De protéger le circuit en bornant la pression', 'De régler la vitesse des vérins', 'De choisir l’ordre des mouvements', 'De stocker de l’énergie'], a: 0, w: 'C’est l’organe de sécurité du groupe hydraulique : il s’ouvre vers le réservoir dès que la pression atteint son tarage.' }
+    ]
+  }
+};
+
+/* mélange déterministe des propositions (la bonne réponse n'est pas toujours la première dans la vue Quiz) */
+(function () {
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (const k in ACT) ACT[k].qcm.forEach(q => {
+    const idx = q.o.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    q.o = idx.map(i => q.o[i]); q.a = idx.indexOf(q.a);
+  });
+})();
+
+/* ---------- figures du cours ---------- */
+const FIGS = {};
+function symCard(title, w, hgt, draw, cap) {
+  const svg = el('svg', { class: 'g', viewBox: `0 0 ${w} ${hgt}`, role: 'img', 'aria-label': title });
+  draw(svg);
+  return h('figure', { class: 'symc' }, h('div', { class: 'gwrap' }, svg), h('figcaption', { html: '<b>' + title + '</b>' + (cap ? '<br>' + cap : '') }));
+}
+const fpipe = (svg, pts, k) => el('path', { d: P_(pts), class: 'pp ' + (k || 'bp') }, svg);
+FIGS.symboles = () => h('div', { class: 'symgrid' }, [
+  symCard('Pompe à cylindrée fixe', 120, 90, s => { fpipe(s, [[80, 8], [80, 26]], 'hp'); symPump(s, 80, 46, 20, true); fpipe(s, [[80, 66], [80, 78]]); symTank(s, 80, 82); }, 'entraînée par un moteur électrique M'),
+  symCard('Moteur hydraulique', 120, 90, s => { fpipe(s, [[10, 50], [36, 50]], 'hp'); fpipe(s, [[84, 50], [110, 50]]); symMotorH(s, 60, 50, 24); ln(s, [57.5, 26], [57.5, 6]); ln(s, [62.5, 26], [62.5, 6]); }, 'deux sens de rotation : deux triangles'),
+  symCard('Réservoir', 120, 90, s => { fpipe(s, [[60, 20], [60, 58]]); symTank(s, 60, 62); }, 'à l’air libre'),
+  symCard('Filtre', 120, 90, s => { fpipe(s, [[60, 10], [60, 32]]); symFilter(s, 60, 45); fpipe(s, [[60, 58], [60, 80]]); }),
+  symCard('Limiteur de pression', 130, 110, s => { fpipe(s, [[55, 4], [55, 16]], 'hp'); symRelief(s, 55, 8); fpipe(s, [[55, 50], [55, 80]]); symTank(s, 55, 84); }, 'normalement fermé, piloté par la pression d’entrée'),
+  symCard('Clapet anti-retour', 120, 90, s => { fpipe(s, [[60, 8], [60, 36]]); symCheck(s, 60, 46, 'up'); fpipe(s, [[60, 52], [60, 82]]); }, 'passage libre de bas en haut'),
+  symCard('Réducteur de débit réglable', 120, 90, s => { fpipe(s, [[60, 8], [60, 32]]); symThrottle(s, 60, 45); fpipe(s, [[60, 58], [60, 82]]); }, 'étranglement réglable'),
+  symCard('Accumulateur à gaz', 120, 100, s => { const a = symAccu(s, 60, 10); a.set(0.45, 100); fpipe(s, [[60, 70], [60, 92]], 'hp'); }, 'gaz (azote) au-dessus, huile en dessous'),
+  symCard('Manomètre', 120, 90, s => { fpipe(s, [[60, 80], [60, 52]], 'hp'); el('circle', { cx: 60, cy: 41, r: 11, class: 'syb' }, s); arrowL(s, [54, 47], [67, 34], 'sy', 'syf'); }),
+  symCard('Vanne d’isolement', 120, 90, s => { fpipe(s, [[60, 8], [60, 33]]); el('polygon', { points: '51,33 69,33 51,57 69,57', class: 'vbody vo' }, s); ln(s, [60, 45], [82, 45]); ln(s, [82, 37], [82, 53]); fpipe(s, [[60, 57], [60, 82]]); }, 'robinet à commande manuelle'),
+  symCard('Vérin double effet', 150, 80, s => { const c = { x: 15, y: 18, len: 100, h: 34 }; el('rect', { x: c.x, y: c.y, width: c.len, height: c.h, class: 'sy' }, s); el('rect', { x: 45, y: 19, width: 7, height: 32, class: 'pist' }, s); el('rect', { x: 52, y: 30, width: 90, height: 10, class: 'rod' }, s); fpipe(s, [[25, 52], [25, 74]], 'hp'); fpipe(s, [[105, 52], [105, 74]]); }, 'deux orifices'),
+  symCard('Vérin simple effet', 150, 80, s => { el('rect', { x: 15, y: 18, width: 100, height: 34, class: 'sy' }, s); el('rect', { x: 45, y: 19, width: 7, height: 32, class: 'pist' }, s); el('rect', { x: 52, y: 30, width: 90, height: 10, class: 'rod' }, s); zig(s, [53, 35], [114, 35], 5, 12); fpipe(s, [[25, 52], [25, 74]], 'hp'); }, 'retour par ressort')
+]);
+function miniDist(title, boxes, ports, cmd, rest, cap) {
+  const n = boxes.length, w = 54, hh = 34, W = n * w + 80;
+  return symCard(title, W, 78, s => {
+    const o = { x: 40 + rest * w, y: 14, w, h: hh, ports, boxes, rest, cmd, static: true };
+    const D = mkDist(s, o); D.dispose();
+  }, cap);
+}
+FIGS.distribs = () => h('div', { class: 'symgrid wide' }, [
+  miniDist('Distributeur 3/2, commande électrique, rappel par ressort', ['pa_t', 'at_p'], PORTS3, 'elec', 1, 'repos : A → T, P bloqué'),
+  miniDist('Distributeur 4/2, commande manuelle à crans', ['pa_bt', 'pb_at'], PORTS4, 'man', 1, 'repos : P → B, A → T'),
+  miniDist('Distributeur 4/3 à centre fermé', ['pa_bt', 'ferme', 'pb_at'], PORTS4, 'elec', 1, 'Y1 : P → A ; Y2 : P → B'),
+  miniDist('Centre tandem', ['pa_bt', 'tandem', 'pb_at'], PORTS4, 'man', 1, 'P → T, A et B bloqués'),
+  miniDist('Centre ouvert', ['pa_bt', 'ouvert', 'pb_at'], PORTS4, 'man', 1, 'tous les orifices reliés')
+]);
+FIGS.accu = () => {
+  const W = 420, H = 220, ml = 46, mb = 34, mt = 14, mr = 14, svg = el('svg', { class: 'g', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Pression de l’accumulateur en fonction du volume d’huile stockée' });
+  const X = v => ml + v / 0.8 * (W - ml - mr), Y = p => H - mb - (p / 200) * (H - mb - mt);
+  ln(svg, [ml, H - mb], [W - mr, H - mb], 'plot-ax'); ln(svg, [ml, H - mb], [ml, mt], 'plot-ax');
+  for (let p = 0; p <= 200; p += 50) { ln(svg, [ml, Y(p)], [W - mr, Y(p)], 'plot-grid'); tx(svg, ml - 5, Y(p) + 4, String(p), 'plot-lbl', 'end'); }
+  for (let v = 0; v <= 0.8; v += 0.2) tx(svg, X(v), H - mb + 15, fx(v, 1), 'plot-lbl');
+  tx(svg, (W + ml) / 2, H - 4, 'volume d’huile stockée (L)', 'plot-lbl'); tx(svg, ml + 6, mt + 12, 'p (bar)', 'plot-lbl', 'start');
+  const pts = []; for (let v = 0; v <= 0.72; v += 0.01) pts.push([X(v), Y(ACC.p0 * ACC.V0 / (ACC.V0 - v))]);
+  el('path', { d: P_(pts), class: 'curve' }, svg);
+  ln(svg, [ml, Y(ACC.p0)], [W - mr, Y(ACC.p0)], 'plot-grid');
+  tx(svg, W - mr - 4, Y(ACC.p0) - 5, 'prégonflage p₀ = ' + ACC.p0 + ' bar', 'plot-lbl', 'end');
+  return figEl(svg, 'Accumulateur de 1 L prégonflé à 50 bar (évolution isotherme, p·V<sub>gaz</sub> = p₀·V₀). Entre 120 bar et 60 bar, il ne restitue que ' + fx(ACC.V0 * ACC.p0 * (1 / 60 - 1 / 120), 2) + ' L.', 460);
+};
+function LIVE() {
+  const S = area(V.D), Sr = S - area(V.d);
+  return {
+    S: fx(S, 2), Sr: fx(Sr, 2), Qp: fx(V.Qp, 0), pr: fx(V.pr, 0), F: fx(V.F, 1),
+    vs: fx(V.Qp / (6 * S), 3), vr: fx(V.Qp / (6 * Sr), 3), Fmax: fx(V.pr * S / 100, 1), pF: fx(V.F * 1000 / (10 * S), 1),
+    Cyl: fx(MO.Cyl, 0), Cr: fx(MO.Cr, 0), Qm: fx(MO.Qp, 0), N: fx(1000 * MO.Qp / MO.Cyl, 0), dp: fx(MO.Cr * 20 * Math.PI / MO.Cyl, 1),
+    Pu: fx(MO.Cr * (1000 * MO.Qp / MO.Cyl) * 2 * Math.PI / 60 / 1000, 2), Pl: fx(kW(MO.pr, MO.Qp), 2), prm: fx(MO.pr, 0)
+  };
+}
+function fillLive(root) { const L = LIVE(); root.querySelectorAll('[data-v]').forEach(b => { const k = b.getAttribute('data-v'); if (k in L) b.textContent = L[k]; }); }
+function recompute() { }
+
+/* ---------- cours ---------- */
+const COURSE = [];
+const ph = n => '<div class="fig" data-fig="' + n + '"></div>';
+COURSE.push({ id: 'structure', t: 'Structure d’un circuit hydraulique', h: `
+<p>Une transmission hydraulique transporte de la puissance par un liquide (huile minérale) sous pression. On la retrouve lorsque les efforts sont très grands pour un faible encombrement : engins de chantier, presses, machines-outils, commandes de vol, freins, vérins de levage.</p>
+<p>Tout circuit se décompose, comme une chaîne de puissance, en trois parties :</p>
+<table class="ctable"><tr><th>Partie</th><th>Constituants</th><th>Fonction</th></tr>
+<tr><td>Groupe hydraulique (alimentation)</td><td>réservoir, filtre, pompe entraînée par un moteur, clapet anti-retour, limiteur de pression, accumulateur, manomètre</td><td>produire un débit d’huile et borner la pression</td></tr>
+<tr><td>Distribution et régulation</td><td>distributeurs, soupapes de séquence, réducteurs de débit, clapets, vannes</td><td>aiguiller l’huile, choisir l’ordre et la vitesse des mouvements</td></tr>
+<tr><td>Actionneurs</td><td>vérins (translation), moteurs hydrauliques (rotation)</td><td>convertir la puissance hydraulique en puissance mécanique</td></tr></table>
+<h3>Haute pression et basse pression</h3>
+<p>Dans les schémas de cette page, les conduites à la pression de travail sont tracées en <b style="color:var(--hp)">rouge</b> (haute pression) et les conduites de retour, à une pression voisine de la pression atmosphérique, en <b style="color:var(--bp)">bleu</b> (basse pression). Ce n’est pas une couleur normalisée : sur un schéma réel, les conduites sont tracées en traits noirs continus, et les lignes de pilotage ou de drain en tirets.</p>
+<h3>Deux règles fondamentales</h3>
+<ul><li>La <b>pompe volumétrique impose le débit</b> Q<sub>p</sub> = C<sub>yl,p</sub>·N<sub>p</sub> (cylindrée × vitesse de rotation). Elle ne « fabrique » pas de pression.</li>
+<li>La <b>pression est imposée par la charge</b> : elle monte jusqu’à la valeur nécessaire pour déplacer l’actionneur. Si l’actionneur ne peut plus avancer (butée, effort trop grand), elle monte jusqu’au tarage du limiteur, qui s’ouvre et renvoie le débit au réservoir.</li></ul>
+<div class="eq"><div><var>P</var><sub>hyd</sub> = <var>p</var> · <var>Q</var> <span class="why">puissance hydraulique (W), p en Pa, Q en m³/s</span></div><div><var>P</var> (kW) = <var>p</var> (bar) · <var>Q</var> (L/min) / 600 <span class="why">formule pratique</span></div></div>
+<div class="retain"><b>À retenir.</b> Le débit fixe la vitesse, la charge fixe la pression, le limiteur borne la pression. Tout débit qui passe par le limiteur sous p<sub>max</sub> est de la puissance perdue en chaleur.</div>` });
+COURSE.push({ id: 'symboles', t: 'Symboles normalisés', h: `
+<p>Les schémas hydrauliques utilisent les symboles de la norme <b>NF ISO 1219-1</b>. Un symbole décrit la <i>fonction</i> d’un appareil, pas sa constitution. Conventions principales :</p>
+<ul><li>un triangle <b>plein</b> indique un fluide hydraulique (creux : fluide pneumatique) ; pointé vers l’extérieur pour une pompe, vers l’intérieur pour un moteur ;</li>
+<li>les conduites de travail sont en trait continu, les conduites de pilotage et de drain en tirets ;</li>
+<li>une flèche oblique traversant un symbole (ressort, étranglement) indique un réglage ;</li>
+<li>les appareils sont représentés en <b>position de repos</b> (non commandés).</li></ul>` + ph('symboles') + `
+<h3>Appareils de pression</h3>
+<p>Le <b>limiteur de pression</b> (soupape de sûreté) est normalement fermé : la flèche est décalée par rapport aux orifices. La pression d’entrée, transmise par la ligne de pilotage en tirets, pousse le tiroir contre le ressort ; quand elle atteint le tarage, la flèche s’aligne et l’huile passe au réservoir. La <b>soupape de séquence</b> a le même symbole, mais sa sortie alimente un autre circuit ; elle a donc besoin d’un drain externe vers le réservoir.</p>` });
+COURSE.push({ id: 'distributeurs', t: 'Distributeurs et commandes', h: `
+<p>Un distributeur aiguille l’huile entre la pompe (orifice <b>P</b>), le réservoir (<b>T</b>) et les orifices d’utilisation (<b>A</b>, <b>B</b>). On le désigne par deux nombres : <b>orifices / positions</b>. Chaque position est une case ; les flèches dans une case indiquent les liaisons établies, un « T » renversé un orifice bloqué.</p>
+<p>Les orifices sont dessinés sur la case de <b>repos</b>. Commander le distributeur revient à faire glisser le tiroir : la case choisie vient se placer devant les orifices. C’est ce que réalisent les distributeurs des simulateurs quand vous cliquez sur une case.</p>` + ph('distribs') + `
+<h3>Commandes</h3>
+<table class="ctable"><tr><th>Commande</th><th>Symbole</th><th>Comportement</th></tr>
+<tr><td>Manuelle par levier, avec crantage</td><td>levier à gauche, encoches à droite</td><td>bistable : le tiroir reste dans la position choisie</td></tr>
+<tr><td>Électrique (électroaimant Y1, Y2)</td><td>rectangle barré d’une diagonale</td><td>tant que la bobine est alimentée, la case voisine est active</td></tr>
+<tr><td>Rappel par ressort</td><td>ressort en zigzag</td><td>monostable : bobine coupée, le ressort ramène le tiroir au repos (au centre pour un 4/3 à centrage par ressorts)</td></tr></table>
+<h3>Centres des distributeurs 4/3</h3>
+<ul><li><b>Centre fermé</b> : tout est bloqué. L’actionneur est immobilisé, mais la pompe débite sur le limiteur (pertes maximales). Plusieurs distributeurs peuvent être alimentés en parallèle.</li>
+<li><b>Centre tandem</b> (P → T, A et B bloqués) : la pompe débite à vide, à basse pression, et l’actionneur est immobilisé. Solution économique pour un seul récepteur.</li>
+<li><b>Centre ouvert</b> (tous les orifices reliés) : pompe à vide et actionneur libre (roue libre d’un moteur, vérin non maintenu).</li></ul>
+<div class="retain"><b>À retenir.</b> « 4/3 » se lit « quatre orifices, trois positions ». Le schéma montre la position de repos, et la commande dessinée à côté d’une case est celle qui active cette case.</div>` });
+COURSE.push({ id: 'verins', t: 'Vérins : effort et vitesse', h: `
+<p>Un vérin convertit la puissance hydraulique en mouvement de translation. On note <var>D</var> l’alésage, <var>d</var> le diamètre de la tige, <var>S</var> = π<var>D</var>²/4 la section du piston et <var>S</var> − <var>s</var> = π(<var>D</var>² − <var>d</var>²)/4 la section annulaire côté tige.</p>
+<div class="eq">
+<div><var>F</var><sub>sortie</sub> = <var>p</var> · <var>S</var> − <var>p</var><sub>retour</sub> · (<var>S</var> − <var>s</var>) <span class="why">équilibre du piston, frottements négligés</span></div>
+<div><var>v</var><sub>sortie</sub> = <var>Q</var> / <var>S</var> <span class="why">conservation du débit volumique (huile incompressible)</span></div>
+<div><var>v</var><sub>rentrée</sub> = <var>Q</var> / (<var>S</var> − <var>s</var>) <span class="why">plus rapide qu’en sortie</span></div>
+<div><var>Q</var><sub>retour</sub> = <var>v</var> · <var>S</var> = <var>Q</var> · <var>S</var> / (<var>S</var> − <var>s</var>) <span class="why">en rentrée, le débit de retour dépasse celui de la pompe</span></div>
+</div>
+<div class="live"><div class="hd">Avec les valeurs du simulateur</div>S = <b data-v="S"></b> cm², S − s = <b data-v="Sr"></b> cm², Q<sub>p</sub> = <b data-v="Qp"></b> L/min : v<sub>sortie</sub> = <b data-v="vs"></b> m/s et v<sub>rentrée</sub> = <b data-v="vr"></b> m/s. Effort résistant <b data-v="F"></b> kN : pression de service ≈ <b data-v="pF"></b> bar. Effort maximal au tarage <b data-v="pr"></b> bar : <b data-v="Fmax"></b> kN.</div>
+<h3>Simple effet et double effet</h3>
+<p>Un vérin <b>simple effet</b> n’est moteur que dans un sens ; le retour est assuré par un ressort ou par la charge, et un distributeur 3/2 suffit. Un vérin <b>double effet</b> est moteur dans les deux sens et se commande par un 4/2 ou un 4/3. Avec un 4/3 à centre fermé, la tige peut être immobilisée en position intermédiaire.</p>
+<h3>Unités pratiques</h3>
+<p>1 bar = 10⁵ Pa, 1 L/min = 1/60 000 m³/s, 1 cm² = 10⁻⁴ m². Ainsi <var>F</var> (N) = 10 · <var>p</var> (bar) · <var>S</var> (cm²) et <var>v</var> (m/s) = <var>Q</var> (L/min) / (6 · <var>S</var> (cm²)).</p>
+<div class="retain"><b>À retenir.</b> L’effort dépend de la pression et de la section, la vitesse du débit et de la section. La puissance mécanique F·v est égale à la puissance hydraulique p·Q aux pertes près.</div>` });
+COURSE.push({ id: 'moteurs', t: 'Moteurs hydrauliques', h: `
+<p>Un moteur hydraulique (à engrenages, à palettes, à pistons) convertit la puissance hydraulique en rotation. Il est caractérisé par sa <b>cylindrée</b> <var>C</var><sub>yl</sub> : le volume d’huile qui le traverse en un tour (cm³/tr).</p>
+<div class="eq">
+<div><var>N</var> = <var>η</var><sub>v</sub> · <var>Q</var> / <var>C</var><sub>yl</sub> <span class="why">vitesse de rotation, η<sub>v</sub> rendement volumétrique (fuites internes)</span></div>
+<div><var>C</var> = <var>η</var><sub>hm</sub> · Δ<var>p</var> · <var>C</var><sub>yl</sub> / (2π) <span class="why">couple, C<sub>yl</sub> en m³/tr, η<sub>hm</sub> rendement hydromécanique</span></div>
+<div><var>P</var><sub>méca</sub> = <var>C</var> · <var>ω</var> = <var>η</var><sub>v</sub> <var>η</var><sub>hm</sub> · Δ<var>p</var> · <var>Q</var> <span class="why">rendement global η = η<sub>v</sub>·η<sub>hm</sub></span></div>
+</div>
+<div class="live"><div class="hd">Avec les valeurs du simulateur</div>C<sub>yl</sub> = <b data-v="Cyl"></b> cm³/tr, Q = <b data-v="Qm"></b> L/min : N ≈ <b data-v="N"></b> tr/min. Couple résistant <b data-v="Cr"></b> N·m : Δp ≈ <b data-v="dp"></b> bar, puissance utile ≈ <b data-v="Pu"></b> kW. Au repos avec un centre fermé, la pompe dissipe <b data-v="Pl"></b> kW dans le limiteur taré à <b data-v="prm"></b> bar.</div>
+<h3>Inversion du sens et freinage</h3>
+<p>Un moteur à deux sens de rotation se commande par un distributeur 4/3 : la case parallèle envoie la pression en A, la case croisée en B. Quand on revient au centre fermé, l’inertie de la charge entraîne le moteur qui se comporte en pompe : la pression monte brutalement côté sortie. Deux <b>limiteurs de choc</b> montés en croix entre A et B bornent cette surpression et freinent la charge de façon progressive. On y ajoute souvent des clapets anti-cavitation pour réalimenter le côté qui se vide.</p>
+<div class="retain"><b>À retenir.</b> Débit → vitesse ; pression → couple. Le centre du distributeur fixe le comportement à l’arrêt : freinage et maintien (fermé, tandem) ou roue libre (ouvert), pompe en charge (fermé) ou à vide (tandem, ouvert).</div>` });
+COURSE.push({ id: 'regulation', t: 'Régulation : soupapes, réducteurs, accumulateurs, vannes', h: `
+<h3>Appareils de pression</h3>
+<ul><li><b>Limiteur de pression</b> : sécurité du circuit, s’ouvre vers le réservoir quand la pression atteint son tarage.</li>
+<li><b>Soupape de séquence</b> : alimente un second récepteur seulement quand la pression d’entrée atteint son tarage. Elle impose un ordre (bridage, puis perçage). On lui associe un clapet anti-retour en parallèle pour le retour libre. Condition de bon fonctionnement : p<sub>approche</sub> &lt; p<sub>s</sub> &lt; p<sub>max</sub>.</li>
+<li><b>Réducteur de pression</b> (non utilisé ici) : maintient en aval une pression inférieure à celle du circuit principal.</li></ul>
+<h3>Appareils de débit</h3>
+<p>Un <b>réducteur de débit</b> (étrangleur réglable) crée une perte de charge Δp ≈ k·Q². Placé à l’entrée d’un vérin (montage <i>meter-in</i>), il en règle la vitesse ; avec une pompe à cylindrée fixe, le débit non utilisé repart par le limiteur sous p<sub>max</sub>, ce qui coûte de l’énergie. Associé à un clapet anti-retour, il est <b>unidirectionnel</b> : le retour se fait sans restriction. Placé au retour (<i>meter-out</i>), il retient les charges entraînantes.</p>
+<h3>Clapets et vannes</h3>
+<p>Le <b>clapet anti-retour</b> ne laisse passer l’huile que dans un sens : en sortie de pompe, il empêche l’accumulateur ou la charge de faire tourner la pompe à l’envers. Les <b>vannes d’isolement</b> (robinets) isolent une partie du circuit ; la <b>vanne de décharge</b> vide l’accumulateur avant une intervention.</p>
+<h3>Accumulateur</h3>
+<p>Un accumulateur à vessie ou à membrane stocke de l’huile sous pression en comprimant un gaz (azote) prégonflé à p₀. Usages : réserve d’énergie (mouvement de sécurité pompe arrêtée), appoint de débit lors des pointes, compensation des fuites, amortissement des pulsations et des coups de bélier. En évolution isotherme : p·V<sub>gaz</sub> = p₀·V₀.</p>` + ph('accu') + `
+<div class="retain"><b>À retenir.</b> Les appareils de pression agissent sur la pression (sécurité, séquence), les appareils de débit sur la vitesse. Un accumulateur reste sous pression pompe arrêtée : on le décharge avant toute intervention.</div>` });
+COURSE.push({ id: 'energie', t: 'Bilan énergétique et méthode', h: `
+<p>Dans un circuit à pompe à cylindrée fixe, la puissance fournie par la pompe vaut toujours <var>p</var>·<var>Q</var><sub>p</sub>. Elle se répartit entre la puissance utile (actionneurs), les pertes de charge dans les conduites et les appareils, et la puissance dissipée dans le limiteur, <var>p</var><sub>max</sub>·<var>Q</var><sub>limiteur</sub>.</p>
+<table class="ctable"><tr><th>Situation</th><th>Pression pompe</th><th>Pertes</th></tr>
+<tr><td>Actionneur en mouvement, sans régulation</td><td>imposée par la charge</td><td>faibles (pertes de charge)</td></tr>
+<tr><td>Actionneur en butée ou centre fermé</td><td>p<sub>max</sub></td><td>totales : p<sub>max</sub>·Q<sub>p</sub></td></tr>
+<tr><td>Centre tandem ou ouvert, mise à vide</td><td>quelques bars</td><td>très faibles</td></tr>
+<tr><td>Vitesse réglée par réducteur de débit (meter-in)</td><td>p<sub>max</sub></td><td>p<sub>max</sub>·(Q<sub>p</sub> − Q<sub>utile</sub>) + perte dans l’étrangleur</td></tr></table>
+<p>Ces pertes échauffent l’huile : il faut parfois un échangeur thermique. Pour les réduire, on utilise des pompes à cylindrée variable asservies en pression (<i>load sensing</i>), des centres tandem ou des accumulateurs.</p>
+<h3>Méthode d’étude d’un schéma</h3>
+<ol><li>Repérer le groupe hydraulique (pompe, limiteur, accumulateur) et les actionneurs.</li>
+<li>Pour chaque distributeur, lire la position de repos, puis la case activée par chaque commande.</li>
+<li>Suivre le trajet de l’huile depuis P jusqu’à l’actionneur, puis de l’actionneur jusqu’à T.</li>
+<li>Déterminer la pression imposée par la charge et la comparer aux tarages (limiteur, séquence).</li>
+<li>Calculer les vitesses (débits et sections) puis les puissances et le rendement.</li></ol>
+<div class="retain"><b>À retenir.</b> Chaque fois que de l’huile passe d’une haute pression à une basse pression sans fournir de travail (limiteur, étrangleur), la différence p·Q est transformée en chaleur.</div>` });
+
+/* ---------- interface ---------- */
+const UI = { cur: 'c1' };
+const AS = { key: 'c1', tab: 'steps', open: false, st: lsGet(KEYS.act, {}), arm: null, perm: {} };
+const CS = { open: false, id: 'structure' };
+function actSave() { lsSet(KEYS.act, AS.st); }
+function actState() { return AS.st[AS.key] || (AS.st[AS.key] = { a: {}, checked: false, shown: false }); }
+function actScore(a) { const s = actState(); return a.qcm.filter((q, i) => s.a[i] === q.a).length; }
+function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
+function renderSeg() {
+  const seg = $('#wsSeg'); seg.innerHTML = '';
+  WORKSHOPS.forEach((w, i) => seg.append(h('button', { type: 'button', role: 'tab', 'aria-pressed': w.id === UI.cur ? 'true' : 'false', 'aria-selected': w.id === UI.cur ? 'true' : 'false', onclick: () => gotoWs(w.id) }, (i + 1) + '. ' + w.title)));
+}
+function mountWs() {
+  const w = wsById(UI.cur), root = $('#ws');
+  stopSim();
+  $('#hint').textContent = w.hint; root.innerHTML = '';
+  w.mount(root);
+  const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
+}
+function gotoWs(id) {
+  if (CS.open) { CS.open = false; renderCourse(); }
+  UI.cur = id; AS.key = id; AS.tab = 'steps';
+  renderSeg(); mountWs(); renderAct();
+}
+function renderAct() {
+  const box = $('#act'), btn = $('#bAct');
+  btn.setAttribute('aria-pressed', AS.open ? 'true' : 'false'); btn.classList.toggle('pri', AS.open);
+  box.hidden = !AS.open;
+  if (!AS.open) { box.innerHTML = ''; return; }
+  const oldB = box.querySelector('.pbody'), tag = AS.key + '|' + AS.tab, keep = oldB && box.dataset.k === tag ? oldB.scrollTop : 0;
+  box.dataset.k = tag; box.innerHTML = '';
+  const a = ACT[AS.key];
+  const close = h('button', { class: 'btn sm', type: 'button', onclick: () => { AS.open = false; renderAct(); } }, 'Fermer');
+  box.append(h('div', { class: 'phead' }, h('b', null, 'Activité'), h('span', { class: 'sub' }, a.title), close));
+  const nq = a.qcm.length;
+  box.append(h('div', { class: 'tabs', role: 'tablist' },
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'steps' ? 'true' : 'false', onclick: () => { AS.tab = 'steps'; renderAct(); } }, 'Consignes'),
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'qcm' ? 'true' : 'false', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Questions (' + nq + ')')));
+  const body = h('div', { class: 'pbody' });
+  if (AS.tab === 'steps') {
+    body.append(h('p', { class: 'small' }, a.level + ' · environ ' + a.time), h('div', { class: 'goal', html: '<b>Objectif. </b>' + a.goal }));
+    body.append(h('ol', { class: 'steps' }, a.steps.map(s => h('li', { html: s }))));
+    body.append(h('div', { class: 'defi' }, h('b', null, 'Défi'), h('p', { html: a.defi.q }), h('details', null, h('summary', null, 'Voir la réponse'), h('p', { html: a.defi.a }))));
+    if (a.course) body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => openCourse(a.course) }, 'Voir le cours : ' + courseSection(a.course).t)));
+    body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: ev => {
+      const b = ev.currentTarget;
+      if (!AS.arm) { b.textContent = 'Confirmer ? Votre travail sera effacé'; AS.arm = setTimeout(() => { b.textContent = 'Recommencer l’atelier'; AS.arm = null; }, 3500); return; }
+      clearTimeout(AS.arm); AS.arm = null; wsById(UI.cur).reset(); mountWs(); renderAct(); } }, 'Recommencer l’atelier')));
+    body.append(h('p', null, h('button', { class: 'btn pri', type: 'button', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Passer aux questions')));
+  } else {
+    const s = actState(), show = s.checked || s.shown;
+    const perm = AS.perm[AS.key] || (AS.perm[AS.key] = a.qcm.map(q => shuffled(q.o.length)));
+    a.qcm.forEach((q, i) => {
+      const fs = h('fieldset', { class: 'q' }, h('legend', { html: (i + 1) + '. ' + q.q }));
+      perm[i].forEach(j => {
+        const o = q.o[j];
+        const good = show && j === q.a, bad = s.checked && !s.shown && s.a[i] === j && j !== q.a;
+        const inp = h('input', { type: 'radio', name: 'q' + i, checked: show && s.shown ? j === q.a : s.a[i] === j, disabled: show });
+        inp.addEventListener('change', () => { s.a[i] = j; actSave(); renderAct(); });
+        fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+      });
+      if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why', html: (miss ? 'Sans réponse. ' : '') + q.w })); }
+      body.append(fs);
+    });
+    const done = Object.keys(s.a).length;
+    body.append(h('p', { class: 'small' }, s.shown ? 'Réponses affichées.' : s.checked ? '' : done + ' réponse(s) sur ' + nq + '.'));
+    if (s.checked && !s.shown) body.append(h('p', { class: 'score' }, 'Score : ' + actScore(a) + ' / ' + nq));
+    const row = h('div', { class: 'files' });
+    if (!show) row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => { s.checked = true; actSave(); renderAct(); } }, 'Corriger'));
+    row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; actSave(); renderAct(); } }, 'Afficher les réponses'));
+    if (show) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { AS.st[AS.key] = { a: {}, checked: false, shown: false }; actSave(); renderAct(); } }, 'Recommencer'));
+    body.append(row);
+  }
+  box.append(body); body.scrollTop = keep;
+}
+$('#bAct').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } AS.open = !AS.open; renderAct(); });
+
+function courseSection(id) { return COURSE.find(s => s.id === id) || COURSE[0]; }
+function renderCourse() {
+  const box = $('#course'), btn = $('#bCourse'), work = $('#work');
+  btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
+  box.hidden = !CS.open; work.hidden = CS.open; $('#modes').hidden = CS.open;
+  if (!CS.open) { box.innerHTML = ''; return; }
+  box.innerHTML = '';
+  const cur = courseSection(CS.id), idx = COURSE.indexOf(cur);
+  const go = id => { CS.id = id; renderCourse(); };
+  const nav = h('nav', { class: 'ctoc', 'aria-label': 'Sommaire du cours' }, COURSE.map((s, i) => h('button', { type: 'button', class: s.id === cur.id ? 'on' : '', 'aria-current': s.id === cur.id ? 'true' : 'false', onclick: () => go(s.id) }, (i + 1) + '. ' + s.t)));
+  const sel = h('select', { class: 'ctoc-sel', 'aria-label': 'Choisir une section', onchange: e => go(e.target.value) }, COURSE.map((s, i) => h('option', { value: s.id, selected: s.id === cur.id }, (i + 1) + '. ' + s.t)));
+  const art = h('article', { class: 'cbody' });
+  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { html: cur.h }));
+  recompute(); hydrateFigs(art); fillLive(art);
+  art.append(h('div', { class: 'cpn' },
+    idx > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => go(COURSE[idx - 1].id) }, '← ' + COURSE[idx - 1].t) : h('span'),
+    idx < COURSE.length - 1 ? h('button', { class: 'btn pri', type: 'button', onclick: () => go(COURSE[idx + 1].id) }, COURSE[idx + 1].t + ' →') : h('span')));
+  const top = h('div', { class: 'ctop' }, h('b', null, 'Cours : circuits hydrauliques'), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { CS.open = false; renderCourse(); } }, 'Retour à l’atelier'));
+  box.append(top, sel, h('div', { class: 'cwrap' }, nav, art));
+  const sc = box.querySelector('.cwrap'); if (sc) sc.scrollTop = 0; box.scrollTop = 0;
+}
+function openCourse(id) { if (id) CS.id = id; CS.open = true; renderCourse(); }
+$('#bCourse').addEventListener('click', () => { CS.open = !CS.open; renderCourse(); });
+
+function closeDlg() { $('#dlg').hidden = true; $('#dlg').innerHTML = ''; }
+function openDlg(title, body) {
+  const d = $('#dlg'); d.innerHTML = ''; d.hidden = false;
+  d.append(h('div', { class: 'dlgbox', role: 'dialog', 'aria-label': title }, h('header', null, h('b', null, title), h('button', { class: 'btn sm', type: 'button', onclick: closeDlg }, 'Fermer')), h('div', { class: 'dbody' }, body)));
+  d.onclick = ev => { if (ev.target === d) closeDlg(); };
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
+$('#bHelp').addEventListener('click', () => {
+  openDlg('Aide', h('div', { html: '<p>Trois ateliers sur les circuits hydrauliques, dessinés avec les symboles normalisés (NF ISO 1219-1) : piloter un vérin simple ou double effet, piloter un moteur hydraulique, et un cycle bridage-perçage avec deux vérins en séquence.</p>' +
+    '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre du haut.</li><li><b>Distributeurs</b> : cliquez sur une case, le tiroir se translate et cette case relie les orifices. En commande électrique à rappel par ressort, maintenez le clic (ou la touche Espace) ; au relâchement, le ressort ramène le tiroir au repos. L’option « Commande maintenue » simule un bouton à accrochage.</li><li><b>Vannes</b> : cliquez sur une vanne pour l’ouvrir (triangles creux) ou la fermer (triangles pleins).</li><li>Les curseurs règlent la pompe, le limiteur, la charge et les appareils de régulation ; les mesures et le commentaire se mettent à jour.</li><li>Le bouton <b>Activité</b> affiche les consignes, un défi et un QCM corrigé ; <b>Cours</b> donne les notions et les formules ; <b>Quiz</b> regroupe toutes les questions.</li></ul>' +
+    '<h3>Conventions</h3><p>Conduites en <b style="color:var(--hp)">rouge</b> : haute pression (au moins ' + HP_T + ' bar). En <b style="color:var(--bp)">bleu</b> : basse pression, retour au réservoir. Les petits tirets qui défilent indiquent le sens de circulation de l’huile. Les lignes de pilotage et de drain sont en tirets gris. Le modèle est quasi statique : huile incompressible, pertes de charge linéaires, accumulateur isotherme.</p>' +
+    '<h3>Vos données</h3><p>Les réponses au QCM et le choix clair ou sombre sont mémorisés dans ce navigateur uniquement.</p>' }));
+});
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+  const b = $('#bTheme'); b.textContent = t === 'dark' ? 'Mode clair' : 'Mode sombre'; b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+}
+applyTheme(lsGet(KEYS.theme, 'light'));
+$('#bTheme').addEventListener('click', () => { const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; applyTheme(t); lsSet(KEYS.theme, t); });
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - ANIM.last) / 1000 || 0); ANIM.last = ts;
+  if (ANIM.fn && !CS.open && !document.hidden) { try { ANIM.fn(dt); } catch (e) { ANIM.fn = null; } }
+  requestAnimationFrame(loop);
+}
+(function init() { AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); requestAnimationFrame(loop); })();
+
+</script>
+
+<script>
+/* ===== Charte commune SII : vue Quiz (QCM de synthèse des ateliers) et thème commun ===== */
+(function () {
+  const q$ = s => document.querySelector(s);
+  const mk = (tag, attrs, ...kids) => { const e = document.createElement(tag); if (attrs) for (const k in attrs) { const v = attrs[k]; if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v); }
+    kids.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); }); return e; };
+  /* --- banque de questions : tous les QCM des activités --- */
+  const QUIZ = [];
+  const A_ = typeof ACT !== 'undefined' ? ACT : window.ACT;
+  const remount = () => { const f = typeof mountWs === 'function' ? mountWs : window.mountWs; if (typeof f === 'function') { try { f(); } catch (e) { /* atelier non redessiné */ } } };
+  try { for (const k in A_) (A_[k].qcm || []).forEach(x => QUIZ.push({ q: x.q, o: x.o, a: x.a, w: x.w || x.x || x.e || '', c: A_[k].title || '' })); } catch (e) { /* pas d’activités */ }
+  const KEY = 'sii-quiz-' + location.pathname;
+  let st; try { st = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { st = null; }
+  if (!st || !st.a) st = { a: {}, checked: false, shown: false };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* stockage indisponible */ } };
+  const QS = { open: false };
+  const bQ = q$('#bQuiz'), box = q$('#quiz');
+  if (!QUIZ.length && bQ) bQ.hidden = true;
+  function setFull(on) { const w = q$('#work'), m = q$('#modes'); if (w) w.hidden = on; if (m) m.hidden = on; }
+  function render() {
+    if (!box) return;
+    bQ.setAttribute('aria-pressed', QS.open ? 'true' : 'false'); bQ.classList.toggle('pri', QS.open);
+    box.hidden = !QS.open;
+    if (!QS.open) { box.innerHTML = ''; return; }
+    const keep = box.querySelector('.qwrap') ? box.querySelector('.qwrap').scrollTop : 0;
+    box.innerHTML = '';
+    const show = st.checked || st.shown, n = QUIZ.length;
+    const body = mk('div', { class: 'qbody' }, mk('p', { class: 'ckick' }, 'Quiz de synthèse · ' + n + ' questions'), mk('h2', null, 'Quiz'),
+      mk('p', { class: 'small' }, 'Toutes les questions des activités de la page, avec correction. L’atelier d’origine est indiqué à côté de chaque question.'));
+    QUIZ.forEach((q, i) => {
+      const fs = mk('fieldset', { class: 'q' }, mk('legend', null, (i + 1) + '. ', mk('span', { html: q.q }), q.c ? mk('span', { class: 'qtag' }, q.c) : null));
+      q.o.forEach((o, j) => {
+        const good = show && j === q.a, bad = st.checked && !st.shown && st.a[i] === j && j !== q.a;
+        const inp = mk('input', { type: 'radio', name: 'qz' + i, disabled: show });
+        inp.checked = show && st.shown ? j === q.a : st.a[i] === j;
+        inp.addEventListener('change', () => { st.a[i] = j; save(); render(); });
+        fs.append(mk('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, mk('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+      });
+      if (show) fs.append(mk('p', { class: 'why', html: (st.a[i] == null && !st.shown ? 'Sans réponse. ' : '') + q.w }));
+      body.append(fs);
+    });
+    const score = QUIZ.filter((q, i) => st.a[i] === q.a).length;
+    body.append(mk('p', { class: 'small' }, st.shown ? 'Réponses affichées.' : st.checked ? '' : Object.keys(st.a).length + ' réponse(s) sur ' + n + '.'));
+    if (st.checked && !st.shown) body.append(mk('p', { class: 'score' }, 'Score : ' + score + ' / ' + n));
+    const row = mk('div', { class: 'files' });
+    if (!show) row.append(mk('button', { class: 'btn pri', type: 'button', onclick: () => { st.checked = true; save(); render(); } }, 'Corriger'));
+    row.append(mk('button', { class: 'btn', type: 'button', onclick: () => { st.shown = true; save(); render(); } }, 'Afficher les réponses'));
+    if (show) row.append(mk('button', { class: 'btn', type: 'button', onclick: () => { st = { a: {}, checked: false, shown: false }; save(); render(); } }, 'Recommencer'));
+    body.append(row);
+    const wrap = mk('div', { class: 'qwrap' }, body);
+    box.append(mk('div', { class: 'ctop' }, mk('b', null, 'Quiz'), mk('button', { class: 'btn pri sm', type: 'button', onclick: () => close() }, 'Retour à l’atelier')), wrap);
+    wrap.scrollTop = keep;
+  }
+  function courseOpen() { const c = q$('#course'); return c && !c.hidden; }
+  function open() { if (courseOpen()) q$('#bCourse').click(); QS.open = true; setFull(true); render(); }
+  function close() { if (!QS.open) return; QS.open = false; render(); if (!courseOpen()) setFull(false); remount(); }
+  if (bQ) bQ.addEventListener('click', () => QS.open ? close() : open());
+  const bC = q$('#bCourse'); if (bC) bC.addEventListener('click', () => { if (QS.open) { QS.open = false; render(); } }, true);
+  ['#wsSeg', '#tabs', '#bAct'].forEach(s => { const e = q$(s); if (e) e.addEventListener('click', () => { if (QS.open) close(); }, true); });
+  /* --- thème commun --- */
+  const bT = q$('#bThemeC'), native = q$('#bTheme');
+  const cur = () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  function sync() { if (!bT) return; const d = cur() === 'dark'; bT.setAttribute('aria-pressed', d ? 'true' : 'false'); bT.title = d ? 'Passer en thème clair' : 'Passer en thème sombre'; }
+  function setTheme(t) {
+    if (native) { if (cur() !== t) native.click(); }
+    else { document.documentElement.setAttribute('data-theme', t); remount(); }
+    try { localStorage.setItem('sii-theme', t); } catch (e) { /* stockage indisponible */ }
+    window.dispatchEvent(new Event('themechange')); sync();
+  }
+  if (bT) bT.addEventListener('click', () => setTheme(cur() === 'dark' ? 'light' : 'dark'));
+  let pref = null; try { pref = localStorage.getItem('sii-theme'); } catch (e) { /* stockage indisponible */ }
+  if (!pref && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) pref = 'dark';
+  if (pref && pref !== cur()) setTheme(pref); else sync();
+})();
+</script>
+</body>
+</html>
