@@ -16,14 +16,14 @@
   --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
   --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--stage:#ffffff;--line:#b9bfc7;
   --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;
-  --node-stroke:#33475b;--belt:#7f97ae;--belt-dash:#e3eaf1;--pulley:#e7edf3;--pulley2:#cfd9e3;
+  --node-stroke:#33475b;--belt:#7f97ae;--belt-dash:#e3eaf1;--pulley:#e7edf3;--pulley2:#cfd9e3;--rope:#c08a3e;--rope-mark:#5c3b0f;
   --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;--violet:#7b4fc2;--amber:#e8a33a;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
   --bg:#14181d;--bar:#1d232b;--panel:#1a2027;--panel2:#222a33;--field:#12161b;--stage:#10151a;--line:#3a4552;
   --fg:#e8ecf0;--muted:#9aa5b1;--accent:#5aa0dc;--accent-fg:#0b1822;--accent-soft:#1b3550;--accent-ink:#a9d1f3;
-  --node-stroke:#9fb2c6;--belt:#5f7a95;--belt-dash:#2a3541;--pulley:#26303b;--pulley2:#34414f;
+  --node-stroke:#9fb2c6;--belt:#5f7a95;--belt-dash:#2a3541;--pulley:#26303b;--pulley2:#34414f;--rope:#d6a256;--rope-mark:#14181d;
   --ok:#4cb85c;--warn:#e0a03a;--bad:#ef6a5f;--violet:#a98ae0;--amber:#d9962f;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -172,6 +172,13 @@ text.axt{font:12px var(--font-ui);fill:var(--muted)}
 .ceil{stroke:var(--node-stroke);stroke-width:2}
 .hatch{stroke:var(--muted);stroke-width:1}
 .strand{stroke:var(--accent);stroke-linecap:round}
+.chape{fill:var(--pulley2);fill-opacity:.45;stroke:var(--node-stroke);stroke-width:1.5}
+.axle{stroke:var(--node-stroke);stroke-width:1.2;stroke-dasharray:5 3}
+.groove{fill:none;stroke:var(--node-stroke);stroke-width:.8;stroke-opacity:.6}
+.rope{fill:none;stroke:var(--rope);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.ropem{fill:none;stroke:var(--rope-mark);stroke-width:4;stroke-dasharray:4 11}
+.eye{fill:var(--stage);stroke:var(--node-stroke);stroke-width:1.5}
+.leg i.rp{background:var(--rope)}
 .fT,.fP,.fF,.fR{fill:none;stroke-width:3.2}
 .fT{stroke:var(--accent)}.fTf{fill:var(--accent)}.fP{stroke:var(--bad)}.fPf{fill:var(--bad)}.fF{stroke:var(--ok)}.fFf{fill:var(--ok)}.fR{stroke:var(--violet)}.fRf{fill:var(--violet)}
 .twin{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:8px 0}.twin .stagebox{margin:0;min-width:0}
@@ -509,6 +516,70 @@ WORKSHOPS.push({
 });
 
 /* ================= Atelier 3 : poulies de levage et palans ================= */
+/* Dessin du palan : réas visibles dans les chapes (en transparence), corde continue tracée depuis le point fixe
+   jusqu'au brin tiré. Les repères de la corde sont fixes dans la matière (motif de tirets partant du point fixe),
+   et chaque réa tourne de l'angle correspondant à la corde qui y défile. */
+function palanSVG(n, lift, M, F, P) {
+  const N1 = v => v.toFixed(1), A = [];
+  const lbl = (x, y, t) => '<text class="ts" x="' + x + '" y="' + N1(y) + '" style="font-size:11px">' + t + '</text>';
+  const sheave = (cx, cy, r, deg) => {
+    let s = '<g transform="rotate(' + deg.toFixed(1) + ' ' + N1(cx) + ' ' + N1(cy) + ')"><circle class="pl" cx="' + N1(cx) + '" cy="' + N1(cy) + '" r="' + N1(r) + '"/>' +
+      '<circle class="groove" cx="' + N1(cx) + '" cy="' + N1(cy) + '" r="' + N1(Math.max(2, r - 4)) + '"/>';
+    for (let k = 0; k < 3; k++) { const a = k * 2 * Math.PI / 3, rr = Math.max(2, r - 6); s += '<line class="spoke" x1="' + N1(cx) + '" y1="' + N1(cy) + '" x2="' + N1(cx + rr * Math.cos(a)) + '" y2="' + N1(cy + rr * Math.sin(a)) + '"/>'; }
+    return s + '<circle class="hub" cx="' + N1(cx) + '" cy="' + N1(cy) + '" r="' + N1(Math.min(5, r * 0.3)) + '"/></g>';
+  };
+  const rope = d => '<path class="rope" d="' + d + '"/><path class="ropem" d="' + d + '"/>';
+  let sv = '<svg class="draw" viewBox="0 0 380 410" role="img" aria-label="' + (n === 1 ? 'Poulie fixe' : 'Palan à ' + n + ' segments porteurs') + ' : réas dans les moufles, corde, effort F et poids"><g transform="translate(0 30)">';
+  const hatch = (x1, x2) => { let s = '<line class="ceil" x1="' + N1(x1) + '" x2="' + N1(x2) + '" y1="22" y2="22"/>'; for (let x = x1 + 4; x < x2; x += 14) s += '<line class="hatch" x1="' + N1(x) + '" y1="22" x2="' + N1(x - 8) + '" y2="12"/>'; return s; };
+  if (n === 1) {
+    const z = lift * 95, R = 38, cx = 190, cy = 64, yb = 210 - z, fy = 414 - yb, deg = z / R * 180 / Math.PI;
+    sv += hatch(40, 340) + '<line class="ceil" x1="190" y1="22" x2="190" y2="' + (cy - R - 8) + '"/>' +
+      '<rect class="chape" x="' + (cx - R - 7) + '" y="' + (cy - R - 8) + '" width="' + (2 * R + 14) + '" height="' + (2 * R + 16) + '" rx="10"/>' +
+      sheave(cx, cy, R - 2.5, deg) + '<line class="axle" x1="' + (cx - R - 7) + '" x2="' + (cx + R + 7) + '" y1="' + cy + '" y2="' + cy + '"/><circle class="hub" cx="' + cx + '" cy="' + cy + '" r="5"/>' +
+      rope('M152 ' + N1(yb) + ' L152 ' + cy + ' A' + R + ' ' + R + ' 0 0 1 228 ' + cy + ' L228 ' + N1(fy)) +
+      '<rect class="load" x="107" y="' + N1(yb) + '" width="90" height="46" rx="5"/><circle class="eye" cx="152" cy="' + N1(yb) + '" r="3.5"/><text class="t" x="152" y="' + N1(yb + 28) + '" text-anchor="middle">M = ' + M + ' kg</text>' +
+      arrow(228, fy, 228, fy + 40, 'F') + '<text class="t" x="238" y="' + N1(fy + 34) + '">F = ' + f1(F, 0) + ' N</text>' +
+      arrow(152, yb + 46, 152, yb + 92, 'P') + '<text class="t" x="142" y="' + N1(yb + 78) + '" text-anchor="end">P = Mg = ' + f1(P, 0) + ' N</text>' + lbl(4, 60, 'poulie') + lbl(4, 72, 'fixe') + '</g></svg>';
+    return sv;
+  }
+  const d = Math.min(64, 220 / (n - 1)), R = d / 2, xs = Array.from({ length: n }, (_, i) => 200 - (n - 1) * d / 2 + i * d);
+  const z = lift * 75, ytc = 35 + R, ybc = 228 - z, topDead = n % 2 === 0;
+  const tops = [], bots = [];
+  for (let j = 1; j < n; j++) (j % 2 === 1 ? bots : tops).push(j);   // réa entre les brins j-1 et j (indices depuis le brin tiré)
+  // Moufle fixe
+  const tR = Math.max(topDead ? xs[n - 1] : -1e9, tops.length ? xs[tops[tops.length - 1]] : -1e9) + 7;
+  const tL = xs[1] - 7, tB = ytc + R + 5;
+  sv += hatch(xs[0] + 10, 340);
+  if (tops.length) {
+    sv += '<line class="ceil" x1="' + N1((tL + tR) / 2) + '" y1="22" x2="' + N1((tL + tR) / 2) + '" y2="30"/><rect class="chape" x="' + N1(tL) + '" y="30" width="' + N1(tR - tL) + '" height="' + N1(tB - 30) + '" rx="8"/>';
+    tops.forEach(j => sv += sheave((xs[j - 1] + xs[j]) / 2, ytc, R - 2.5, -(n - j) * z / R * 180 / Math.PI));
+    sv += '<line class="axle" x1="' + N1(tL) + '" x2="' + N1(tR) + '" y1="' + N1(ytc) + '" y2="' + N1(ytc) + '"/>';
+    tops.forEach(j => sv += '<circle class="hub" cx="' + N1((xs[j - 1] + xs[j]) / 2) + '" cy="' + N1(ytc) + '" r="' + N1(Math.min(5, R * 0.3)) + '"/>');
+    sv += lbl(4, ytc - 12, 'moufle') + lbl(4, ytc + 1, 'fixe') + lbl(4, ytc + 14, '(' + tops.length + ' réa' + (tops.length > 1 ? 's' : '') + ')');
+  } else sv += lbl(4, 40, 'point fixe');
+  // Moufle mobile
+  const bR = Math.max(topDead ? -1e9 : xs[n - 1], xs[bots[bots.length - 1]]) + 7, bL = xs[0] - 7, bT = ybc - R - 5, bB = ybc + R + 5, bc = (bL + bR) / 2;
+  sv += '<rect class="chape" x="' + N1(bL) + '" y="' + N1(bT) + '" width="' + N1(bR - bL) + '" height="' + N1(bB - bT) + '" rx="8"/>';
+  bots.forEach(j => sv += sheave((xs[j - 1] + xs[j]) / 2, ybc, R - 2.5, (n - j) * z / R * 180 / Math.PI));
+  sv += '<line class="axle" x1="' + N1(bL) + '" x2="' + N1(bR) + '" y1="' + N1(ybc) + '" y2="' + N1(ybc) + '"/>';
+  bots.forEach(j => sv += '<circle class="hub" cx="' + N1((xs[j - 1] + xs[j]) / 2) + '" cy="' + N1(ybc) + '" r="' + N1(Math.min(5, R * 0.3)) + '"/>');
+  sv += lbl(4, ybc - 12, 'moufle') + lbl(4, ybc + 1, 'mobile') + lbl(4, ybc + 14, '(' + bots.length + ' réa' + (bots.length > 1 ? 's' : '') + ')');
+  // Corde : du point fixe (dormant) vers le brin tiré
+  const yDead = topDead ? (tops.length ? tB : 22) : bT;
+  let p = 'M' + N1(xs[n - 1]) + ' ' + N1(yDead);
+  for (let j = n - 1; j >= 1; j--) {
+    const bot = j % 2 === 1, yc = bot ? ybc : ytc;
+    p += ' L' + N1(xs[j]) + ' ' + N1(yc) + ' A' + N1(R) + ' ' + N1(R) + ' 0 0 ' + (bot ? 1 : 0) + ' ' + N1(xs[j - 1]) + ' ' + N1(yc);
+  }
+  p += ' L' + N1(xs[0]) + ' 0';
+  sv += rope(p) + '<circle class="eye" cx="' + N1(xs[n - 1]) + '" cy="' + N1(yDead) + '" r="3.5"/>';
+  sv += arrow(xs[0], 0, xs[0], -26, 'F') + '<text class="t" x="' + N1(xs[0] + 9) + '" y="-10">F = ' + f1(F, 0) + ' N</text>';
+  // Charge
+  sv += '<line class="ceil" x1="' + N1(bc) + '" y1="' + N1(bB) + '" x2="' + N1(bc) + '" y2="' + N1(bB + 16) + '"/><rect class="load" x="' + N1(bc - 45) + '" y="' + N1(bB + 16) + '" width="90" height="44" rx="5"/><text class="t" x="' + N1(bc) + '" y="' + N1(bB + 43) + '" text-anchor="middle">M = ' + M + ' kg</text>';
+  sv += arrow(bc, bB + 60, bc, bB + 100, 'P') + '<text class="t" x="' + N1(bc - 10) + '" y="' + N1(bB + 88) + '" text-anchor="end">P = Mg = ' + f1(P, 0) + ' N</text>';
+  return sv + '</g></svg>';
+}
+const A3 = { raf: 0, last: 0 };
 const D_W3 = { M: 100, n: 4, eta: 0.96, v: 0.2, h: 5, lift: 0.4 };
 const S3 = Object.assign({}, D_W3);
 const SUBS = ['', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈'];
@@ -516,6 +587,7 @@ WORKSHOPS.push({
   id: 'w3', title: 'Poulies et palans',
   hint: 'Modèle : chaque passage sur une poulie multiplie la tension par le rendement η.',
   reset() { Object.assign(S3, D_W3); },
+  leave() { if (A3.raf) cancelAnimationFrame(A3.raf); A3.raf = 0; },
   mount(root) {
     root.innerHTML = '<h2>Palan à n brins porteurs</h2>' +
       '<p>Une charge de masse M est levée avec une corde et des poulies. Choisissez une configuration, ou réglez le nombre n de segments de corde qui portent la charge. La corde est tirée avec l’effort F.</p>' +
@@ -523,9 +595,9 @@ WORKSHOPS.push({
       '<p class="small">Pour tenir compte des frottements, chaque poulie qui sépare deux segments multiplie la tension par le rendement η (curseur ci-dessous, η = 1 pour le cas idéal).</p>' +
       '<div class="opts">' + sld('w3-m', 'Masse M', 'kg', 20, 500, 10) + sld('w3-n', 'Segments porteurs n', '', 1, 8, 1) + sld('w3-e', 'Rendement η d’une poulie', '', 0.85, 1, 0.01) + sld('w3-v', 'Vitesse de la charge', 'm/s', 0.05, 0.5, 0.05) + sld('w3-h', 'Hauteur de levée h', 'm', 1, 10, 0.5) + sld('w3-l', 'Avancement de la levée', '', 0, 1, 0.01) + '</div>' +
       '<div class="fld"><span>Configuration</span><div class="chips" id="w3-pre"></div></div>' +
-      '<div class="files" style="margin:8px 0"><button class="btn" id="w3-reset" type="button">Valeurs de départ</button></div>' +
+      '<div class="files" style="margin:8px 0"><button class="btn pri" id="w3-play" type="button">Animer la levée</button><button class="btn" id="w3-reset" type="button">Valeurs de départ</button></div>' +
       '<div class="twin"><div class="stagebox" id="w3-stage"></div><div class="stagebox" id="w3-dcl"></div></div>' +
-      '<div class="leg"><span><i class="f"></i>effort de traction F sur la corde</span><span><i class="t"></i>tensions T des brins sur le bloc mobile</span><span><i class="p"></i>poids P = Mg de la charge</span></div>' +
+      '<div class="leg"><span><i class="rp"></i>corde : les tirets sont des repères fixes sur la corde (ils défilent n fois plus vite sur le brin tiré que la charge ne monte)</span><span><i class="f"></i>effort de traction F sur la corde</span><span><i class="t"></i>tensions T des brins sur le bloc mobile</span><span><i class="p"></i>poids P = Mg de la charge</span></div>' +
       '<div class="verdict" id="w3-msg" aria-live="polite"></div><div class="gstats" id="w3-stats"></div>' +
       '<h3>Tension dans chaque brin</h3><div id="w3-bars"></div>' +
       '<h3>Pourquoi F = Mg/n pour un palan idéal ?</h3>' +
@@ -538,32 +610,33 @@ WORKSHOPS.push({
       '<h3>Effet du nombre de brins (η fixé)</h3><div class="dwrap"><table class="dt" id="w3-tab"></table></div>';
     const ids = [['w3-m', 'M', 0], ['w3-n', 'n', 0], ['w3-e', 'eta', 2], ['w3-v', 'v', 2], ['w3-h', 'h', 1], ['w3-l', 'lift', 2]];
     ids.forEach(([id, k, d]) => wire(id, S3, k, d, draw));
-    $('#w3-reset').addEventListener('click', () => { Object.assign(S3, D_W3); ids.forEach(([id, k, d]) => syncSlider(id, S3, k, d)); draw(); });
+    const pb = $('#w3-play');
+    const stopA = () => { if (A3.raf) cancelAnimationFrame(A3.raf); A3.raf = 0; pb.textContent = 'Animer la levée'; };
+    function tick(t) {
+      if (!document.body.contains(pb)) { A3.raf = 0; return; }
+      const dt = Math.min(0.05, (t - A3.last) / 1000 || 0); A3.last = t;
+      const dur = Math.min(10, Math.max(4, S3.h / S3.v));
+      S3.lift = Math.min(1, S3.lift + dt / dur); syncSlider('w3-l', S3, 'lift', 2); drawStage();
+      if (S3.lift >= 1) { stopA(); return; }
+      A3.raf = requestAnimationFrame(tick);
+    }
+    pb.addEventListener('click', () => {
+      if (A3.raf) { stopA(); return; }
+      if (S3.lift >= 1) S3.lift = 0;
+      pb.textContent = 'Pause'; A3.last = performance.now(); A3.raf = requestAnimationFrame(tick);
+    });
+    function drawStage(c) {
+      c = c || calc3(S3.M, S3.n, S3.eta, S3.v, S3.h);
+      const lift = S3.lift * S3.h;
+      $('#w3-l-o').textContent = f1(lift, 2) + ' m (' + f1(S3.lift * 100, 0) + ' %), corde tirée ' + f1(S3.n * lift, 2) + ' m ';
+      $('#w3-stage').innerHTML = palanSVG(S3.n, S3.lift, S3.M, c.Fre, c.P);
+    }
+    $('#w3-reset').addEventListener('click', () => { stopA(); Object.assign(S3, D_W3); ids.forEach(([id, k, d]) => syncSlider(id, S3, k, d)); draw(); });
     function draw() {
-      const n = S3.n, c = calc3(S3.M, n, S3.eta, S3.v, S3.h), lift = S3.lift * S3.h;
+      const n = S3.n, c = calc3(S3.M, n, S3.eta, S3.v, S3.h);
       chipsRow($('#w3-pre'), [{ v: 1, t: 'Poulie fixe (n = 1)' }, { v: 2, t: 'Poulie mobile (n = 2)' }, { v: 3, t: 'Palan à 3 segments' }, { v: 4, t: 'Palan à 4 segments' }], n, v => { S3.n = v; syncSlider('w3-n', S3, 'n', 0); draw(); });
-      $('#w3-l-o').textContent = f1(lift, 2) + ' m (' + f1(S3.lift * 100, 0) + ' %) ';
-      const xs = Array.from({ length: n }, (_, i) => n === 1 ? 190 : 90 + i * 200 / (n - 1)), yt = 52, yb = 210 - S3.lift * 130, N1 = v => v.toFixed(1);
-      const lbl = (x, y, t) => '<text class="ts" x="' + x + '" y="' + N1(y) + '" style="font-size:11px">' + t + '</text>';
-      let sv = '<svg class="draw" viewBox="0 0 380 410" role="img" aria-label="' + (n === 1 ? 'Poulie fixe' : 'Palan à ' + n + ' segments') + ' avec F et le poids"><g transform="translate(0 30)"><line class="ceil" x1="40" x2="340" y1="22" y2="22"/>';
-      for (let x = 44; x < 340; x += 14) sv += '<line class="hatch" x1="' + x + '" y1="22" x2="' + (x - 8) + '" y2="12"/>';
-      if (n === 1) {
-        const fy = 414 - yb;
-        sv += '<line class="ceil" x1="190" y1="22" x2="190" y2="64"/><circle class="pl" cx="190" cy="64" r="38"/><circle class="hub" cx="190" cy="64" r="5"/>' +
-          '<line class="strand" stroke-width="4.5" x1="152" y1="64" x2="152" y2="' + N1(yb) + '"/><line class="strand" stroke-width="4.5" x1="228" y1="64" x2="228" y2="' + N1(fy) + '"/>' +
-          '<rect class="load" x="107" y="' + N1(yb) + '" width="90" height="46" rx="5"/><text class="t" x="152" y="' + N1(yb + 28) + '" text-anchor="middle">M = ' + S3.M + ' kg</text>' +
-          arrow(228, fy, 228, fy + 40, 'F') + '<text class="t" x="238" y="' + N1(fy + 34) + '">F = ' + f1(c.Fre, 0) + ' N</text>' +
-          arrow(152, yb + 46, 152, yb + 92, 'P') + '<text class="t" x="142" y="' + N1(yb + 78) + '" text-anchor="end">P = Mg = ' + f1(c.P, 0) + ' N</text>' + lbl(4, 60, 'poulie') + lbl(4, 72, 'fixe') + '</g></svg>';
-      } else {
-        sv += '<rect class="blk" x="60" y="30" width="260" height="22" rx="4"/><rect class="blk" x="60" y="' + N1(yb) + '" width="260" height="22" rx="4"/>';
-        for (let i = 0; i < n - 1; i++) { const cx = (xs[i] + xs[i + 1]) / 2, cy = i % 2 === 0 ? yb + 11 : 41, rr = Math.min(10, (xs[i + 1] - xs[i]) / 2 - 1); sv += '<circle class="pl" cx="' + N1(cx) + '" cy="' + N1(cy) + '" r="' + N1(Math.max(3, rr)) + '"/>'; }
-        c.Tk.forEach((T, i) => { sv += '<line class="strand" stroke-width="' + (1.5 + 3 * T / c.Fre).toFixed(2) + '" x1="' + N1(xs[i]) + '" y1="' + (i === 0 ? 14 : yt) + '" x2="' + N1(xs[i]) + '" y2="' + N1(yb + (i % 2 === 0 ? 11 : 0)) + '"/>'; });
-        sv += arrow(xs[0], 8, xs[0], -24, 'F') + '<text class="t" x="' + N1(xs[0] + 9) + '" y="-6">F = ' + f1(c.Fre, 0) + ' N</text>';
-        sv += '<line class="strand" stroke-width="2" x1="190" y1="' + N1(yb + 22) + '" x2="190" y2="' + N1(yb + 50) + '"/><rect class="load" x="145" y="' + N1(yb + 50) + '" width="90" height="46" rx="5"/><text class="t" x="190" y="' + N1(yb + 78) + '" text-anchor="middle">M = ' + S3.M + ' kg</text>';
-        sv += arrow(190, yb + 96, 190, yb + 142, 'P') + '<text class="t" x="180" y="' + N1(yb + 126) + '" text-anchor="end">P = Mg = ' + f1(c.P, 0) + ' N</text>';
-        sv += lbl(4, 38, 'moufle') + lbl(4, 50, 'fixe') + lbl(4, yb + 9, 'moufle') + lbl(4, yb + 21, 'mobile') + '</g></svg>';
-      }
-      $('#w3-stage').innerHTML = sv;
+      const xs = Array.from({ length: n }, (_, i) => n === 1 ? 190 : 90 + i * 200 / (n - 1)), N1 = v => v.toFixed(1);
+      drawStage(c);
       const sc = 105 / c.P;
       let dc = '<svg class="draw" viewBox="0 0 380 340" role="img" aria-label="Isolement du bloc mobile et de la charge : tensions des brins et poids"><text class="t" x="190" y="11" text-anchor="middle">' + (n === 1 ? 'Isolement de la charge' : 'Isolement du bloc mobile et de la charge') + '</text><rect class="blk" x="60" y="140" width="260" height="60" rx="6"/><text class="t" x="190" y="176" text-anchor="middle">M = ' + S3.M + ' kg</text>';
       c.Tk.forEach((T, i) => { const tip = 140 - sc * T; dc += arrow(xs[i], 140, xs[i], tip, 'T') + '<text class="ts" x="' + N1(xs[i]) + '" y="' + N1(tip - 6) + '" text-anchor="middle">T' + SUBS[i + 1] + '</text>'; });
