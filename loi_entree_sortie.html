@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Atelier Loi entrée-sortie — Mécanique · CPGE 1re année</title>
-<meta name="description" content="Six ateliers sur les lois entrée-sortie : quatre mécanismes animés (bielle-manivelle, vérin et bras, quadrilatère articulé, coulisse), la fermeture cinématique par torseurs et un atelier…">
+<meta name="description" content="Sept ateliers sur les lois entrée-sortie : quatre mécanismes animés (bielle-manivelle, vérin et bras, quadrilatère articulé, coulisse), la fermeture cinématique par torseurs, un atelier…">
 <script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1029,6 +1029,317 @@ function mountL6(root) {
 }
 WORKSHOPS.push({ id: 'l6', title: 'Simplifier', hint: 'Entraînez-vous aux trois techniques : identités trigonométriques, carré scalaire, manipulation de système. Le résultat est testé numériquement.', mount: mountL6, leave: stopAll, reset: () => { E6.i = 0; E6.st = {}; } });
 
+/* ---------- atelier 7 : relation de Freudenstein, condition de Grashof, plateau de l’Hémomixeur ---------- */
+/* Notations du cours : bâti 0 (OC = d x0), manivelle 1 (OA = a x1, angle θ1), bielle 2 (AB = b x2, angle θ2), balancier 3 (CB = c x3, angle θ3). */
+const FR_PRESETS = [
+  { id: 'hemo', t: 'Hémomixeur (cotes estimées)', a: 12, b: 60, c: 40, d: 55 },
+  { id: 'dm', t: 'Double manivelle', a: 50, b: 55, c: 45, d: 20 },
+  { id: 'bmv', t: 'Balancier-manivelle', a: 45, b: 55, c: 15, d: 50 },
+  { id: 'db', t: 'Double balancier', a: 50, b: 15, c: 45, d: 55 },
+  { id: 'lim', t: 'Cas limite', a: 20, b: 50, c: 40, d: 30 },
+  { id: 'ng', t: 'Non Grashof', a: 40, b: 55, c: 45, d: 35 }];
+const F7init = () => ({ a: 12, b: 60, c: 40, d: 55, br: 1, t1: 60, dir: 1, play: false, spd: 1, pre: 'hemo', trace: true, yaw: -32, pitch: 18, zoom: 1 });
+let F7 = F7init();
+const FR_BAR = { a: 'manivelle 1', b: 'bielle 2', c: 'balancier 3', d: 'bâti 0' };
+function frK(S) { return { K1: S.d / S.a, K2: S.d / S.c, K3: (S.a * S.a - S.b * S.b + S.c * S.c + S.d * S.d) / (2 * S.a * S.c) }; }
+/* résolution de A cosθ3 + B sinθ3 = C : deux montages br = ±1 */
+function frGeo(S, t1, br) {
+  const K = frK(S), A = K.K1 - cs(t1), B = -sn(t1), C = K.K2 * cs(t1) - K.K3, rho = Math.hypot(A, B);
+  if (rho < 1e-12 || Math.abs(C) > rho) return null;
+  const t3 = Math.atan2(B, A) + (br == null ? S.br : br) * Math.acos(clamp(C / rho, -1, 1));
+  const Ap = [S.a * cs(t1), S.a * sn(t1)], Cp = [S.d, 0], Bp = [S.d + S.c * cs(t3), S.c * sn(t3)];
+  return { t1, t3, A: Ap, B: Bp, C: Cp, t2: Math.atan2(Bp[1] - Ap[1], Bp[0] - Ap[0]), K, cA: A, cB: B, cC: C, disc: A * A + B * B - C * C };
+}
+/* dérivée de la relation de Freudenstein : dθ3/dθ1 */
+function frRatio(S, g) { const K = g.K, s13 = sn(g.t1 - g.t3); return (K.K2 * sn(g.t1) + s13) / (K.K1 * sn(g.t3) + s13); }
+function grashof(S) {
+  const L = [['a', S.a], ['b', S.b], ['c', S.c], ['d', S.d]].sort((x, y) => x[1] - y[1]);
+  const s = L[0][1], l = L[3][1], p = L[1][1], q = L[2][1], sl = s + l, pq = p + q, sh = L[0][0];
+  let kind, type, txt;
+  if (sl > pq) { kind = 'ng'; type = 'Non Grashof : triple balancier'; txt = 'Aucune barre ne peut faire un tour complet par rapport aux autres. La manivelle 1 ne peut donc pas être entraînée par un moteur tournant en continu : elle oscille entre deux positions limites où la bielle et la manivelle sont alignées.'; }
+  else if (sl === pq) { kind = 'lim'; type = 'Cas limite de Grashof (s + ℓ = p + q)'; txt = 'Le mécanisme peut passer par une position où les quatre barres sont alignées : à cet instant le montage est indéterminé (point de bifurcation). En pratique on évite ce cas.'; }
+  else if (sh === 'a') { kind = 'mb'; type = 'Manivelle-balancier'; txt = 'La plus courte est la manivelle 1 : elle tourne indéfiniment (moteur en rotation continue) pendant que le balancier 3 oscille. C’est le cas de l’Hémomixeur : le motoréducteur tourne, le plateau bascule.'; }
+  else if (sh === 'd') { kind = 'dm'; type = 'Double manivelle'; txt = 'La plus courte est le bâti 0 : la manivelle 1 et le balancier 3 font tous les deux des tours complets.'; }
+  else if (sh === 'c') { kind = 'bm'; type = 'Balancier-manivelle'; txt = 'La plus courte est le balancier 3 : c’est lui qui fait des tours complets. La barre 1 ne peut qu’osciller : on ne peut pas la piloter par un moteur tournant en continu.'; }
+  else { kind = 'db'; type = 'Double balancier (Grashof)'; txt = 'La plus courte est la bielle 2 : elle fait des tours complets par rapport à 1 et à 3, mais la manivelle 1 et le balancier 3 ne font qu’osciller par rapport au bâti.'; }
+  return { L, s, l, p, q, sl, pq, sh, kind, type, txt, ok: sl <= pq };
+}
+/* domaine de θ1 accessible (échantillonnage tous les 0,5°) */
+function frRange(S) {
+  const N = 720, ok = []; for (let i = 0; i < N; i++) ok.push(!!frGeo(S, i * 0.5 * DEG, 1));
+  const full = ok.every(v => v), none = !ok.some(v => v);
+  let mn = Infinity, mx = -Infinity; const t3s = [];
+  for (let i = 0; i < N; i++) { const g = frGeo(S, i * 0.5 * DEG, S.br); if (g) t3s.push(g.t3); }
+  /* amplitude de θ3 sur le montage courant (moyenne circulaire puis écart) */
+  let cx = 0, cy = 0; t3s.forEach(t => { cx += cs(t); cy += sn(t); });
+  const mean = Math.atan2(cy, cx), dev = t3s.map(t => Math.atan2(sn(t - mean), cs(t - mean)));
+  dev.forEach(v => { mn = Math.min(mn, v); mx = Math.max(mx, v); });
+  const turn = t3s.length > 10 && (mx - mn) > 1.9 * PI;
+  return { ok, full, none, mid: mean + (mn + mx) / 2, amp: turn ? NaN : (mx - mn), turn, lo: mean + mn, hi: mean + mx };
+}
+const wrapD = (v, c) => { c = c || 0; let x = v - c; x = ((x + 180) % 360 + 360) % 360 - 180; return x + c; };
+
+/* ---------- petit moteur 3D (faces planes, algorithme du peintre) ---------- */
+function V3(host, o) {
+  const cv = h('canvas', { role: 'img', 'aria-label': o.label || 'Vue 3D', style: 'touch-action:none;cursor:grab' }); host.append(cv);
+  const ctx = cv.getContext('2d');
+  const R = { cv, ctx, W: 300, H: o.h || 340, build: null, overlay: null, S: o.S };
+  const vsub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const nrm3 = a => { const n = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
+  R.resize = () => { const w = Math.max(240, host.clientWidth - 2), hh = o.h || 340, d = Math.min(2, window.devicePixelRatio || 1); if (cv.width === Math.round(w * d) && R.H === hh) return; cv.width = Math.round(w * d); cv.height = Math.round(hh * d); cv.style.height = hh + 'px'; R.W = w; R.H = hh; R.redraw(); };
+  R.redraw = () => {
+    const S = R.S, W = R.W, H = R.H, d = cv.width / W; ctx.save(); ctx.setTransform(d, 0, 0, d, 0, 0);
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim() || '#fff';
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const faces = []; if (R.build) R.build(faces);
+    const cy = cs(S.yaw * DEG), sy = sn(S.yaw * DEG), cp = cs(S.pitch * DEG), sp = sn(S.pitch * DEG), D = 520, f = Math.min(W, H * 1.25) * 1.75 * S.zoom, T = o.target || [0, 0, 0];
+    const tr = p => { const x0 = p[0] - T[0], y0 = p[1] - T[1], z0 = p[2] - T[2]; const x1 = cy * x0 + sy * z0, z1 = -sy * x0 + cy * z0; const y2 = cp * y0 - sp * z1, z2 = sp * y0 + cp * z1; return [x1, y2, z2]; };
+    const L = nrm3([-.35, .75, .55]), out = [];
+    faces.forEach(fc => {
+      const q = fc.p.map(tr); let n = nrm3(cross(vsub3(q[1], q[0]), vsub3(q[2], q[0])));
+      let cz = 0; q.forEach(v => { cz += v[2]; }); cz /= q.length;
+      const view = nrm3(vsub3([0, 0, D], q[0])); if (n[0] * view[0] + n[1] * view[1] + n[2] * view[2] < 0) n = [-n[0], -n[1], -n[2]];
+      const lam = Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]), k = .42 + .58 * lam;
+      out.push({ q, cz, col: 'rgb(' + fc.c.map(v => Math.round(Math.min(255, v * k))).join(',') + ')' });
+    });
+    out.sort((A, B) => A.cz - B.cz);
+    out.forEach(fc => { ctx.beginPath(); fc.q.forEach((v, i) => { const s = D / (D - v[2]), x = W / 2 + f * v[0] * s / D, y = H / 2 - f * v[1] * s / D; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.fillStyle = fc.col; ctx.fill(); ctx.strokeStyle = fc.col; ctx.lineWidth = .6; ctx.stroke(); });
+    if (R.overlay) R.overlay(ctx, W, H);
+    ctx.restore();
+  };
+  let drag = null;
+  cv.addEventListener('pointerdown', ev => { drag = { x: ev.clientX, y: ev.clientY, yaw: R.S.yaw, pitch: R.S.pitch }; try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* ok */ } cv.style.cursor = 'grabbing'; ev.preventDefault(); });
+  cv.addEventListener('pointermove', ev => { if (!drag) return; R.S.yaw = drag.yaw + (ev.clientX - drag.x) * .45; R.S.pitch = clamp(drag.pitch + (ev.clientY - drag.y) * .35, -10, 85); R.redraw(); });
+  const up = () => { drag = null; cv.style.cursor = 'grab'; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('dblclick', () => { R.S.yaw = -32; R.S.pitch = 18; R.S.zoom = 1; R.redraw(); });
+  if (window.ResizeObserver) new ResizeObserver(() => R.resize()).observe(host);
+  R.resize(); setTimeout(R.resize, 50);
+  return R;
+}
+/* primitives : boîte orientée, cylindre, barre à bouts ronds */
+function g3box(F, c, ex, ey, ez, hx, hy, hz, col) {
+  const P = (i, j, k) => [0, 1, 2].map(m => c[m] + i * hx * ex[m] + j * hy * ey[m] + k * hz * ez[m]);
+  const v = [P(-1, -1, -1), P(1, -1, -1), P(1, 1, -1), P(-1, 1, -1), P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1)];
+  [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]].forEach(fc => F.push({ p: fc.map(i => v[i]), c: col }));
+}
+function g3cyl(F, p0, p1, r, col, n) {
+  n = n || 16; const ax = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], l = Math.hypot(ax[0], ax[1], ax[2]) || 1, u = ax.map(v => v / l);
+  let t = Math.abs(u[1]) < .9 ? [0, 1, 0] : [1, 0, 0]; let v1 = [u[1] * t[2] - u[2] * t[1], u[2] * t[0] - u[0] * t[2], u[0] * t[1] - u[1] * t[0]]; const nv = Math.hypot(v1[0], v1[1], v1[2]); v1 = v1.map(x => x / nv);
+  const w1 = [u[1] * v1[2] - u[2] * v1[1], u[2] * v1[0] - u[0] * v1[2], u[0] * v1[1] - u[1] * v1[0]];
+  const ring = (p) => { const out = []; for (let i = 0; i < n; i++) { const a = 2 * PI * i / n; out.push([0, 1, 2].map(m => p[m] + r * (cs(a) * v1[m] + sn(a) * w1[m]))); } return out; };
+  const r0 = ring(p0), r1 = ring(p1);
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; F.push({ p: [r0[i], r0[j], r1[j], r1[i]], c: col }); }
+  F.push({ p: r0.slice().reverse(), c: col }); F.push({ p: r1, c: col });
+}
+/* barre du mécanisme entre deux points (déjà en coordonnées monde), à la profondeur z */
+function g3bar(F, P, Q, w, z0, z1, col) {
+  const ex = [Q[0] - P[0], Q[1] - P[1], 0], l = Math.hypot(ex[0], ex[1]) || 1; ex[0] /= l; ex[1] /= l;
+  const c = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2, (z0 + z1) / 2];
+  g3box(F, c, ex, [-ex[1], ex[0], 0], [0, 0, 1], l / 2, w / 2, (z1 - z0) / 2, col);
+  g3cyl(F, [P[0], P[1], z0], [P[0], P[1], z1], w / 2, col, 12); g3cyl(F, [Q[0], Q[1], z0], [Q[0], Q[1], z1], w / 2, col, 12);
+}
+const C3 = { frame: [150, 158, 168], base: [120, 128, 138], motor: [70, 76, 86], crank: [46, 109, 164], rod: [217, 138, 18], rocker: [46, 139, 58], plate: [214, 222, 230], bag: [176, 30, 40], pin: [235, 235, 235], tube: [196, 70, 70] };
+
+function mountL7(root) {
+  const S = F7; let geom = null, rg = null, gam = 0, raf = 0, last = 0;
+  const stopLoop = () => { cancelAnimationFrame(raf); raf = 0; TIMERS.delete(stopLoop); };
+  /* --- 2D --- */
+  const mh = h('div'), mbox = h('div', { class: 'plotbox grab' }, h('div', { class: 'ptitle' }, 'Schéma cinématique (saisissez la manivelle 1)'), mh);
+  const M = Mech(mh, { h: 300, label: 'Schéma cinématique du quadrilatère articulé' });
+  /* --- 3D --- */
+  const vh = h('div'), vbox = h('div', { class: 'plotbox' }, h('div', { class: 'ptitle' }, 'Maquette 3D : plateau d’agitation de l’Hémomixeur (glissez pour tourner, double-clic pour recentrer)'), vh);
+  const R = V3(vh, { h: 340, S, target: [0, -18, 0], label: 'Maquette 3D du système de mise en mouvement du plateau' });
+  /* --- courbes --- */
+  const pl = plotBox('Loi entrée-sortie θ₃(θ₁)', { h: 230, ml: 52, xl: 'θ₁ (°)', yl: 'θ₃ (°)', label: 'Loi entrée-sortie' }, 'grab');
+  const pd = plotBox('Rapport de transmission dθ₃/dθ₁', { h: 230, ml: 52, xl: 'θ₁ (°)', yl: 'dθ₃/dθ₁', label: 'Rapport de transmission' }, 'grab');
+  const stat = h('div'), gpan = h('div'), presets = h('div'), mont = h('div'), spd = h('div');
+  const sls = {};
+  const slIn = sld({ id: 'f7_t1', label: '<i>θ</i><sub>1</sub>', min: 0, max: 359.5, step: .5, val: S.t1, d: 1, unit: '°', on: v => setT1(v, true) });
+  ['a', 'b', 'c', 'd'].forEach(k => { sls[k] = sld({ id: 'f7_' + k, label: '<i>' + k + '</i>', min: 5, max: 100, step: 1, val: S[k], d: 0, unit: 'mm', on: v => { S[k] = v; S.pre = null; dims(); } }); });
+
+  function setT1(v, user) {
+    v = ((v % 360) + 360) % 360; const g = frGeo(S, v * DEG);
+    if (g) { S.t1 = v; } else if (user) { toast('Position impossible : la boucle ne peut pas se fermer pour cet angle.'); }
+    update();
+  }
+  function frameOf() {
+    /* la maquette place le balancier « vers le bas » en milieu de course : rotation γ du plan du schéma */
+    gam = rg && !rg.none ? -PI / 2 - rg.mid : -PI / 2;
+  }
+  function dims() {
+    rg = frRange(S);
+    if (!frGeo(S, S.t1 * DEG)) { const i = rg.ok.indexOf(true); if (i >= 0) S.t1 = i * .5; }
+    frameOf(); renderChips(); update();
+  }
+  function renderChips() {
+    presets.innerHTML = ''; presets.append(chipsRow(FR_PRESETS.map(p => [p.id, p.t]), S.pre, id => { const p = FR_PRESETS.find(x => x.id === id); ['a', 'b', 'c', 'd'].forEach(k => { S[k] = p[k]; sls[k].set(p[k]); }); S.pre = id; S.br = 1; dims(); }, 'Jeux de longueurs'));
+    mont.innerHTML = ''; mont.append(chipsRow([[1, 'Montage 1'], [-1, 'Montage 2']], S.br, v => { S.br = v; dims(); }, 'Montage'));
+    spd.innerHTML = ''; spd.append(chipsRow([[1, '10 tr/min (vitesse réelle)'], [3, '× 3'], [.3, 'Ralenti']], S.spd, v => { S.spd = v; renderChips(); }, 'Vitesse'));
+  }
+  /* pas d’animation : si l’angle suivant est impossible, on cherche la position limite, on repart en sens inverse et on change de branche */
+  function stepAnim(dt) {
+    let rest = S.dir * S.spd * 60 * dt; /* 10 tr/min = 60 °/s */
+    while (Math.abs(rest) > 1e-9) {
+      const st = clamp(rest, -.5, .5); rest -= st;
+      const nt = S.t1 + st;
+      if (frGeo(S, nt * DEG)) { S.t1 = ((nt % 360) + 360) % 360; continue; }
+      let lo = S.t1, hi = nt; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (frGeo(S, m * DEG)) lo = m; else hi = m; }
+      S.t1 = ((lo % 360) + 360) % 360; S.dir = -S.dir; S.br = -S.br; rest = 0; renderChips();
+    }
+  }
+  function loop(ts) {
+    if (!S.play) { stopLoop(); return; }
+    const dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
+    stepAnim(dt); update(true); raf = requestAnimationFrame(loop);
+  }
+  function play() {
+    S.play = !S.play; btnP.textContent = S.play ? '⏸ Pause' : '▶ Animer';
+    if (S.play) { last = 0; TIMERS.add(stopLoop); raf = requestAnimationFrame(loop); } else stopLoop();
+  }
+  const btnP = h('button', { class: 'btn pri', type: 'button', onclick: play }, S.play ? '⏸ Pause' : '▶ Animer');
+  S.play = false; btnP.textContent = '▶ Animer';
+
+  /* --- dessin 2D --- */
+  const BXC = {};
+  function box2() {
+    const k = [S.a, S.b, S.c, S.d].join(); if (BXC[k]) return BXC[k];
+    let x0 = Math.min(-S.a, S.d - S.c), x1 = Math.max(S.a, S.d + S.c), y0 = -Math.max(S.a, S.c), y1 = Math.max(S.a, S.c);
+    const m = .12 * Math.max(S.a, S.b, S.c, S.d); return (BXC[k] = [x0 - m, x1 + m, y0 - m, y1 + m]);
+  }
+  M.draw = Mm => {
+    const g = geom, bx = box2(); Mm.view(bx[0], bx[1], bx[2], bx[3]);
+    const ctx = Mm.ctx, s = Mm.s;
+    /* repère et bâti */
+    Mm.line([0, 0], [S.d + S.c * .9, 0], '#c3cad3', 1.2, [4, 4]);
+    Mm.circle([0, 0], S.a, '#d5dae1'); Mm.circle([S.d, 0], S.c, '#e1e5ea');
+    /* zones interdites de la manivelle */
+    ctx.save(); ctx.strokeStyle = 'rgba(192,40,31,.55)'; ctx.lineWidth = 5;
+    for (let i = 0; i < 720; i++) if (!rg.ok[i]) { const a0 = i * .5 * DEG, a1 = (i + 1) * .5 * DEG; ctx.beginPath(); ctx.arc(Mm.X(0), Mm.Y(0), S.a * s, -a1, -a0); ctx.stroke(); }
+    ctx.restore();
+    /* trajectoire de B (montage courant, et autre branche si on y passe) */
+    if (S.trace) { ctx.save(); ctx.strokeStyle = 'rgba(46,139,58,.45)'; ctx.lineWidth = 4; [S.br, -S.br].forEach((br, j) => { if (j && !(rg.none === false && !rg.full)) return; ctx.beginPath(); let pen = false; for (let i = 0; i <= 720; i++) { const gg = frGeo(S, i * .5 * DEG, br); if (!gg) { pen = false; continue; } const x = Mm.X(gg.B[0]), y = Mm.Y(gg.B[1]); if (pen) ctx.lineTo(x, y); else ctx.moveTo(x, y); pen = true; } ctx.stroke(); }); ctx.restore(); }
+    if (!g) { Mm.text('Aucune position possible avec ces longueurs', [(bx[0] + bx[1]) / 2, bx[3] - .06 * (bx[3] - bx[2])], COL.red, 0, 0, 13, 'center'); Mm.pivot([0, 0], true); Mm.pivot([S.d, 0], true); return; }
+    Mm.bar([0, 0], g.A, COL.blue); Mm.bar(g.A, g.B, COL.orange); Mm.bar(g.C, g.B, COL.green);
+    Mm.pivot([0, 0], true); Mm.pivot(g.C, true); Mm.pivot(g.A); Mm.pivot(g.B);
+    const a1 = ((g.t1 % (2 * PI)) + 2 * PI) % (2 * PI); if (a1 > .02) Mm.arc([0, 0], 22, 0, a1, COL.red); Mm.text('θ₁', [0, 0], COL.red, 34 * cs(a1 / 2), -34 * sn(a1 / 2), 13, 'center');
+    const t3 = Math.atan2(sn(g.t3), cs(g.t3)), p0 = Math.min(0, t3), p1 = Math.max(0, t3); if (p1 - p0 > .02) Mm.arc(g.C, 24, p0, p1, COL.violet); Mm.text('θ₃', g.C, COL.violet, 36 * cs(t3 / 2), -36 * sn(t3 / 2), 13, 'center');
+    const lbl = (P, Q, t, off) => { const m = vmul(.5, vadd(P, Q)), n = Jv(vsub(Q, P)), l = vnrm(n) || 1; Mm.text(t, m, COL.ink, -n[0] / l * (off || 14), n[1] / l * (off || 14), 13, 'center'); };
+    lbl([0, 0], g.A, '1'); lbl(g.A, g.B, '2'); lbl(g.C, g.B, '3', -14);
+    Mm.text('O', [0, 0], COL.ink, -14, 16); Mm.text('C', g.C, COL.ink, 12, 16); Mm.text('A', g.A, COL.ink, -8, -14); Mm.text('B', g.B, COL.ink, 10, -12); Mm.text('0', [0, 0], COL.slate, 18, 18, 12);
+    Mm.text('x₀', [S.d + S.c * .9, 0], COL.slate, 8, -8, 12);
+  };
+  M.drag = p => { const a = Math.atan2(p.y, p.x) / DEG; setT1(a < 0 ? a + 360 : a, false); };
+
+  /* --- courbes --- */
+  const t3deg = (t1, br) => { const g = frGeo(S, t1 * DEG, br); return g ? wrapD(g.t3 / DEG, rg.mid / DEG) : null; };
+  function curve(P, f, col, w, dash) {
+    let cur = [], prev = null; const out = [];
+    for (let i = 0; i <= 720; i++) { const x = i * .5, y = f(x); if (y == null || !isFinite(y) || (prev != null && Math.abs(y - prev) > 90)) { if (cur.length > 1) out.push(cur); cur = []; } if (y != null && isFinite(y)) cur.push([x, y]); prev = y; }
+    if (cur.length > 1) out.push(cur); out.forEach(sg => P.line(sg, col, w, dash));
+  }
+  function shadeBad(P) { const c = P.ctx; c.save(); c.fillStyle = 'rgba(192,40,31,.10)'; for (let i = 0; i < 720; i++) if (!rg.ok[i]) c.fillRect(P.X(i * .5), P.o.mt, P.X((i + 1) * .5) - P.X(i * .5) + .5, P.H - P.o.mt - P.o.mb); c.restore(); }
+  pl.P.draw = P => {
+    shadeBad(P);
+    curve(P, x => t3deg(x, -S.br), COL.soft, 1.8, [5, 4]); curve(P, x => t3deg(x, S.br), COL.blue, 2.4);
+    if (geom) { const y = wrapD(geom.t3 / DEG, rg.mid / DEG); P.seg(S.t1, P.o.ymin, S.t1, y, '#b9c1cb', 1.2, [4, 3]); P.dot(S.t1, y, COL.red, 6); }
+  };
+  pd.P.draw = P => {
+    shadeBad(P); P.seg(0, 0, 360, 0, '#9aa3ad', 1);
+    curve(P, x => { const g = frGeo(S, x * DEG); return g ? frRatio(S, g) : null; }, COL.violet, 2.4);
+    if (geom) P.dot(S.t1, frRatio(S, geom), COL.red, 6);
+  };
+  pl.P.drag = p => setT1(p.x, false); pd.P.drag = p => setT1(p.x, false);
+
+  /* --- scène 3D --- */
+  R.build = F => {
+    const g = geom; if (!g) return;
+    const cg = cs(gam), sg = sn(gam), Cw = [S.d * cg, S.d * sg];
+    /* le pivot du plateau C est placé à l’origine du monde */
+    const W2 = p => [p[0] * cg - p[1] * sg - Cw[0], p[0] * sg + p[1] * cg - Cw[1]];
+    const O = W2([0, 0]), A = W2(g.A), B = W2(g.B), C = [0, 0];
+    const yMin = Math.min(O[1], A[1], B[1], -S.c) - 22, zf = -46, zb = 52;
+    /* socle et flasques de l’étrier (bâti 0) */
+    g3box(F, [0, yMin - 4, 3], [1, 0, 0], [0, 1, 0], [0, 0, 1], 105, 4, 62, C3.base);
+    g3box(F, [0, (yMin + 6) / 2, zf], [1, 0, 0], [0, 1, 0], [0, 0, 1], 16, (6 - yMin) / 2, 3, C3.frame);
+    g3box(F, [0, (yMin + 6) / 2, zb], [1, 0, 0], [0, 1, 0], [0, 0, 1], 12, (6 - yMin) / 2, 3, C3.frame);
+    /* motoréducteur sur sa platine, derrière le plan du mécanisme */
+    g3box(F, [O[0], (yMin + O[1]) / 2, zf + 8], [1, 0, 0], [0, 1, 0], [0, 0, 1], 9, Math.max(2, (O[1] - yMin) / 2), 5, C3.frame);
+    g3cyl(F, [O[0], O[1], zf + 14], [O[0], O[1], -6], 13, C3.motor, 18);
+    g3cyl(F, [O[0], O[1], -6], [O[0], O[1], 10], 3, C3.pin, 10);
+    /* axe du plateau (pivot en C) */
+    g3cyl(F, [0, 0, zf - 3], [0, 0, zb + 3], 3, C3.pin, 10);
+    /* manivelle 1 (biellette), bielle 2, balancier 3 (support plateau) */
+    const wa = Math.max(5, Math.min(9, S.a * .6));
+    g3bar(F, O, A, wa, 2, 7, C3.crank);
+    g3bar(F, A, B, 6, 8, 13, C3.rod);
+    g3bar(F, C, B, 7, 2, 7, C3.rocker);
+    g3cyl(F, [A[0], A[1], 1], [A[0], A[1], 15], 1.8, C3.pin, 8); g3cyl(F, [B[0], B[1], 1], [B[0], B[1], 15], 1.8, C3.pin, 8);
+    /* plateau solidaire du balancier : il bascule de θ3 − θ3,milieu autour de l’axe z */
+    const ph = g.t3 - rg.mid, ex = [cs(ph), sn(ph), 0], ey = [-sn(ph), cs(ph), 0], ez = [0, 0, 1];
+    const at = (u, v) => [u * ex[0] + v * ey[0], u * ex[1] + v * ey[1]];
+    const P1 = at(0, 18); g3box(F, [P1[0], P1[1], 3], ex, ey, ez, 10, 14, 38, C3.rocker);
+    const P2 = at(0, 35); g3box(F, [P2[0], P2[1], 3], ex, ey, ez, 95, 3, 62, C3.plate);
+    const P3 = at(0, 43); g3box(F, [P3[0], P3[1], 3], ex, ey, ez, 60, 5, 40, C3.bag);
+    const P4 = at(-62, 42); g3cyl(F, [P4[0], P4[1], 3], [P4[0] - 40 * ex[0], P4[1] - 40 * ex[1], 3], 2.2, C3.tube, 8);
+  };
+  R.overlay = (ctx, W, H) => {
+    if (!geom) { ctx.fillStyle = COL.red; ctx.font = '13px IBM Plex Sans, system-ui, sans-serif'; ctx.fillText('Aucune position possible avec ces longueurs', 12, 22); return; }
+    ctx.font = '12px IBM Plex Mono, ui-monospace, monospace'; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#5a6068';
+    ctx.fillText('θ₁ = ' + nfx(S.t1, 1) + ' °   inclinaison du plateau = ' + nfx((geom.t3 - rg.mid) / DEG, 1) + ' °', 10, H - 10);
+  };
+
+  function update(fromAnim) {
+    geom = frGeo(S, S.t1 * DEG); slIn.set(S.t1);
+    if (!fromAnim) {
+      const vals = []; for (let i = 0; i <= 720; i += 4) [1, -1].forEach(br => { const y = t3deg(i * .5, br); if (y != null) vals.push(y); });
+      pl.P.set(Object.assign({ xmin: 0, xmax: 360, xt: 60 }, fitY(vals.length ? vals : [0, 1])));
+      const dv = []; for (let i = 0; i <= 720; i += 4) { const g = frGeo(S, i * .5 * DEG); if (g) dv.push(frRatio(S, g)); }
+      pd.P.set(Object.assign({ xmin: 0, xmax: 360, xt: 60 }, fitY(dv.length ? dv : [0, 1], 6)));
+      const G = grashof(S), nm = k => '<i>' + k + '</i>';
+      const pivots = [['O', 'd', 'a', '0/1'], ['A', 'a', 'b', '1/2'], ['B', 'b', 'c', '2/3'], ['C', 'c', 'd', '3/0']];
+      gpan.innerHTML = '';
+      gpan.append(verdict('<b>Condition de Grashof.</b> Plus courte <i>s</i> = ' + nm(G.sh) + ' = ' + G.s + ' mm (' + FR_BAR[G.sh] + '), plus longue ℓ = ' + nm(G.L[3][0]) + ' = ' + G.l + ' mm. <i>s</i> + ℓ = ' + G.sl + ' mm ' + (G.sl < G.pq ? '&lt;' : G.sl === G.pq ? '=' : '&gt;') + ' <i>p</i> + <i>q</i> = ' + G.pq + ' mm.<br><b>' + G.type + '.</b> ' + G.txt, G.kind === 'ng' ? 'no' : G.kind === 'lim' ? 'warn' : 'yes'));
+      gpan.append(kvTable(pivots.map(pv => { const full = G.ok && (pv[1] === G.sh || pv[2] === G.sh); return { hl: full, c: ['Pivot en ' + pv[0], pv[3], full ? 'tour complet possible' : 'oscillation seulement'] }; }), ['Liaison', 'Mouvement relatif', 'Rotation relative']));
+    }
+    M.redraw(); pl.P.redraw(); pd.P.redraw(); R.redraw();
+    stat.innerHTML = '';
+    if (geom) {
+      const K = geom.K, lhs = K.K1 * cs(geom.t3) - K.K2 * cs(geom.t1) + K.K3, rhs = cs(geom.t1 - geom.t3);
+      stat.append(stats([['θ₁ (entrée)', nfd(S.t1, 1) + ' °'], ['θ₃ (sortie)', nfd(wrapD(geom.t3 / DEG), 1) + ' °'], ['θ₂ (bielle)', nfd(wrapD(geom.t2 / DEG), 1) + ' °'],
+        ['Amplitude du balancier', rg.turn ? 'tour complet' : nfd(rg.amp / DEG, 1) + ' °'], ['K₁ · K₂ · K₃', nfd(K.K1, 3) + ' · ' + nfd(K.K2, 3) + ' · ' + nfd(K.K3, 3)],
+        ['K₁ cosθ₃ − K₂ cosθ₁ + K₃', nfd(lhs, 4)], ['cos(θ₁ − θ₃)', nfd(rhs, 4)], ['dθ₃/dθ₁', nfd(frRatio(S, geom), 3)]]));
+    }
+  }
+
+  const ctl = h('div', { class: 'ctrl' }, slIn, sls.a, sls.b, sls.c, sls.d);
+  root.append(h('h2', null, 'Quadrilatère articulé : relation de Freudenstein et plateau de l’Hémomixeur'),
+    h('p', { html: 'Le bâti 0 porte deux pivots en <i>O</i> et <i>C</i> (' + V('OC') + ' = <i>d</i> ' + V('x') + '<sub>0</sub>). La manivelle 1 (' + V('OA') + ' = <i>a</i> ' + V('x') + '<sub>1</sub>, angle d’entrée <i>θ</i><sub>1</sub>), la bielle 2 (' + V('AB') + ' = <i>b</i> ' + V('x') + '<sub>2</sub>) et le balancier 3 (' + V('CB') + ' = <i>c</i> ' + V('x') + '<sub>3</sub>, angle de sortie <i>θ</i><sub>3</sub>) sont articulés par des pivots d’axe ' + V('z') + '<sub>0</sub>. Dans l’<b>Hémomixeur</b>, le motoréducteur entraîne la manivelle (« biellette ») à environ 10 tr/min ; la bielle fait basculer le support du plateau, qui joue le rôle de balancier : la poche de sang est agitée à 10 oscillations par minute.' }),
+    presets, ctl, mont, h('div', { class: 'opts' }, btnP, spd, tgl('Trajectoire de B', S.trace, v => { S.trace = v; M.redraw(); })),
+    h('div', { class: 'two' }, mbox, vbox), gpan, stat, h('div', { class: 'two' }, pl.box, pd.box),
+    pleg([[COL.blue, 'θ₃(θ₁), montage courant'], [COL.soft, 'autre montage'], [COL.violet, 'dθ₃/dθ₁'], ['rgba(192,40,31,.6)', 'positions impossibles de la manivelle']]),
+    derivBox([
+      { name: 'Relation de Freudenstein', steps: [
+        { t: 'Fermeture géométrique de la boucle 0 → 1 → 2 → 3 → 0 : ' + V('OA') + ' + ' + V('AB') + ' + ' + V('BC') + ' + ' + V('CO') + ' = ' + V('0') + ', soit <i>a</i> ' + V('x') + '<sub>1</sub> + <i>b</i> ' + V('x') + '<sub>2</sub> − <i>c</i> ' + V('x') + '<sub>3</sub> − <i>d</i> ' + V('x') + '<sub>0</sub> = ' + V('0'), n: 'Trois solides mobiles 1, 2, 3 donc trois angles θ₁, θ₂, θ₃ ; une boucle plane donne deux équations scalaires : il reste un seul paramètre indépendant (mobilité 1).' },
+        { t: 'On isole le terme de la bielle, dont l’angle <i>θ</i><sub>2</sub> est à éliminer : <i>b</i> ' + V('x') + '<sub>2</sub> = <i>c</i> ' + V('x') + '<sub>3</sub> + <i>d</i> ' + V('x') + '<sub>0</sub> − <i>a</i> ' + V('x') + '<sub>1</sub>' },
+        { t: 'Carré scalaire : <i>b</i>² = <i>a</i>² + <i>c</i>² + <i>d</i>² + 2<i>cd</i> cos<i>θ</i><sub>3</sub> − 2<i>ad</i> cos<i>θ</i><sub>1</sub> − 2<i>ac</i> cos(<i>θ</i><sub>3</sub> − <i>θ</i><sub>1</sub>)', n: V('x') + '<sub>3</sub>·' + V('x') + '<sub>0</sub> = cos<i>θ</i><sub>3</sub>, ' + V('x') + '<sub>1</sub>·' + V('x') + '<sub>0</sub> = cos<i>θ</i><sub>1</sub>, ' + V('x') + '<sub>3</sub>·' + V('x') + '<sub>1</sub> = cos(<i>θ</i><sub>3</sub> − <i>θ</i><sub>1</sub>).' },
+        { t: 'On divise par 2<i>ac</i> : <b><i>K</i><sub>1</sub> cos<i>θ</i><sub>3</sub> − <i>K</i><sub>2</sub> cos<i>θ</i><sub>1</sub> + <i>K</i><sub>3</sub> = cos(<i>θ</i><sub>1</sub> − <i>θ</i><sub>3</sub>)</b>, avec <i>K</i><sub>1</sub> = ' + fr('<i>d</i>', '<i>a</i>') + ', <i>K</i><sub>2</sub> = ' + fr('<i>d</i>', '<i>c</i>') + ', <i>K</i><sub>3</sub> = ' + fr('<i>a</i>² − <i>b</i>² + <i>c</i>² + <i>d</i>²', '2<i>ac</i>'), n: 'Les mesures « K₁ cosθ₃ − K₂ cosθ₁ + K₃ » et « cos(θ₁ − θ₃) » ci-dessus restent égales pendant l’animation.' }] },
+      { name: 'Résoudre en θ₃', steps: [
+        { t: 'On développe cos(<i>θ</i><sub>1</sub> − <i>θ</i><sub>3</sub>) = cos<i>θ</i><sub>1</sub> cos<i>θ</i><sub>3</sub> + sin<i>θ</i><sub>1</sub> sin<i>θ</i><sub>3</sub>' },
+        { t: 'On obtient <i>A</i> cos<i>θ</i><sub>3</sub> + <i>B</i> sin<i>θ</i><sub>3</sub> = <i>C</i> avec <i>A</i> = <i>K</i><sub>1</sub> − cos<i>θ</i><sub>1</sub>, <i>B</i> = − sin<i>θ</i><sub>1</sub>, <i>C</i> = <i>K</i><sub>2</sub> cos<i>θ</i><sub>1</sub> − <i>K</i><sub>3</sub>' },
+        { t: 'Avec <i>t</i> = tan(<i>θ</i><sub>3</sub>/2) : cos<i>θ</i><sub>3</sub> = ' + fr('1 − <i>t</i>²', '1 + <i>t</i>²') + ' et sin<i>θ</i><sub>3</sub> = ' + fr('2<i>t</i>', '1 + <i>t</i>²') },
+        { t: '(<i>A</i> + <i>C</i>) <i>t</i>² − 2<i>B</i> <i>t</i> + (<i>C</i> − <i>A</i>) = 0, discriminant réduit Δ′ = <i>A</i>² + <i>B</i>² − <i>C</i>²', n: 'Les deux racines sont les deux montages (B au-dessus ou en dessous de la droite AC). Si Δ′ &lt; 0, la position est impossible : zone rouge sur le schéma.' },
+        { t: '<b><i>θ</i><sub>3</sub> = 2 arctan ' + fr('<i>B</i> ± √(<i>A</i>² + <i>B</i>² − <i>C</i>²)', '<i>A</i> + <i>C</i>') + '</b>', n: 'Équivalent à l’angle auxiliaire : <i>ρ</i> cos(<i>θ</i><sub>3</sub> − <i>ψ</i>) = <i>C</i>, avec <i>ρ</i> = √(<i>A</i>² + <i>B</i>²).' }] },
+      { name: 'Condition de Grashof', steps: [
+        { t: 'Soit <i>s</i> et ℓ la plus courte et la plus longue des quatre barres, <i>p</i> et <i>q</i> les deux autres.' },
+        { t: 'Si <i>s</i> + ℓ ≤ <i>p</i> + <i>q</i>, la plus courte fait un tour complet par rapport à <b>ses deux voisines</b> : les deux pivots qui la touchent autorisent une rotation complète, les deux autres seulement une oscillation.', n: 'Ce résultat porte sur les mouvements relatifs : il ne dépend pas de la barre choisie comme bâti.' },
+        { t: 'Le type de mécanisme dépend alors de la barre fixée : plus courte = manivelle → manivelle-balancier ; plus courte = bâti → double manivelle ; plus courte = bielle → double balancier.' },
+        { t: 'Si <i>s</i> + ℓ &gt; <i>p</i> + <i>q</i>, aucune barre ne fait de tour complet : triple balancier.', n: 'Essayez le jeu « Non Grashof » et lancez l’animation : la manivelle repart en sens inverse à chaque position limite.' }] }], 'Établir et exploiter la loi entrée-sortie'),
+    h('div', { class: 'blk', html: '<b>À propos de la maquette 3D.</b> La chaîne cinématique est celle du dossier technique de l’Hémomixeur : motoréducteur (rapport 500:1, 9 à 10 tr/min en sortie) → biellette (manivelle 1) → bielle 2 → support plateau (balancier 3), articulé dans l’étrier (bâti 0). Les longueurs du jeu « Hémomixeur » sont <b>estimées</b> (le dossier technique ne donne pas les cotes) : modifiez-les avec les curseurs, la maquette suit. Pour la lisibilité, la maquette est tournée de façon que le balancier pende sous l’axe du plateau en milieu de course.' }));
+  renderChips(); dims();
+}
+WORKSHOPS.push({ id: 'l7', title: 'Freudenstein · Hémomixeur', hint: 'Quadrilatère articulé : relation de Freudenstein, condition de Grashof et plateau d’agitation de l’Hémomixeur en 3D. Saisissez la manivelle, changez les longueurs, lancez l’animation.', mount: mountL7, leave: stopAll, reset: () => { F7 = F7init(); } });
+
 /* ---------- activités ---------- */
 const ACT = {
   l1: { title: 'Bielle-manivelle', level: 'Niveau 1 · Découvrir', time: '25 min', course: 'geo',
@@ -1084,7 +1395,20 @@ const ACT = {
       { q: 'Quelle identité simplifie a² cos²θ + a² sin²θ ?', o: ['cos² + sin² = 1', 'cos 2θ = cos² − sin²', 'tan = sin/cos', 'sin 2θ = 2 sin cos'], a: 0, w: 'On factorise a² puis on applique cos² + sin² = 1.' },
       { q: 'Que vaut le carré scalaire d’un vecteur unitaire ?', o: ['1', '0', 'Son angle', 'Sa norme au carré divisée par 2'], a: 0, w: 'u·u = |u|² = 1. Le carré scalaire élimine donc les angles de direction des vecteurs unitaires.' },
       { q: 'Dans λ sinφ = A et λ cosφ = B, quelle opération permet de trouver λ ?', o: ['Élever au carré et additionner : λ² = A² + B²', 'Diviser', 'Soustraire', 'Dériver'], a: 0, w: 'λ² (sin² + cos²) = A² + B².' },
-      { q: 'Quelle précaution prendre avant de diviser deux équations ?', o: ['Vérifier que le diviseur ne s’annule pas', 'Aucune', 'Vérifier que A = B', 'Vérifier que φ = 0'], a: 0, w: 'Une division par zéro fait perdre des solutions (ou en invente).' }] }
+      { q: 'Quelle précaution prendre avant de diviser deux équations ?', o: ['Vérifier que le diviseur ne s’annule pas', 'Aucune', 'Vérifier que A = B', 'Vérifier que φ = 0'], a: 0, w: 'Une division par zéro fait perdre des solutions (ou en invente).' }] },
+  l7: { title: 'Freudenstein · Hémomixeur', level: 'Niveau 2 · Comprendre', time: '40 min', course: 'freud',
+    goal: 'Établir la relation de Freudenstein, la résoudre en θ₃ et utiliser la condition de Grashof pour prévoir le mouvement du plateau de l’Hémomixeur.',
+    steps: ['Avec le jeu « Hémomixeur », lancez l’animation : la manivelle fait-elle des tours complets ? Quelle est l’amplitude d’oscillation du plateau ?', 'Déroulez la démonstration « Relation de Freudenstein » et vérifiez dans les mesures que K₁ cosθ₃ − K₂ cosθ₁ + K₃ reste égal à cos(θ₁ − θ₃).', 'Justifiez qu’une seule équation suffit : combien de solides mobiles, combien d’angles, combien d’équations scalaires pour une boucle plane ?', 'Passez au montage 2 : qu’est-ce qui change sur le schéma, sur la maquette et sur la courbe θ₃(θ₁) ?', 'Essayez les jeux « Double manivelle », « Double balancier » puis « Non Grashof » : pour chacun, vérifiez la prévision de Grashof en regardant quelles liaisons font un tour complet.', 'Avec les curseurs, cherchez la plus grande longueur a de la manivelle qui laisse le mécanisme en manivelle-balancier (b = 60, c = 40, d = 55).'],
+    defi: { q: 'Avec a = 12 mm, b = 60 mm, c = 40 mm, d = 55 mm, vérifiez la condition de Grashof, donnez le type de mécanisme et calculez K₁, K₂, K₃.', a: 's + ℓ = 12 + 60 = 72 mm ≤ p + q = 40 + 55 = 95 mm : Grashof. La plus courte est la manivelle : <b>manivelle-balancier</b>, le moteur peut tourner en continu. K₁ = d/a ≈ <b>4,583</b>, K₂ = d/c = <b>1,375</b>, K₃ = (144 − 3600 + 1600 + 3025)/(2·12·40) = 1169/960 ≈ <b>1,218</b>.' },
+    qcm: [
+      { q: 'Combien de paramètres indépendants possède le quadrilatère articulé plan ?', o: ['Un seul : 3 angles inconnus, 2 équations scalaires', 'Deux', 'Trois', 'Aucun'], a: 0, w: 'Trois solides mobiles donnent θ₁, θ₂, θ₃ ; la fermeture plane donne deux équations : mobilité 3 − 2 = 1.' },
+      { q: 'Pourquoi isole-t-on le vecteur de la bielle avant le carré scalaire ?', o: ['Pour éliminer l’angle θ₂ qui ne nous intéresse pas', 'Pour éliminer θ₁', 'Pour obtenir une équation linéaire', 'Parce que la bielle est la plus longue'], a: 0, w: 'Le carré scalaire de b x₂ vaut b² : l’angle θ₂ disparaît.' },
+      { q: 'Que vaut K₃ dans la relation de Freudenstein ?', o: ['(a² − b² + c² + d²)/(2ac)', '(a² + b² + c² + d²)/(2ac)', 'd/(2ac)', '(b² − a² − c² − d²)/(2ac)'], a: 0, w: 'On regroupe les termes constants de b² = a² + c² + d² + … puis on divise par 2ac.' },
+      { q: 'Le changement de variable t = tan(θ₃/2) donne :', o: ['Une équation du second degré en t', 'Une équation linéaire en t', 'Une équation de degré 4', 'Directement θ₃'], a: 0, w: '(A + C) t² − 2B t + (C − A) = 0 : deux racines, deux montages.' },
+      { q: 'Un discriminant négatif signifie :', o: ['Une position impossible à atteindre pour cet angle θ₁', 'Un seul montage', 'Une vitesse nulle', 'Un mécanisme hyperstatique'], a: 0, w: 'La bielle ne peut pas relier A et B : zone rouge sur le schéma.' },
+      { q: 'Barres 20, 50, 45, 30 mm (bâti = 30 mm). La condition de Grashof est-elle vérifiée ?', o: ['Oui : 20 + 50 = 70 ≤ 45 + 30 = 75', 'Non : 20 + 50 > 45 + 30', 'Oui, car le bâti n’est pas la plus courte', 'On ne peut pas conclure'], a: 0, w: 's + ℓ = 70 mm ≤ p + q = 75 mm : la plus courte peut faire un tour complet par rapport aux autres.' },
+      { q: 'Dans l’Hémomixeur, quelle barre doit être la plus courte pour que le motoréducteur tourne en continu ?', o: ['La manivelle (biellette) liée au moteur', 'La bielle', 'Le support plateau', 'Le bâti'], a: 0, w: 'Grashof vérifié et plus courte = manivelle : manivelle-balancier, le plateau oscille.' },
+      { q: 'Si s + ℓ > p + q :', o: ['Aucune barre ne fait de tour complet (triple balancier)', 'Toutes les barres font des tours complets', 'Seule la bielle tourne', 'Le mécanisme est immobile'], a: 0, w: 'Non Grashof : toutes les rotations relatives sont des oscillations.' }] }
 };
 
 /* ---------- cours ---------- */
@@ -1118,6 +1442,34 @@ COURSE.push({ id: 'simpl', t: 'Outils de simplification', h: `
 <h3>3. Manipulation d’un système d’équations</h3>
 <ul><li><b>Substitution</b> : on exprime une inconnue avec une équation et on la remplace dans l’autre.</li><li><b>Division</b> membre à membre pour éliminer une inconnue en facteur : <i>λ</i> sin<i>φ</i> = <i>A</i>, <i>λ</i> cos<i>φ</i> = <i>B</i> ⇒ tan<i>φ</i> = <i>A</i>/<i>B</i> (vérifier <i>B</i> ≠ 0).</li><li><b>Combinaison linéaire</b> : (1) × cos<i>φ</i> − (2) × sin<i>φ</i> élimine <i>λ</i>.</li><li><b>Somme des carrés</b> : <i>λ</i>² = <i>A</i>² + <i>B</i>².</li></ul>
 <div class="retain"><b>À retenir.</b> Un angle connu par deux projections se traite par division (on garde l’angle) ou par somme des carrés (on le supprime). Le carré scalaire est l’outil de choix pour une longueur ; la division pour un angle.</div>` });
+
+COURSE.push({ id: 'freud', t: 'Quadrilatère articulé : relation de Freudenstein', h: `
+<p>Le système à quatre barres (ou quadrilatère articulé) est l’un des mécanismes les plus répandus : essuie-glace, pédale de vélo elliptique, suspension, pelle mécanique, plateau d’agitation de l’Hémomixeur. Sa loi entrée-sortie illustre toute la méthode, avec une fermeture angulaire et une élimination plus délicate.</p>
+<p>Le bâti 0 porte deux pivots en <i>O</i> et <i>C</i> avec ${V('OC')} = <i>d</i> ${V('x')}<sub>0</sub>. La manivelle 1 (${V('OA')} = <i>a</i> ${V('x')}<sub>1</sub>, angle d’entrée <i>θ</i><sub>1</sub>), la bielle 2 (${V('AB')} = <i>b</i> ${V('x')}<sub>2</sub>, angle <i>θ</i><sub>2</sub>) et le balancier 3 (${V('CB')} = <i>c</i> ${V('x')}<sub>3</sub>, angle de sortie <i>θ</i><sub>3</sub>) sont articulés par des pivots d’axe ${V('z')}<sub>0</sub>.</p>
+<h3>Une seule loi : justification par les trois solides mobiles</h3>
+<p>Les trois solides mobiles 1, 2 et 3 sont repérés par trois angles <i>θ</i><sub>1</sub>, <i>θ</i><sub>2</sub>, <i>θ</i><sub>3</sub>. La boucle est plane : la fermeture géométrique donne deux équations scalaires. Il reste 3 − 2 = <b>1 paramètre indépendant</b> : on choisit l’entrée <i>θ</i><sub>1</sub>, et <i>θ</i><sub>2</sub>, <i>θ</i><sub>3</sub> s’en déduisent. On cherche donc une seule équation reliant <i>θ</i><sub>1</sub> et <i>θ</i><sub>3</sub>, en éliminant <i>θ</i><sub>2</sub>.</p>
+<h3>Relation de Freudenstein</h3>
+<div class="formula math">Fermeture : <i>a</i> ${V('x')}<sub>1</sub> + <i>b</i> ${V('x')}<sub>2</sub> − <i>c</i> ${V('x')}<sub>3</sub> − <i>d</i> ${V('x')}<sub>0</sub> = ${V('0')}</div>
+<p>On isole le terme de la bielle, dont l’angle est à éliminer, puis on prend le carré scalaire :</p>
+<div class="formula math"><i>b</i>² = ‖<i>c</i> ${V('x')}<sub>3</sub> + <i>d</i> ${V('x')}<sub>0</sub> − <i>a</i> ${V('x')}<sub>1</sub>‖² = <i>a</i>² + <i>c</i>² + <i>d</i>² + 2<i>cd</i> cos<i>θ</i><sub>3</sub> − 2<i>ad</i> cos<i>θ</i><sub>1</sub> − 2<i>ac</i> cos(<i>θ</i><sub>3</sub> − <i>θ</i><sub>1</sub>)</div>
+<p>En divisant par 2<i>ac</i>, on obtient la <b>relation de Freudenstein</b> :</p>
+<div class="formula math"><i>K</i><sub>1</sub> cos<i>θ</i><sub>3</sub> − <i>K</i><sub>2</sub> cos<i>θ</i><sub>1</sub> + <i>K</i><sub>3</sub> = cos(<i>θ</i><sub>1</sub> − <i>θ</i><sub>3</sub>), &nbsp;&nbsp; <i>K</i><sub>1</sub> = ${fr('<i>d</i>', '<i>a</i>')}, &nbsp; <i>K</i><sub>2</sub> = ${fr('<i>d</i>', '<i>c</i>')}, &nbsp; <i>K</i><sub>3</sub> = ${fr('<i>a</i>² − <i>b</i>² + <i>c</i>² + <i>d</i>²', '2<i>ac</i>')}</div>
+<h3>Résoudre en <i>θ</i><sub>3</sub></h3>
+<p>La relation s’écrit <i>A</i> cos<i>θ</i><sub>3</sub> + <i>B</i> sin<i>θ</i><sub>3</sub> = <i>C</i> avec <i>A</i> = <i>K</i><sub>1</sub> − cos<i>θ</i><sub>1</sub>, <i>B</i> = − sin<i>θ</i><sub>1</sub>, <i>C</i> = <i>K</i><sub>2</sub> cos<i>θ</i><sub>1</sub> − <i>K</i><sub>3</sub>. Avec <i>t</i> = tan(<i>θ</i><sub>3</sub>/2), on obtient une équation du second degré en <i>t</i> :</p>
+<div class="formula math">(<i>A</i> + <i>C</i>) <i>t</i>² − 2<i>B</i> <i>t</i> + (<i>C</i> − <i>A</i>) = 0 &nbsp;⇒&nbsp; <i>θ</i><sub>3</sub> = 2 arctan ${fr('<i>B</i> ± √(<i>A</i>² + <i>B</i>² − <i>C</i>²)', '<i>A</i> + <i>C</i>')}</div>
+<p>Ses deux racines correspondent aux deux configurations « coude en haut » et « coude en bas » du quadrilatère, et un discriminant négatif signale une position impossible à atteindre.</p>
+<h3>Condition de Grashof</h3>
+<p>Soit <i>s</i> et ℓ la plus courte et la plus longue des quatre barres, <i>p</i> et <i>q</i> les deux autres. Si <b><i>s</i> + ℓ ≤ <i>p</i> + <i>q</i></b>, au moins une barre peut faire un tour complet par rapport aux autres : la plus courte tourne complètement par rapport à ses deux voisines. Si de plus la plus courte est la manivelle, celle-ci tourne indéfiniment pendant que le balancier oscille. Si <i>s</i> + ℓ &gt; <i>p</i> + <i>q</i>, aucune barre ne fait de tour complet.</p>
+<table class="kv mtab"><thead><tr><th>Grashof</th><th>Barre la plus courte</th><th>Type</th></tr></thead><tbody>
+<tr><td><i>s</i> + ℓ &lt; <i>p</i> + <i>q</i></td><td>manivelle 1</td><td>Manivelle-balancier (Hémomixeur, essuie-glace)</td></tr>
+<tr><td><i>s</i> + ℓ &lt; <i>p</i> + <i>q</i></td><td>bâti 0</td><td>Double manivelle</td></tr>
+<tr><td><i>s</i> + ℓ &lt; <i>p</i> + <i>q</i></td><td>bielle 2</td><td>Double balancier</td></tr>
+<tr><td><i>s</i> + ℓ &lt; <i>p</i> + <i>q</i></td><td>balancier 3</td><td>Balancier-manivelle (la sortie tourne, l’entrée oscille)</td></tr>
+<tr><td><i>s</i> + ℓ = <i>p</i> + <i>q</i></td><td>—</td><td>Cas limite : alignement possible des quatre barres</td></tr>
+<tr><td><i>s</i> + ℓ &gt; <i>p</i> + <i>q</i></td><td>—</td><td>Triple balancier : aucune rotation complète</td></tr></tbody></table>
+<h3>Application : le plateau de l’Hémomixeur</h3>
+<p>Le plateau d’agitation de l’Hémomixeur (automate de prélèvement sanguin) est mis en mouvement par un quadrilatère articulé : le motoréducteur (rapport 500:1, 9 à 10 tr/min en sortie) entraîne une biellette (manivelle 1), une bielle (2) fait basculer le support du plateau (balancier 3), articulé dans l’étrier (bâti 0). La poche de sang est agitée à 10 oscillations par minute. La condition de Grashof avec la biellette comme plus courte barre garantit que le moteur peut tourner en continu.</p>
+<div class="retain"><b>À retenir.</b> Pour le quadrilatère articulé : fermeture, isoler la bielle, carré scalaire, diviser par 2<i>ac</i> (Freudenstein), puis résoudre <i>A</i> cos<i>θ</i><sub>3</sub> + <i>B</i> sin<i>θ</i><sub>3</sub> = <i>C</i>. La condition de Grashof prévoit, avant tout calcul, quelles barres peuvent faire un tour complet.</div>` });
 
 COURSE.push({ id: 'cas', t: 'Quatre mécanismes, quatre lois', h: `
 <table class="kv mtab"><thead><tr><th>Mécanisme</th><th>Entrée → sortie</th><th>Outil principal</th><th>Loi</th></tr></thead><tbody>
@@ -1253,7 +1605,7 @@ function openDlg(title, body) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
 $('#bHelp').addEventListener('click', () => {
-  openDlg('Aide', h('div', { html: '<p>Six ateliers sur les lois entrée-sortie : quatre mécanismes animés (bielle-manivelle, vérin et bras, quadrilatère articulé, coulisse), la fermeture cinématique par torseurs et un atelier d’entraînement aux simplifications (identités trigonométriques, carré scalaire, manipulation de système).</p>' +
+  openDlg('Aide', h('div', { html: '<p>Sept ateliers sur les lois entrée-sortie : quatre mécanismes animés (bielle-manivelle, vérin et bras, quadrilatère articulé, coulisse), la fermeture cinématique par torseurs, un atelier d’entraînement aux simplifications (identités trigonométriques, carré scalaire, manipulation de système) et un atelier sur la relation de Freudenstein et la condition de Grashof, illustré par la maquette 3D du plateau de l’Hémomixeur (glissez sur la maquette pour la faire tourner).</p>' +
     '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre du haut.</li><li>Faites glisser les <b>curseurs</b> pour changer le système, et les <b>points rouges ou bleus</b> sur les graphiques pour déplacer P, les curseurs de mesure ou le temps.</li><li>Dans les modes « système mystère », mesurez sur la courbe, entrez vos valeurs puis révélez le système réel.</li><li>Le bouton <b>Activité</b> affiche les consignes, un défi et un QCM avec correction.</li><li>Le bouton <b>Cours</b> rappelle les méthodes.</li></ul>' +
     '<h3>Vos données</h3><p>Les réponses au QCM sont mémorisées dans ce navigateur uniquement.</p><p class="small">Les démonstrations et exercices sont rédigés pour cet atelier.</p>' }));
 });
