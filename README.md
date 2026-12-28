@@ -39,7 +39,7 @@ Aucune installation : chaque outil s'ouvre directement dans le navigateur.
 
 | Outil | Description |
 |---|---|
-| [Bras robotisé 2R](https://siicpgeamansur.github.io/mecanique/animation_2R.html) | Animation de deux bras en liaison pivot entre eux, l'un étant en liaison pivot avec le bâti. Il est possible de modifier les longueurs des bras et les positions angulaires des pivots pour visualiser la zone inaccessible. Un atelier 3D montre la portion de sphère atteignable par l'extrémité d'une pale d'éolienne. |
+| [Bras 2R et éolienne](https://siicpgeamansur.github.io/mecanique/animation_2R.html) | Deux pivots en série, et l'ensemble des positions que peut atteindre leur extrémité. Bras plan 2R : modèles géométriques direct et inverse, espace de travail limité par des murs. Éolienne en 3D : portion de sphère atteinte par l'extrémité d'une pale quand la nacelle et le rotor tournent. |
 | [Roulement sans glissement](https://siicpgeamansur.github.io/mecanique/rsg.html) | Comprendre le glissement et la condition de roulement sans glissement d'une roue sur le sol. |
 | [Réducteurs](https://siicpgeamansur.github.io/mecanique/reducteurs.html) | Visualiser des réducteurs à train d'engrenages simple ou à train épicycloïdal. |
 | [Théorie des mécanismes](https://siicpgeamansur.github.io/mecanique/TdM.html) | Déterminer le degré de mobilité, l'hyperstatisme et la liaison équivalente d'un mécanisme. |
