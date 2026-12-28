@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Atelier Bras robotique 2R — Mécanique · CPGE</title>
-<meta name="description" content="Bras plan à deux pivots : modèle géométrique direct, modèle géométrique inverse (coude haut, coude bas) et espace de travail avec obstacles ; cours et quiz corrigé.">
+<meta name="description" content="Bras plan à deux pivots : modèle géométrique direct, modèle géométrique inverse (coude haut, coude bas), espace de travail avec obstacles et surface atteignable par l’extrémité d’une pale d’éolienne en 3D ; cours et quiz corrigé.">
 <script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +21,7 @@
   --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;--run:#2e8b3a;
   --node-stroke:#33475b;
   --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;--violet:#7b4fc2;
+  --s1:#005ac8;--s2:#009141;--pt:#c2185b;
   color-scheme:light;
 }
 html,body{height:100%}
@@ -139,6 +140,7 @@ pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2)
   --fg:#e8ebee;--muted:#9aa4ae;--accent:#5b9bd5;--accent-fg:#0d1620;--accent-soft:#1f3347;--accent-ink:#a9cdf0;--run:#5fbf6a;
   --node-stroke:#a9b6c4;
   --ok:#5fbf6a;--warn:#e0a040;--bad:#ef6b61;--violet:#b08cf0;
+  --s1:#5a9cff;--s2:#3ec27a;--pt:#f0609a;
   color-scheme:dark;
 }
 .spacer{flex:1}
@@ -183,6 +185,12 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .armsvg .tgt{fill:none;stroke:#c2185b;stroke-width:2}
 .armsvg .reach{fill:none;stroke:var(--muted);stroke-dasharray:4 4;stroke-width:1}
 [data-theme="dark"] .armsvg .s1{stroke:#5a9cff}[data-theme="dark"] .armsvg .s2{stroke:#3ec27a}
+.vec{position:relative;display:inline-block}
+.vec::before{content:'';position:absolute;left:0;right:0;top:.12em;height:0;border-top:1px solid currentColor}
+.vec::after{content:'';position:absolute;right:0;top:calc(.12em - 1.5px);width:4px;height:4px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg);box-sizing:border-box}
+.eol3d canvas{height:470px;touch-action:pan-y;cursor:grab}
+.eol3d canvas:active{cursor:grabbing}
+@media (max-width:820px){.eol3d canvas{height:380px}}
 
 </style>
 </head>
@@ -218,8 +226,8 @@ const PAGE = {
   key: 'atelier-bras-2r-v1',
   courseTitle: 'Cours : modèle géométrique d’un bras 2R',
   quizTitle: 'Bras robotique à deux pivots',
-  quizIntro: 'Six questions sur les modèles géométriques direct et inverse et l’espace de travail d’un bras plan à deux pivots.',
-  help: '<p>Bras plan à deux pivots (robotique, cinématique) : modèle géométrique direct (position de l’effecteur à partir des angles), modèle géométrique inverse (angles à partir de la position visée) et espace de travail, avec deux murs qui limitent le premier quadrant.</p>'
+  quizIntro: 'Neuf questions sur les modèles géométriques direct et inverse, l’espace de travail d’un bras plan à deux pivots et les positions atteignables par une pale d’éolienne.',
+  help: '<p>Bras plan à deux pivots (robotique, cinématique) : modèle géométrique direct (position de l’effecteur à partir des angles), modèle géométrique inverse (angles à partir de la position visée) et espace de travail, avec deux murs qui limitent le premier quadrant. Le dernier atelier étend l’étude à une éolienne : surface atteignable en 3D par l’extrémité d’une pale.</p>'
 };
 const D = Math.PI / 180, fx = (v, d) => v.toFixed(d).replace('.', ',').replace('-', '−');
 const ARM0 = { l1: 200, l2: 150, t1: 60, t2: -40, tx: 220, ty: 180, coude: 'haut', ws: true };
@@ -272,9 +280,9 @@ function armSvg(t1, t2, cls, lab) {
   if (lab) s += '<text class="lab" x="' + (X(0) + 10) + '" y="' + (Y(0) - 10) + '">O</text><text class="lab" x="' + (X(m.A[0]) + 10) + '" y="' + (Y(m.A[1]) - 10) + '">A</text><text class="lab" x="' + (X(m.P[0]) + 10) + '" y="' + (Y(m.P[1]) - 10) + '" style="fill:#c2185b">P</text>';
   return { s, ok, m };
 }
-function slider(label, key, min, max, step, onin) {
-  const out = h('b', { id: 'o-' + key }), inp = h('input', { type: 'range', id: 's-' + key, min, max, step, value: ARM[key] });
-  inp.addEventListener('input', e => { ARM[key] = +e.target.value; onin(); });
+function slider(label, key, min, max, step, onin, obj = ARM) {
+  const out = h('b', { id: 'o-' + key }), inp = h('input', { type: 'range', id: 's-' + key, min, max, step, value: obj[key] });
+  inp.addEventListener('input', e => { obj[key] = +e.target.value; onin(); });
   return h('label', { class: 'fld' }, h('span', { html: label + ' : ' }, out), inp);
 }
 /* ---- atelier 1 : modèle direct ---- */
@@ -327,9 +335,164 @@ function drawMgi() {
   [['OP', fx(r, 1) + ' mm'], ['cos θ₂ = (OP² − l₁² − l₂²)/(2l₁l₂)', fx(c2, 3)], ['θ₁', fx(sol.t1, 1) + '°'], ['θ₂', fx(sol.t2, 1) + '°']]
     .forEach(([l, b]) => st.append(h('div', { class: 'stat' }, h('span', null, l), h('b', null, b))));
 }
+/* ---- atelier 3 : éolienne, deux pivots d’axes perpendiculaires et concourants en Q ---- */
+const vec = (s, i) => '<span class="vec">' + s + '</span>' + (i == null ? '' : '<sub>' + i + '</sub>');
+const EOL0 = { d: 15, R: 40, psi: 0, al: 110, surf: true, sph: true, cAl: true, cPsi: false, trace: true };
+const EOL = Object.assign({ H: 80 }, EOL0);
+const EV0 = { az: 38, el: 18 }, EV = Object.assign({}, EV0);
+const EA = { mode: null, raf: 0, last: 0, tr: [], key: '', back: null, front: null };
+const wrap180 = a => { a = (a + 180) % 360; if (a < 0) a += 360; return a - 180; };
+/* P = O + H·z0 + d·x1 + R·(cos α·y1 + sin α·z1), avec ψ = (x0, x1) autour de z0 et α = (y1, y2) autour de x1 */
+function eolP(psi, al, d = EOL.d, R = EOL.R, H = EOL.H) {
+  const c = Math.cos(psi * D), s = Math.sin(psi * D), v = R * Math.cos(al * D);
+  return [d * c - v * s, d * s + v * c, H + R * Math.sin(al * D)];
+}
+function eolStop() { cancelAnimationFrame(EA.raf); EA.raf = 0; EA.mode = null; }
+function eolTick(t) {
+  const cv = $('#eol-cv'); if (!cv || !EA.mode) { EA.raf = 0; return; }
+  const dt = Math.min(.05, (t - EA.last) / 1000 || 0); EA.last = t;
+  if (cv.offsetParent) {   /* en pause quand le cours ou le quiz masque l’atelier */
+    if (EA.mode !== 'psi') EOL.al = wrap180(EOL.al + 110 * dt);
+    if (EA.mode !== 'al') EOL.psi = wrap180(EOL.psi + (EA.mode === 'psi' ? 45 : 13) * dt);
+    drawEol();
+  }
+  EA.raf = requestAnimationFrame(eolTick);
+}
+function eolPlay(mode) {
+  const same = EA.mode === mode; eolStop();
+  if (!same) { EA.mode = mode; EA.last = performance.now(); EA.raf = requestAnimationFrame(eolTick); }
+  eolModes();
+}
+function eolModes() { document.querySelectorAll('#eol-modes .chip').forEach(b => { const on = b.dataset.m === EA.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+function mountEol(root) {
+  eolStop(); EA.tr = [];
+  root.innerHTML = '<h2>3. Éolienne : espace atteignable en 3D</h2><p>Les deux pivots ne sont plus d’axes parallèles. La nacelle 1 tourne de ψ autour de l’axe vertical (Q, ' + vec('z', 0) + ') du mât 0 ; le rotor 2 tourne de α autour de l’axe (C, ' + vec('x', 1) + ') de la nacelle. On cherche l’ensemble des positions que peut atteindre P, extrémité d’une pale, avec ' + vec('OQ') + ' = H·' + vec('z', 0) + ', ' + vec('QC') + ' = d·' + vec('x', 1) + ' et ' + vec('CP') + ' = R<sub>p</sub>·' + vec('y', 2) + '.</p>';
+  const chk = (key, lab) => { const c = h('input', { type: 'checkbox', checked: EOL[key] }); c.addEventListener('change', e => { EOL[key] = e.target.checked; if (key === 'trace') EA.tr = []; drawEol(); }); return h('label', { class: 'chk' }, c, h('span', { html: lab })); };
+  const dim = () => { EA.tr = []; drawEol(); };
+  const mode = (m, t) => h('button', { type: 'button', class: 'chip', 'data-m': m, 'aria-pressed': 'false', onclick: () => eolPlay(m) }, t);
+  const view = (t, az, el) => h('button', { type: 'button', class: 'chip', onclick: () => { EV.az = az; EV.el = el; drawEol(); } }, t);
+  const ctl = h('div', { class: 'panelbox' }, h('h3', null, 'Réglages'),
+    slider('Angle ψ (nacelle)', 'psi', -180, 180, 1, drawEol, EOL), slider('Angle α (rotor)', 'al', -180, 180, 1, drawEol, EOL),
+    slider('Déport d = QC', 'd', 0, 30, 1, dim, EOL), slider('Longueur de pale R<sub>p</sub> = CP', 'R', 20, 60, 1, dim, EOL),
+    h('p', { class: 'small', style: 'margin:8px 0 0' }, 'Animer (un second clic arrête)'),
+    h('div', { class: 'chips', id: 'eol-modes' }, mode('al', 'Rotor seul'), mode('psi', 'Nacelle seule'), mode('both', 'Les deux')),
+    chk('surf', 'Surface atteignable par P'), chk('sph', 'Contour de la sphère complète'),
+    chk('cAl', 'Trajectoire de P, nacelle bloquée (ψ fixé)'), chk('cPsi', 'Trajectoire de P, rotor bloqué (α fixé)'), chk('trace', 'Trace laissée par P'),
+    h('button', { class: 'btn sm', type: 'button', onclick: () => { EA.tr = []; drawEol(); } }, 'Effacer la trace'));
+  const cv = h('canvas', { id: 'eol-cv', role: 'img', 'aria-label': 'Éolienne en 3D et portion de sphère atteignable par l’extrémité d’une pale' });
+  root.append(h('div', { class: 'twocol' }, ctl, h('div', null, h('div', { id: 'eol-v', class: 'verdict' }), h('div', { class: 'plot eol3d' }, cv),
+    h('div', { class: 'chips' }, view('Perspective', EV0.az, EV0.el), view('De face', 0, 0), view('De profil', -90, 0), view('De dessus', -90, 90)),
+    h('p', { class: 'small' }, 'Faites glisser la figure pour tourner autour de l’éolienne. Le déport d est volontairement exagéré.'), h('div', { class: 'gstats', id: 'eol-st' }))));
+  let p0 = null;
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); p0 = [e.clientX, e.clientY, EV.az, EV.el]; });
+  cv.addEventListener('pointermove', e => { if (!p0) return; EV.az = p0[2] - (e.clientX - p0[0]) * .5; EV.el = Math.max(0, Math.min(90, p0[3] + (e.clientY - p0[1]) * .4)); drawEol(); });
+  ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { p0 = null; }));
+  drawEol();
+}
+function drawEol() {
+  const cv = $('#eol-cv'); if (!cv || !cv.clientWidth) return;
+  const { d, R, H, psi, al } = EOL, rho = Math.hypot(d, R), P = eolP(psi, al);
+  ['psi', 'al'].forEach(k => { $('#o-' + k).textContent = fx(EOL[k], 0) + '°'; $('#s-' + k).value = EOL[k]; });
+  ['d', 'R'].forEach(k => { $('#o-' + k).textContent = EOL[k] + ' m'; });
+  if (EOL.trace) { const l = EA.tr[EA.tr.length - 1]; if (!l || Math.hypot(l[0] - P[0], l[1] - P[1], l[2] - P[2]) > .3) EA.tr.push(P); if (EA.tr.length > 6000) EA.tr.shift(); }
+  /* caméra : projection orthogonale */
+  const W = cv.clientWidth, HH = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(HH * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(HH * dpr); }
+  const ca = Math.cos(EV.az * D), sa = Math.sin(EV.az * D), ce = Math.cos(EV.el * D), se = Math.sin(EV.el * D);
+  const k = Math.min(HH / 168, W / 145), zc = 66 + (H - 66) * se;
+  const pr = p => [W / 2 + (-sa * p[0] + ca * p[1]) * k, HH / 2 - (-se * ca * p[0] - se * sa * p[1] + ce * (p[2] - zc)) * k];
+  const dep = v => ce * ca * v[0] + ce * sa * v[1] + se * v[2];
+  const facing = p => dep([p[0], p[1], p[2] - H]) >= 0;
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, HH); g.lineCap = g.lineJoin = 'round';
+  const col = { fg: cssVar('--fg'), mu: cssVar('--muted'), ln: cssVar('--line'), s1: cssVar('--s1'), s2: cssVar('--s2'), pt: cssVar('--pt'), sf: cssVar('--accent'), bg: cssVar('--panel') };
+  const line = (pts, c, w, dash) => { g.beginPath(); pts.forEach((p, i) => { const q = pr(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); };
+  /* courbe tracée sur la sphère : une moitié (avant ou arrière) à la fois */
+  const half = (pts, front, c, w, a) => { g.beginPath(); let on = false;
+    for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i];
+      if (facing(p) !== front || Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > R * .3) { on = false; continue; }
+      const u = pr(p), v = pr(q); if (!on) g.moveTo(u[0], u[1]); g.lineTo(v[0], v[1]); on = true; }
+    g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.stroke(); g.globalAlpha = 1; };
+  const dot = (p, c, r) => { const q = pr(p); g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fillStyle = c; g.fill(); };
+  const text = (p, s, sub, c, dx, dy, arrow) => { const q = pr(p), x = q[0] + dx, y = q[1] + dy;
+    g.font = '600 14px ' + cssVar('--font-ui'); const w = g.measureText(s).width; g.lineWidth = 3; g.strokeStyle = col.bg; g.fillStyle = c;
+    g.strokeText(s, x, y); g.fillText(s, x, y);
+    if (sub !== '') { g.font = '600 10px ' + cssVar('--font-ui'); g.strokeText(sub, x + w + 1, y + 4); g.fillText(sub, x + w + 1, y + 4); }
+    if (arrow) { g.beginPath(); g.moveTo(x - 1, y - 12); g.lineTo(x + w + 2, y - 12); g.moveTo(x + w - 1, y - 14.5); g.lineTo(x + w + 2, y - 12); g.lineTo(x + w - 1, y - 9.5); g.strokeStyle = c; g.lineWidth = 1.2; g.stroke(); } };
+  const arrow = (a, v, L, c, s, sub, dx, dy) => { const b = [a[0] + v[0] * L, a[1] + v[1] * L, a[2] + v[2] * L], p = pr(a), q = pr(b), n = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (n < 5) return; line([a, b], c, 1.8); const ux = (q[0] - p[0]) / n, uy = (q[1] - p[1]) / n;
+    g.beginPath(); g.moveTo(q[0] + ux * 3, q[1] + uy * 3); g.lineTo(q[0] - ux * 6 - uy * 4, q[1] - uy * 6 + ux * 4); g.lineTo(q[0] - ux * 6 + uy * 4, q[1] - uy * 6 - ux * 4); g.closePath(); g.fillStyle = c; g.fill();
+    if (s) text(b, s, sub, c, dx == null ? ux * 13 - 5 : dx, dy == null ? uy * 15 + 6 : dy, true); };
+  const ring = (r, z, n = 96) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n * 2 * Math.PI; o.push([r * Math.cos(t), r * Math.sin(t), z]); } return o; };
+  const sweep = f => { const o = []; for (let a = 0; a <= 360; a += 3) o.push(f(a)); return o; };
+  const x1 = [Math.cos(psi * D), Math.sin(psi * D), 0], y1 = [-x1[1], x1[0], 0], z = [0, 0, 1];
+  const y2 = [y1[0] * Math.cos(al * D), y1[1] * Math.cos(al * D), Math.sin(al * D)];
+  const O = [0, 0, 0], Q = [0, 0, H], C = [d * x1[0], d * x1[1], H];
+  /* sol */
+  g.save(); g.beginPath(); ring(26, 0, 48).forEach((p, i) => { const q = pr(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath();
+  g.strokeStyle = col.mu; g.lineWidth = 1; g.stroke(); g.clip(); for (let i = -60; i <= 60; i += 4) line([[i - 30, -30, 0], [i + 30, 30, 0]], col.ln, 1); g.restore();
+  arrow(O, [1, 0, 0], 34, col.fg, 'x', '0'); arrow(O, [0, 1, 0], 34, col.fg, 'y', '0');
+  if (Math.abs(psi) > 2) { arrow(O, x1, 34, col.s1, 'x', '1'); const o = []; for (let i = 0; i <= 24; i++) { const t = psi * D * i / 24; o.push([20 * Math.cos(t), 20 * Math.sin(t), 0]); } line(o, col.s1, 1.6); text(o[12], 'ψ', '', col.s1, 5, 14); }
+  /* surface atteignable : quadrilatères opaques dessinés à part, puis posés en transparence */
+  if (EOL.surf) {
+    const key = [EV.az, EV.el, d, R, cv.width, cv.height, themeCur()].join('|');
+    if (key !== EA.key) { EA.key = key;
+      const NL = 60, NB = 16, bm = Math.asin(Math.min(1, R / rho)), sp = (i, j) => { const l = i / NL * 2 * Math.PI, b = -bm + 2 * bm * j / NB; return [rho * Math.cos(b) * Math.cos(l), rho * Math.cos(b) * Math.sin(l), H + rho * Math.sin(b)]; };
+      ['back', 'front'].forEach(n => { const c = EA[n] || (EA[n] = document.createElement('canvas')); c.width = cv.width; c.height = cv.height; const q = c.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.fillStyle = q.strokeStyle = col.sf; q.lineWidth = .8;
+        for (let i = 0; i < NL; i++) for (let j = 0; j < NB; j++) { const m = sp(i + .5, j + .5); if (facing(m) !== (n === 'front')) continue;
+          q.beginPath(); [sp(i, j), sp(i + 1, j), sp(i + 1, j + 1), sp(i, j + 1)].forEach((p, u) => { const s = pr(p); u ? q.lineTo(s[0], s[1]) : q.moveTo(s[0], s[1]); }); q.closePath(); q.fill(); q.stroke(); } });
+    }
+  }
+  const put = (c, a) => { g.globalAlpha = a; g.drawImage(c, 0, 0, W, HH); g.globalAlpha = 1; };
+  const circA = sweep(a => eolP(psi, a)), circP = sweep(a => eolP(a, al));
+  const layer = front => {
+    if (EOL.surf) { put(EA[front ? 'front' : 'back'], front ? .2 : .24);
+      const bm = Math.asin(Math.min(1, R / rho));
+      for (let i = 0; i < 12; i++) { const l = i * 30 * D, o = []; for (let j = 0; j <= 32; j++) { const b = -bm + 2 * bm * j / 32; o.push([rho * Math.cos(b) * Math.cos(l), rho * Math.cos(b) * Math.sin(l), H + rho * Math.sin(b)]); } half(o, front, col.sf, .7, front ? .4 : .2); }
+      [-.6, 0, .6].forEach(u => half(ring(Math.sqrt(d * d + R * R * (1 - u * u)), H + R * u), front, col.sf, .7, front ? .4 : .2));
+      if (d > 0) [-1, 1].forEach(u => half(ring(d, H + R * u), front, col.sf, 2.2, front ? 1 : .55)); }
+    if (EOL.trace) half(EA.tr, front, col.pt, 1.3, front ? .75 : .3);
+    if (EOL.cAl) half(circA, front, col.s2, 2.4, front ? 1 : .45);
+    if (EOL.cPsi) half(circP, front, col.s1, 2.4, front ? 1 : .45); };
+  if (EOL.sph) { const q = pr(Q); g.beginPath(); g.arc(q[0], q[1], rho * k, 0, 7); g.setLineDash([5, 5]); g.strokeStyle = col.mu; g.lineWidth = 1.1; g.stroke(); g.setLineDash([]); }
+  layer(false);
+  /* mât, nacelle, rotor */
+  const mast = () => { line([O, Q], col.mu, 7); line([[0, 0, H], [0, 0, H + rho + 5]], col.mu, 1, [7, 4, 2, 4]); };
+  const rotor = () => { [120, 240].forEach(a => line([C, eolP(psi, al + a)], col.s2, 3)); line([C, P], col.s2, 5); dot(C, col.s2, 5); };
+  const nac = () => { line([Q, C], col.s1, 6); dot(Q, col.s1, 5); };
+  const inFront = dep(x1) >= 0;
+  if (inFront) { mast(); nac(); rotor(); } else { rotor(); nac(); mast(); dot(Q, col.s1, 5); }
+  arrow(O, z, 26, col.fg, 'z', '0', 8, 4);
+  arrow(C, y1, 22, col.s1, 'y', '1'); arrow(C, y2, 22, col.s2, 'y', '2'); arrow(C, x1, 16, col.s1, 'x', '1');
+  if (Math.abs(al) > 4) { const o = []; for (let i = 0; i <= 24; i++) { const t = al * D * i / 24; o.push([C[0] + 12 * Math.cos(t) * y1[0], C[1] + 12 * Math.cos(t) * y1[1], H + 12 * Math.sin(t)]); } line(o, col.s2, 1.6); text(o[12], 'α', '', col.s2, 4, -4); }
+  line([Q, P], col.pt, 1.2, [4, 4]);
+  layer(true);
+  dot(P, col.pt, 6); text(P, 'P', '', col.pt, 9, -8); text(Q, 'Q', '', col.fg, -20, -6); if (d > 3) text(C, 'C', '', col.fg, 2, 20); if (EV.el < 75) text(O, 'O', '', col.fg, -20, 4);
+  /* textes */
+  const v = $('#eol-v'); v.className = 'verdict' + (EOL.surf ? ' yes' : '');
+  v.innerHTML = !EOL.surf ? '<b>À vous de chercher :</b> animez les rotations et observez la trace de P, puis cochez « Surface atteignable par P » pour contrôler.' : '<b>' + (d > 0 ? 'Portion de sphère (zone sphérique)' : 'Sphère complète') + '</b> de centre Q et de rayon √(d² + R<sub>p</sub>²) = ' + fx(rho, 1) + ' m' + (d > 0 ? ', limitée à H − R<sub>p</sub> ≤ z ≤ H + R<sub>p</sub> : deux calottes, bordées par des cercles de rayon d = ' + d + ' m, sont inaccessibles.' : ' : sans déport, le rotor atteint aussi les deux pôles.');
+  const st = $('#eol-st'); st.innerHTML = '';
+  [['x<sub>P</sub> = d cos ψ − R<sub>p</sub> cos α sin ψ', fx(P[0], 1) + ' m'], ['y<sub>P</sub> = d sin ψ + R<sub>p</sub> cos α cos ψ', fx(P[1], 1) + ' m'], ['z<sub>P</sub> = H + R<sub>p</sub> sin α (H = ' + H + ' m)', fx(P[2], 1) + ' m'], ['QP (constante)', fx(Math.hypot(P[0], P[1], P[2] - H), 1) + ' m'], ['Distance de P à l’axe du mât', fx(Math.hypot(P[0], P[1]), 1) + ' m'], ['Part de la sphère atteinte : R<sub>p</sub>/QP', fx(100 * R / rho, 1) + ' %']]
+    .forEach(([l, b]) => st.append(h('div', { class: 'stat' }, h('span', { html: l }), h('b', null, b))));
+}
+window.addEventListener('themechange', () => drawEol());
+window.addEventListener('resize', () => drawEol());
+/* coupe de la surface par un plan contenant l’axe du mât (figure du cours), position limite α = 90° */
+function figEol() {
+  const q = [210, 150], d = 45, R = 105, r = Math.hypot(d, R), t = (x, y, s, c) => '<text x="' + x + '" y="' + y + '" style="fill:' + (c || 'var(--fg)') + '">' + s + '</text>';
+  const arc = s => '<path d="M' + (q[0] + s * d) + ' ' + (q[1] - R) + 'A' + r + ' ' + r + ' 0 0 ' + (s > 0 ? 1 : 0) + ' ' + (q[0] + s * d) + ' ' + (q[1] + R) + '" fill="none" stroke="var(--accent)" stroke-width="4"/>';
+  const ln = (a, b, c, e, col, w, da) => '<line x1="' + a + '" y1="' + b + '" x2="' + c + '" y2="' + e + '" stroke="' + col + '" stroke-width="' + w + '"' + (da ? ' stroke-dasharray="' + da + '"' : '') + '/>';
+  return '<svg class="armsvg" style="max-width:460px;touch-action:auto" viewBox="0 0 460 300" role="img" aria-label="Coupe de la surface atteignable par un plan contenant l’axe du mât">'
+    + '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + r + '" fill="none" stroke="var(--muted)" stroke-dasharray="4 5"/>' + ln(q[0], 14, q[0], 290, 'var(--muted)', 1, '9 4 2 4') + arc(1) + arc(-1)
+    + ln(q[0] - d, q[1] - R, q[0] + d, q[1] - R, 'var(--muted)', 1, '3 3') + ln(q[0] - d, q[1] + R, q[0] + d, q[1] + R, 'var(--muted)', 1, '3 3')
+    + ln(q[0], q[1], q[0] + d, q[1], 'var(--s1)', 5) + ln(q[0] + d, q[1], q[0] + d, q[1] - R, 'var(--s2)', 5) + ln(q[0], q[1], q[0] + d, q[1] - R, 'var(--pt)', 1.6, '5 4')
+    + '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="4" fill="var(--s1)"/><circle cx="' + (q[0] + d) + '" cy="' + (q[1] - R) + '" r="5" fill="var(--pt)"/>'
+    + t(q[0] - 18, q[1] + 5, 'Q') + t(q[0] + d + 8, q[1] + 5, 'C') + t(q[0] + d + 8, q[1] - R - 4, 'P', 'var(--pt)') + t(q[0] + 18, q[1] + 18, 'd', 'var(--s1)') + t(q[0] + d + 8, q[1] - 45, 'Rₚ', 'var(--s2)') + t(q[0] + 4, q[1] - 72, 'QP', 'var(--pt)')
+    + t(q[0] + 126, q[1] - R + 4, 'z = H + Rₚ') + t(q[0] + 126, q[1] + 5, 'z = H') + t(q[0] + 126, q[1] + R + 4, 'z = H − Rₚ') + '</svg>';
+}
 const WORKSHOPS = [
   { id: 'mgd', title: 'Modèle direct', hint: 'Régler les longueurs et les angles : position de l’effecteur P et espace de travail.', mount: mountMgd, reset: () => Object.assign(ARM, ARM0) },
-  { id: 'mgi', title: 'Modèle inverse', hint: 'Choisir le point visé : calcul des angles, solutions coude haut et coude bas.', mount: mountMgi, reset: () => Object.assign(ARM, ARM0) }
+  { id: 'mgi', title: 'Modèle inverse', hint: 'Choisir le point visé : calcul des angles, solutions coude haut et coude bas.', mount: mountMgi, reset: () => Object.assign(ARM, ARM0) },
+  { id: 'eol', title: 'Éolienne (3D)', hint: 'Orienter la nacelle et faire tourner le rotor : surface atteignable par l’extrémité d’une pale.', mount: mountEol, leave: eolStop, reset: () => { Object.assign(EOL, EOL0); Object.assign(EV, EV0); } }
 ];
 const qa = (q, o, a, w) => ({ q, o, a, w });
 const ACT = {
@@ -342,12 +505,27 @@ const ACT = {
     goal: 'Calculer les angles qui amènent l’effecteur en un point visé et discuter le nombre de solutions.',
     steps: ['Visez un point à l’intérieur de la couronne : combien de solutions voyez-vous ? Comparez coude haut et coude bas.', 'Visez un point sur le cercle extérieur : que deviennent les deux solutions ?', 'Visez un point hors de la couronne : pourquoi le calcul échoue-t-il ? Quel terme dépasse 1 ?', 'Trouvez un point pour lequel une seule des deux solutions respecte les murs.'],
     defi: { q: 'l<sub>1</sub> = l<sub>2</sub> = 100 mm. On vise P (100 ; 100). Que valent θ<sub>2</sub> et θ<sub>1</sub> pour la solution coude bas (θ<sub>2</sub> &gt; 0) ?', a: 'OP² = 20 000 : cos θ<sub>2</sub> = (20 000 − 20 000)/20 000 = 0, donc <b>θ<sub>2</sub> = 90°</b>. θ<sub>1</sub> = 45° − atan2(100, 100) = <b>0°</b> : OA est sur x₀ et AP vertical.' },
-    qcm: [qa('Le point visé est accessible si OP est compris entre :', ['0 et l<sub>1</sub>', '|l<sub>1</sub> − l<sub>2</sub>| et l<sub>1</sub> + l<sub>2</sub>', 'l<sub>1</sub> et l<sub>2</sub>', 'l<sub>1</sub>·l<sub>2</sub> et l<sub>1</sub> + l<sub>2</sub>'], 1, 'Inégalité triangulaire dans le triangle OAP.'), qa('À l’intérieur de la couronne, le modèle inverse a en général :', ['une solution', 'deux solutions (coude haut, coude bas)', 'une infinité', 'aucune'], 1, 'cos θ<sub>2</sub> fixe |θ<sub>2</sub>| ; le signe de θ<sub>2</sub> donne deux configurations.')] }
+    qcm: [qa('Le point visé est accessible si OP est compris entre :', ['0 et l<sub>1</sub>', '|l<sub>1</sub> − l<sub>2</sub>| et l<sub>1</sub> + l<sub>2</sub>', 'l<sub>1</sub> et l<sub>2</sub>', 'l<sub>1</sub>·l<sub>2</sub> et l<sub>1</sub> + l<sub>2</sub>'], 1, 'Inégalité triangulaire dans le triangle OAP.'), qa('À l’intérieur de la couronne, le modèle inverse a en général :', ['une solution', 'deux solutions (coude haut, coude bas)', 'une infinité', 'aucune'], 1, 'cos θ<sub>2</sub> fixe |θ<sub>2</sub>| ; le signe de θ<sub>2</sub> donne deux configurations.')] },
+  eol: { title: 'Positions atteignables par une pale', level: 'Niveau 2 · Analyser', time: '30 min', course: 'eolienne',
+    goal: 'Déterminer la trajectoire de l’extrémité P d’une pale, puis l’ensemble de ses positions quand la nacelle et le rotor tournent.',
+    steps: ['Décochez « Surface atteignable ». Bloquez la nacelle et animez le rotor seul. Quelle est la nature du mouvement de 2 par rapport à 0 ? Précisez la trajectoire de P : nature, centre, rayon et plan.', 'Bloquez le rotor et animez la nacelle seule. Quelle est la nouvelle trajectoire de P ? Pour quelles valeurs de α son rayon est-il le plus petit ?', 'Observez la valeur de QP quand ψ et α varient. Démontrez le résultat à partir de ' + vec('QP') + ' = d·' + vec('x', 1) + ' + R<sub>p</sub>·' + vec('y', 2) + '. Sur quelle surface se trouve P ?', 'Animez les deux rotations et laissez la trace se remplir. Quelles régions de la sphère restent vides ? Contrôlez en affichant la surface, puis en vue de dessus.', 'Faites varier d jusqu’à 0. Que devient la surface ? Justifiez.'],
+    defi: { q: 'Une éolienne a des pales de R<sub>p</sub> = 50 m et un déport d = 4 m. Calculez le rayon de la sphère qui porte les positions de P et la part de cette sphère réellement atteinte (l’aire d’une zone sphérique de rayon r et de hauteur h vaut 2πrh).', a: 'QP = √(4² + 50²) ≈ <b>50,2 m</b>. La zone a pour hauteur 2R<sub>p</sub> = 100 m : part = 2π·QP·2R<sub>p</sub> / (4π·QP²) = R<sub>p</sub>/QP ≈ <b>99,7 %</b>. Les deux calottes manquantes sont minuscules, bordées par des cercles de 4 m de rayon.' },
+    qcm: [qa('Nacelle bloquée, la trajectoire de P par rapport au sol est :', ['le cercle de centre Q et de rayon R<sub>p</sub>, dans le plan horizontal', 'le cercle de centre C et de rayon R<sub>p</sub>, dans le plan (C, ' + vec('y', 1) + ', ' + vec('z', 1) + ')', 'le cercle de centre C et de rayon d + R<sub>p</sub>', 'une sphère de centre C'], 1, 'Le mouvement de 2/0 est alors une rotation d’axe fixe (C, ' + vec('x', 1) + ') : P décrit un cercle perpendiculaire à cet axe.'),
+      qa('La distance QP vaut :', ['d + R<sub>p</sub>', '√(d² + R<sub>p</sub>²)', 'R<sub>p</sub>', 'une valeur qui dépend de α'], 1, 'Le vecteur ' + vec('x', 1) + ' = ' + vec('x', 2) + ' est perpendiculaire à ' + vec('y', 2) + ' : le triangle QCP est rectangle en C.'),
+      qa('Quand ψ et α prennent toutes les valeurs possibles, P décrit :', ['un cylindre d’axe (Q, ' + vec('z', 0) + ')', 'une couronne plane', 'une portion de sphère de centre Q', 'toute une boule de centre Q'], 2, 'QP est constant, et |z<sub>P</sub> − H| ≤ R<sub>p</sub> &lt; QP dès que d &gt; 0.'),
+      qa('Rotor bloqué à α = 90°, la rotation complète de la nacelle fait décrire à P :', ['un cercle de rayon d', 'un cercle de rayon R<sub>p</sub>', 'un point fixe', 'un cercle de rayon √(d² + R<sub>p</sub>²)'], 0, 'La pale est verticale : P est à la distance d de l’axe du mât. Ce cercle est le bord supérieur de la surface.'),
+      qa('P peut-il se trouver exactement sur l’axe du mât, au-dessus de Q ?', ['oui, pour α = 90°', 'oui, quel que soit d', 'seulement si d = 0', 'non, jamais'], 2, 'La distance de P à l’axe vaut √(d² + R<sub>p</sub>² cos² α), toujours supérieure ou égale à d.')] }
 };
 const COURSE = [
   { id: 'mgd', t: 'Modèle géométrique direct', h: '<p>Le modèle géométrique direct (MGD) donne la position de l’effecteur en fonction des coordonnées articulaires :</p><div class="formula">x<sub>P</sub> = l<sub>1</sub> cos θ<sub>1</sub> + l<sub>2</sub> cos(θ<sub>1</sub> + θ<sub>2</sub>) &nbsp;&nbsp; y<sub>P</sub> = l<sub>1</sub> sin θ<sub>1</sub> + l<sub>2</sub> sin(θ<sub>1</sub> + θ<sub>2</sub>)</div><p>On l’obtient par la relation de Chasles : OP = OA + AP, avec OA = l<sub>1</sub>·x₁ et AP = l<sub>2</sub>·x₂, puis en projetant x₁ et x₂ dans la base 0 (figures de changement de base).</p>' },
   { id: 'mgi', t: 'Modèle géométrique inverse', h: '<p>Le modèle géométrique inverse (MGI) donne les angles pour une position visée. Dans le triangle OAP (théorème d’Al-Kashi) :</p><div class="formula">cos θ<sub>2</sub> = (x<sub>P</sub>² + y<sub>P</sub>² − l<sub>1</sub>² − l<sub>2</sub>²) / (2 l<sub>1</sub> l<sub>2</sub>)</div><p>Deux valeurs opposées de θ<sub>2</sub> conviennent (coude haut, coude bas). Puis :</p><div class="formula">θ<sub>1</sub> = atan2(y<sub>P</sub>, x<sub>P</sub>) − atan2(l<sub>2</sub> sin θ<sub>2</sub>, l<sub>1</sub> + l<sub>2</sub> cos θ<sub>2</sub>)</div><p>Si |cos θ<sub>2</sub>| &gt; 1, le point est hors d’atteinte.</p>' },
-  { id: 'espace', t: 'Espace de travail', h: '<p>Sans obstacle, l’ensemble des points atteignables est une couronne de centre O, de rayons |l<sub>1</sub> − l<sub>2</sub>| et l<sub>1</sub> + l<sub>2</sub>. Pour l<sub>1</sub> = l<sub>2</sub>, c’est un disque complet.</p><p>Les obstacles (ici les murs x = 0 et y = 0) et les butées articulaires réduisent cet espace : un point peut être dans la couronne mais n’être atteint que par une seule des deux configurations, voire par aucune.</p><div class="retain">Choisir les longueurs d’un bras, c’est d’abord vérifier que les points de la tâche sont dans l’espace de travail, avec une configuration qui évite les obstacles.</div>' }
+  { id: 'espace', t: 'Espace de travail', h: '<p>Sans obstacle, l’ensemble des points atteignables est une couronne de centre O, de rayons |l<sub>1</sub> − l<sub>2</sub>| et l<sub>1</sub> + l<sub>2</sub>. Pour l<sub>1</sub> = l<sub>2</sub>, c’est un disque complet.</p><p>Les obstacles (ici les murs x = 0 et y = 0) et les butées articulaires réduisent cet espace : un point peut être dans la couronne mais n’être atteint que par une seule des deux configurations, voire par aucune.</p><div class="retain">Choisir les longueurs d’un bras, c’est d’abord vérifier que les points de la tâche sont dans l’espace de travail, avec une configuration qui évite les obstacles.</div>' },
+  { id: 'eolienne', t: 'Éolienne : une portion de sphère', h: '<p>Une éolienne comporte aussi deux pivots en série, mais leurs axes sont <b>perpendiculaires et concourants</b> en Q :</p><ul><li>nacelle 1 / mât 0 : pivot d’axe (Q, ' + vec('z', 0) + '), angle ψ = (' + vec('x', 0) + ', ' + vec('x', 1) + ') ;</li><li>rotor 2 / nacelle 1 : pivot d’axe (C, ' + vec('x', 1) + '), angle α = (' + vec('y', 1) + ', ' + vec('y', 2) + ').</li></ul><p>On pose ' + vec('OQ') + ' = H·' + vec('z', 0) + ', ' + vec('QC') + ' = d·' + vec('x', 1) + ' et ' + vec('CP') + ' = R<sub>p</sub>·' + vec('y', 2) + '.</p>'
+    + '<h3>Une seule rotation : un cercle</h3><p><b>Nacelle bloquée</b> (ψ constant) : 2 est en rotation par rapport à 0 autour de l’axe fixe (C, ' + vec('x', 1) + '). La trajectoire de P est le cercle de centre C et de rayon R<sub>p</sub>, dans le plan (C, ' + vec('y', 1) + ', ' + vec('z', 1) + ').</p><p><b>Rotor bloqué</b> (α constant) : P décrit un cercle horizontal centré sur l’axe du mât, à l’altitude H + R<sub>p</sub> sin α, de rayon √(d² + R<sub>p</sub>² cos² α).</p>'
+    + '<h3>Les deux rotations : une surface</h3><p>Par la relation de Chasles, ' + vec('QP') + ' = d·' + vec('x', 1) + ' + R<sub>p</sub>·' + vec('y', 2) + '. Or ' + vec('x', 1) + ' = ' + vec('x', 2) + ' est perpendiculaire à ' + vec('y', 2) + ', donc, quels que soient ψ et α :</p><div class="formula">QP = √(d² + R<sub>p</sub>²) = constante</div><p>P reste sur la <b>sphère de centre Q et de rayon √(d² + R<sub>p</sub>²)</b>. En projection dans la base 0 :</p><div class="formula">x<sub>P</sub> = d cos ψ − R<sub>p</sub> cos α sin ψ<br>y<sub>P</sub> = d sin ψ + R<sub>p</sub> cos α cos ψ<br>z<sub>P</sub> = H + R<sub>p</sub> sin α</div><p>Comme −1 ≤ sin α ≤ 1, l’altitude de P est limitée : <b>H − R<sub>p</sub> ≤ z<sub>P</sub> ≤ H + R<sub>p</sub></b>. Réciproquement, tout point de la sphère situé entre ces deux altitudes est atteint : son altitude donne α, puis une rotation ψ de la nacelle amène P au bon endroit. Il y a en général deux solutions, α et 180° − α, comme le coude haut et le coude bas du bras plan.</p>'
+    + figEol() + '<p class="small">Coupe par un plan contenant l’axe du mât, dessinée pour α = 90°. En trait épais, la surface atteignable ; en pointillés, les deux calottes inaccessibles.</p>'
+    + '<p>L’ensemble cherché est donc une portion de sphère (une <b>zone sphérique</b>), privée de deux calottes bordées par des cercles de rayon d. Les trois pales balaient la même surface. Si d = 0, on retrouve la sphère complète.</p>'
+    + '<div class="retain">Pour deux pivots en série, l’orientation relative des axes fixe la nature de l’espace atteignable : une couronne plane si les axes sont parallèles (bras 2R), une portion de sphère s’ils sont concourants (éolienne).</div>' }
 ];
 const QUIZ = [
   qa('l<sub>1</sub> = 300 mm et l<sub>2</sub> = 200 mm : le rayon extérieur de l’espace de travail vaut :', ['100 mm', '200 mm', '300 mm', '500 mm'], 3, 'l<sub>1</sub> + l<sub>2</sub> = 500 mm.'),
@@ -355,7 +533,10 @@ const QUIZ = [
   qa('Pour θ<sub>1</sub> = 0 et θ<sub>2</sub> = 90°, P a pour coordonnées :', ['(l<sub>1</sub> ; l<sub>2</sub>)', '(l<sub>2</sub> ; l<sub>1</sub>)', '(l<sub>1</sub> + l<sub>2</sub> ; 0)', '(0 ; l<sub>1</sub>)'], 0, 'OA sur x₀, AP vertical : P = (l<sub>1</sub> ; l<sub>2</sub>).'),
   qa('Dans le MGI, cos θ<sub>2</sub> s’obtient par :', ['le théorème de Pythagore seul', 'le théorème d’Al-Kashi dans le triangle OAP', 'une dérivation', 'le PFD'], 1, 'OP² = l<sub>1</sub>² + l<sub>2</sub>² + 2l<sub>1</sub>l<sub>2</sub> cos θ<sub>2</sub>.'),
   qa('Un point sur le cercle extérieur est atteint :', ['par deux configurations distinctes', 'par une seule configuration, bras tendu', 'par aucune', 'par une infinité'], 1, 'θ<sub>2</sub> = 0 : les deux solutions sont confondues.'),
-  qa('On utilise atan2 plutôt qu’arctan pour θ<sub>1</sub> car :', ['il est plus rapide', 'il donne l’angle dans le bon quadrant', 'il évite les radians', 'il est plus précis près de 0'], 1, 'atan2(y, x) tient compte des signes de x et y et couvre ]−π ; π].')
+  qa('On utilise atan2 plutôt qu’arctan pour θ<sub>1</sub> car :', ['il est plus rapide', 'il donne l’angle dans le bon quadrant', 'il évite les radians', 'il est plus précis près de 0'], 1, 'atan2(y, x) tient compte des signes de x et y et couvre ]−π ; π].'),
+  qa('Une éolienne a une nacelle orientable (axe vertical passant par Q) et un rotor d’axe horizontal passant aussi par Q. L’extrémité d’une pale reste :', ['dans un plan', 'sur un cylindre d’axe vertical', 'sur une sphère de centre Q', 'sur un cône de sommet Q'], 2, 'Les deux rotations laissent Q fixe : la distance QP est constante.'),
+  qa('Pour un déport d = 3 m et des pales de R<sub>p</sub> = 4 m (maquette), le rayon de cette sphère vaut :', ['1 m', '4 m', '5 m', '7 m'], 2, 'QP = √(3² + 4²) = 5 m, car QC est perpendiculaire à CP.'),
+  qa('Les positions atteignables par P sont limitées en altitude par :', ['H − R<sub>p</sub> et H + R<sub>p</sub>', 'H − d et H + d', '0 et H', 'H − QP et H + QP'], 0, 'z<sub>P</sub> = H + R<sub>p</sub> sin α, avec sin α compris entre −1 et 1.')
 ];
 
 /* ===================== CHARTE COMMUNE SII — moteur des pages =====================
