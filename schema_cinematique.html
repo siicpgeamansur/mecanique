@@ -201,6 +201,8 @@ svg.plan{max-height:560px}
 .chip.solc{border-color:var(--k);opacity:.5;text-decoration:line-through}.chip.solc.vis{opacity:1;text-decoration:none;box-shadow:inset 0 0 0 1px var(--k)}
 .sk .chip.solc{text-decoration:none}
 .chip.good{background:var(--ok-soft);border-color:var(--ok);opacity:1}.chip.bad{background:var(--bad-soft);border-color:var(--bad);opacity:1}
+.cls ul{list-style:none;padding:0;margin:4px 0 10px}.cls li{font-size:13.5px;margin-bottom:3px}
+.pcl b{min-width:22px}
 .phr{margin:8px 0 2px;padding-left:20px}.phr li{font-size:13.5px;margin-bottom:3px}
 .gnode{cursor:pointer;outline:none}.gnode:hover ellipse,.gnode:focus-visible ellipse{stroke-width:4.5px}
 .lrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:0 0 6px;font-size:13px}
@@ -350,8 +352,8 @@ const par = v => Math.abs(Math.abs(v) - 1) < 1e-3, perp = v => Math.abs(v) < 0.0
 function cutPoly(pts) { const x = []; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; if ((p[1] > 1e-6) !== (q[1] > 1e-6)) x.push(p[0] + (q[0] - p[0]) * (1e-6 - p[1]) / (q[1] - p[1])); }); return x.sort((a, b) => a - b); }
 /* renvoie { cut: [contours], see: [contours], z: profondeur, fil: [segments fins] } d'un volume placé dans le repère de la vue */
 function section(q) {
-  const o = { cut: [], see: [], fil: [], hatch: !q.nh, zb: 0, zt: 0 };
-  if (q.k === 'S') { const z = q.P[2], r = q.r; o.zt = z + r; o.zb = z - r; if (o.zb > 0) return o; const c = s => { const l = circ(q.P[0], q.P[1], s, 48); return [l]; }; o.see.push(c(z <= 0 ? r : Math.sqrt(Math.max(0, r * r - z * z)))); if (o.zt > 0) o.cut.push(c(Math.sqrt(r * r - z * z))); o.hatch = false; return o; }
+  const o = { cut: [], see: [], fil: [], edg: [], hatch: !q.nh, zb: 0, zt: 0 };
+  if (q.k === 'S') { const z = q.P[2], r = q.r; o.zt = z + r; o.zb = z - r; if (o.zb > 0) return o; const c = s => { const l = circ(q.P[0], q.P[1], s, 48); return [l]; }; o.see.push(c(z <= 0 ? r : Math.sqrt(Math.max(0, r * r - z * z)))); if (o.zt > 0) o.cut.push(c(Math.sqrt(r * r - z * z))); o.hatch = false; if (Math.abs(z) < 1) o.sph = [q.P, r]; return o; }
   const nz = q.N[2]; if (!par(nz) && !perp(nz)) { o.zb = 1; return o; } /* volume oblique : hors vue partielle */
   if (q.k === 'R') {
     if (par(nz)) {
@@ -367,6 +369,11 @@ function section(q) {
       if (Math.abs(z) < Math.max(s[2], s[4])) { const a = f(s[2]), b = f(s[4]), c = f(s[3]), d = f(s[5]);
         if (c > 0 || d > 0) { o.cut.push([[at(s[0], a), at(s[1], b), at(s[1], d), at(s[0], c)]], [[at(s[0], -a), at(s[1], -b), at(s[1], -d), at(s[0], -c)]]); } else o.cut.push([[at(s[0], a), at(s[1], b), at(s[1], -b), at(s[0], -a)]]); } });
     if (!q.prof.some(s => s[3] > 0 || s[5] > 0)) o.hatch = !!q.h;
+    /* arêtes vues d'une pièce pleine non coupée : un trait à chaque changement de diamètre, aux extrémités et en fin de filetage */
+    if (!o.hatch && Math.abs(z) < 1) { const ln = (a, r) => { if (r > 0.3) o.edg.push([at(a, r), at(a, -r)]); };
+      q.prof.forEach(s => { const nx = q.prof.find(w => w !== s && Math.abs(w[0] - s[1]) < 1e-6), pv = q.prof.find(w => w !== s && Math.abs(w[1] - s[0]) < 1e-6); if (!pv) ln(s[0], s[2]); if (!nx) ln(s[1], s[4]); else if (Math.abs(nx[2] - s[4]) > 0.1 || Math.abs((nx[4] - nx[2]) / (nx[1] - nx[0]) - (s[4] - s[2]) / (s[1] - s[0])) > 0.02) ln(s[1], Math.max(s[4], nx[2])); });
+      if (q.fil) [0, 1].forEach(i => { const p = q.prof.find(w => w[0] < q.fil[i] - 0.1 && w[1] > q.fil[i] + 0.1); if (p) ln(q.fil[i], p[2]); });
+      o.axe = { P: q.P, ax, prof: q.prof, at }; }
     if (q.fil && Math.abs(z) < 1) [1, -1].forEach(g => { const r = q.fil[2] * g; o.fil.push([at(q.fil[0], r), at(q.fil[1], r)]); });
     o.zt = z + rm; o.zb = z - rm; return o;
   }
@@ -381,25 +388,52 @@ function section(q) {
   const bx = (a, b) => [[at(a, q.n0), at(b, q.n0), at(b, q.n1), at(a, q.n1)]], low = []; L.forEach((p, i) => { const r = L[(i + 1) % L.length]; if (p[1] <= 0) low.push(p[0]); if ((p[1] > 0) !== (r[1] > 0)) low.push(p[0] + (r[0] - p[0]) * p[1] / (p[1] - r[1])); });
   o.see.push(bx(Math.min(...low), Math.max(...low)));
   if (L.length < 9) { const vis = [...new Set(L.filter(p => p[1] <= 0).map(p => +p[0].toFixed(2)))].sort((a, b) => a - b); for (let i = 0; i + 1 < vis.length; i++) if (vis[i + 1] - vis[i] > 1) { const m = (vis[i] + vis[i + 1]) / 2; if (m) o.see.push(bx(vis[i], vis[i + 1])); } }
-  if (o.zt > 1e-6) { let iv = [], c = cutPoly(L); for (let i = 0; i + 1 < c.length; i += 2) iv.push([c[i], c[i + 1]]); q.holes.forEach(H => { const x = cutPoly(loc(H)); for (let i = 0; i + 1 < x.length; i += 2) iv = iv.flatMap(s => [[s[0], Math.min(s[1], x[i])], [Math.max(s[0], x[i + 1]), s[1]]].filter(r => r[1] - r[0] > 0.01)); }); iv.forEach(s => o.cut.push(bx(s[0], s[1]))); }
+  if (o.zt > 1e-6) { let iv = [], c = cutPoly(L); for (let i = 0; i + 1 < c.length; i += 2) iv.push([c[i], c[i + 1]]); q.holes.forEach(H => { const x = cutPoly(loc(H)); for (let i = 0; i + 1 < x.length; i += 2) iv = iv.flatMap(s => [[s[0], Math.min(s[1], x[i])], [Math.max(s[0], x[i + 1]), s[1]]].filter(r => r[1] - r[0] > 0.01)); }); iv.forEach(s => o.cut.push(bx(s[0], s[1]))); if (q.nh && iv.length) [q.n0, q.n1].forEach(n => o.edg.push([at(iv[0][0], n), at(iv[iv.length - 1][1], n)])); }
   return o;
 }
 const P2 = (x, y) => x.toFixed(1) + ' ' + (-y).toFixed(1);
 const pathOf = rs => rs.map(l => 'M' + l.map(p => P2(p[0], p[1])).join('L') + 'Z').join('');
 /* pièces placées à l'instant t */
-function placedPieces(ex, t) { const k = ex.kin(t); return ex.pcs.map(p => ({ n: p[0], nom: p[1], s: p[2], b: p[4], q: p[3].map(q => placed(q, p[2] === 'x' ? (k.T[q.on] || I4) : k.T[p[2]] || I4)) })); }
-function viewParts(ex, t, view, c, only) { const M = VIEWS[view](c); return placedPieces(ex, t).filter(p => !only || only.includes(p.n)).map(p => ({ n: p.n, s: p.s, b: p.b, sec: p.q.map(q => section(placed(q, M))) })); }
+function placedPieces(ex, t) { const k = ex.kin(t); return ex.pcs.map(p => ({ n: p[0], nom: p[1], s: p[2], b: p[4], bv: p[5], q: p[3].map(q => placed(q, p[2] === 'x' ? (k.T[q.on] || I4) : k.T[p[2]] || I4)) })); }
+function viewParts(ex, t, view, c, only) { const M = VIEWS[view](c); return placedPieces(ex, t).filter(p => !only || only.includes(p.n)).map(p => ({ n: p.n, s: p.s, b: p.b, bv: p.bv, sec: p.q.map(q => section(placed(q, M))) })); }
 /* surfaces de contact visibles en coupe entre deux classes : arêtes communes, cercles confondus, tangences */
-function contacts(parts, a, b) {
+/* sens : direction (dans la vue) de l'axe d'un pivot entre a et b : le jeu axial y est admis */
+const axV = (ex, t, view, a, b) => { const l = ex.L.find(q => q.t === 'pv' && ((q.a === a && q.b === b) || (q.a === b && q.b === a))); if (!l) return null; const d = appv(VIEWS[view](0), V.unit(dirAt(ex, l.d, t))); return Math.abs(d[2]) < 0.05 ? d : null; };
+function contacts(parts, a, b, ax) {
   const get = s => { const e = [], c = []; parts.filter(p => p.s === s).forEach(p => p.sec.forEach(x => x.cut.forEach(rs => rs.forEach(l => { if (l.circ) c.push(l.circ); else l.forEach((q, i) => { const r = l[(i + 1) % l.length]; if (Math.hypot(r[0] - q[0], r[1] - q[1]) > 0.3) e.push([q, r]); }); })))); return { e, c }; };
   const A = get(a), C = get(b), out = [];
-  A.e.forEach(p => C.e.forEach(q => { const D = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), u = [(p[1][0] - p[0][0]) / D, (p[1][1] - p[0][1]) / D], f = r => [(r[0] - p[0][0]) * u[0] + (r[1] - p[0][1]) * u[1], (r[1] - p[0][1]) * u[0] - (r[0] - p[0][0]) * u[1]], x = f(q[0]), y = f(q[1]); if (Math.abs(x[1]) > 0.35 || Math.abs(y[1]) > 0.35) return; const s = Math.max(0, Math.min(x[0], y[0])), e = Math.min(D, Math.max(x[0], y[0])); if (e - s > 0.8) out.push(['l', [p[0][0] + u[0] * s, p[0][1] + u[1] * s], [p[0][0] + u[0] * e, p[0][1] + u[1] * e]]); }));
+  A.e.forEach(p => C.e.forEach(q => { const D = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), u = [(p[1][0] - p[0][0]) / D, (p[1][1] - p[0][1]) / D], f = r => [(r[0] - p[0][0]) * u[0] + (r[1] - p[0][1]) * u[1], (r[1] - p[0][1]) * u[0] - (r[0] - p[0][0]) * u[1]], x = f(q[0]), y = f(q[1]); const tl = ax && Math.abs(u[0] * ax[0] + u[1] * ax[1]) < 0.03 ? 2.2 : 0.35; if (Math.abs(x[1]) > tl || Math.abs(y[1]) > tl) return; const s = Math.max(0, Math.min(x[0], y[0])), e = Math.min(D, Math.max(x[0], y[0])); if (e - s > 0.8) out.push(['l', [p[0][0] + u[0] * s, p[0][1] + u[1] * s], [p[0][0] + u[0] * e, p[0][1] + u[1] * e]]); }));
   A.c.forEach(p => C.c.forEach(q => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < 0.4 && Math.abs(p[2] - q[2]) < 0.4) out.push(['c', p]); else if (Math.abs(d - p[2] - q[2]) < 0.4) out.push(['p', [p[0] + (q[0] - p[0]) * p[2] / d, p[1] + (q[1] - p[1]) * p[2] / d]]); }));
   [[A.c, C.e], [C.c, A.e]].forEach(g => g[0].forEach(c => g[1].forEach(e => { const D = Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]), u = [(e[1][0] - e[0][0]) / D, (e[1][1] - e[0][1]) / D], w = [c[0] - e[0][0], c[1] - e[0][1]], s = w[0] * u[0] + w[1] * u[1], h = Math.abs(w[1] * u[0] - w[0] * u[1]); if (s < -0.5 || s > D + 0.5 || Math.abs(h - c[2]) > 0.45) return; if (D < 4 && Math.abs(Math.hypot(...w) - c[2]) < 0.6) out.push(['l', e[0], e[1]]); else out.push(['p', [e[0][0] + u[0] * s, e[0][1] + u[1] * s]]); })));
   return out;
 }
+/* contour de l'union des volumes coupés d'une pièce : on retire les segments intérieurs */
+const inRs = (rs, q) => { let c = false; rs.forEach(l => { for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > q[1]) !== (l[j][1] > q[1]) && q[0] < (l[j][0] - l[i][0]) * (q[1] - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; }); return c; };
+const inCut = (p, q) => p.sec.some(s => s.cut.some(rs => inRs(rs, q)));
+function contour(p) {
+  const S0 = []; p.sec.forEach(s => s.cut.forEach(rs => rs.forEach(l => l.forEach((a, i) => { const b = l[(i + 1) % l.length]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-4) S0.push([a, b]); }))));
+  const bb = S0.map(e => [Math.min(e[0][0], e[1][0]) - .01, Math.max(e[0][0], e[1][0]) + .01, Math.min(e[0][1], e[1][1]) - .01, Math.max(e[0][1], e[1][1]) + .01]), out = [];
+  S0.forEach((e, i) => { const d = [e[1][0] - e[0][0], e[1][1] - e[0][1]], L = Math.hypot(...d), n = [-d[1] / L * 0.03, d[0] / L * 0.03], ts = [0, 1];
+    S0.forEach((f, j) => { if (i === j || bb[i][0] > bb[j][1] || bb[i][1] < bb[j][0] || bb[i][2] > bb[j][3] || bb[i][3] < bb[j][2]) return; const g = [f[1][0] - f[0][0], f[1][1] - f[0][1]], w = [f[0][0] - e[0][0], f[0][1] - e[0][1]], D = d[0] * g[1] - d[1] * g[0]; if (Math.abs(D) > 1e-9 * L) { const a = (w[0] * g[1] - w[1] * g[0]) / D, b = (w[0] * d[1] - w[1] * d[0]) / D; if (a > 0 && a < 1 && b > -1e-6 && b < 1 + 1e-6) ts.push(a); } else f.forEach(q => { const v = [q[0] - e[0][0], q[1] - e[0][1]], a = (v[0] * d[0] + v[1] * d[1]) / L / L; if (a > 0 && a < 1 && Math.abs(v[0] * d[1] - v[1] * d[0]) / L < 0.02) ts.push(a); }); });
+    ts.sort((a, b) => a - b); for (let k = ts.length - 1; k > 0; k--) if (ts[k] - ts[k - 1] < 1e-6) ts.splice(k === ts.length - 1 ? k - 1 : k, 1); let st = null; for (let k = 0; k + 1 < ts.length; k++) { const m = (ts[k] + ts[k + 1]) / 2, q = [e[0][0] + d[0] * m, e[0][1] + d[1] * m]; const inn = inCut(p, [q[0] + n[0], q[1] + n[1]]) && inCut(p, [q[0] - n[0], q[1] - n[1]]); if (!inn) { if (st == null) st = ts[k]; } if (st != null && (inn || k + 2 === ts.length)) { const en = inn ? ts[k] : ts[k + 1]; out.push([[e[0][0] + d[0] * st, e[0][1] + d[1] * st], [e[0][0] + d[0] * en, e[0][1] + d[1] * en]]); st = null; } } });
+  return { out };
+}
+/* arêtes vues à l'intérieur du contour des pièces non coupées */
+function edges(p) {
+  const l = p.sec.flatMap(s => s.edg || []), out = l.filter(e => { const D = Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]), u = [(e[1][0] - e[0][0]) / D, (e[1][1] - e[0][1]) / D]; return [[e[0], 1], [e[1], -1]].some(z => { const q = [z[0][0] + z[1] * u[0] * 0.15, z[0][1] + z[1] * u[1] * 0.15]; return !(inCut(p, [q[0] - u[1] * 0.06, q[1] + u[0] * 0.06]) && inCut(p, [q[0] + u[1] * 0.06, q[1] - u[0] * 0.06])); }) || !p.sec.some(s => s.cut.some(rs => { const m = [e[0][0] - 0.1 * u[0], e[0][1] - 0.1 * u[1]]; return inRs(rs, m); })); });
+  /* raccordement d'une tige sur une sphère */
+  p.sec.filter(s => s.sph).forEach(s => p.sec.filter(t => t.axe).forEach(t => { const C = s.sph[0], A = t.axe, w = [C[0] - A.P[0], C[1] - A.P[1]], c = w[0] * A.ax[0] + w[1] * A.ax[1]; if (Math.abs(w[0] * A.ax[1] - w[1] * A.ax[0]) > 0.1) return; A.prof.forEach(q => { const h = Math.sqrt(Math.max(0, s.sph[1] ** 2 - q[2] ** 2)); [c + h, c - h].forEach(a => { if (a > q[0] + 0.05 && a < q[1] - 0.05) out.push([A.at(a, q[2]), A.at(a, -q[2])]); }); }); }));
+  return out;
+}
 /* opts : { cls: n° pièce → classe (coloriage) ou null, hl: [a, b] contact à surligner, bal: repères des pièces } */
+/* point du repère d'une pièce dans une coupe locale, s'il tombe bien sur la pièce */
+const bvOf = (p, view) => { const b = p.bv && p.bv[view]; if (!b) return null; const q = view === 'D' ? [b[0], -b[1]] : b; return p.sec.some(s => [...s.cut, ...s.see].some(rs => inRs(rs, q))) ? q : null; };
+/* pièces qu'aucune coupe ne repère */
+const hiddenP = ex => ex.pcs.filter(p => !p[4] && !(ex.v2 || []).some(v => viewParts(ex, ex.tp || 0, v[0], v[1], v[3]).some(q => q.n === p[0] && bvOf(q, v[0])))).map(p => p[0]);
 let PATN = 0;
+/* repères des pièces : à partir de 11, pour ne pas les confondre avec les classes d'équivalence 0, 1, 2… */
+const rep = n => n + 10;
+const clsList = (ex, s) => ex.pcs.filter(p => p[2] === s).map(p => rep(p[0])).sort((a, b) => a - b).join(', ');
 function planSvg(ex, view, c, opts) {
   opts = opts || {}; const t = ex.tp || 0, parts = viewParts(ex, t, view, c, opts.only), id = 'pl' + (++PATN); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, defs = '', g = '';
   parts.forEach(p => p.sec.forEach(s => [...s.see, ...s.cut].forEach(rs => rs[0].forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }))));
@@ -413,21 +447,25 @@ function planSvg(ex, view, c, opts) {
   /* ressorts : deux rangées de spires coupées */
   (ex.spr && !opts.only ? ex.spr(t) : []).forEach(r => { if (view !== 'F' && !(view === 'G')) return; const n = 7; for (let i = 0; i <= n; i++) [1, -1].forEach(e => { const a = r.a0 + (r.a1 - r.a0) * (i + (e < 0 ? 0.5 : 0)) / (n + 0.5), P = V.add(r.P, V.k(dirv(r.d), a)), n2 = r.d === 'y' ? [1, 0] : [0, 1], m = VIEWS[view](0), Q = app(m, V.add(P, r.d === 'y' ? [view === 'F' ? e * r.r : 0, 0, view === 'F' ? 0 : e * r.r] : [0, e * r.r, 0])); g += `<circle cx="${Q[0].toFixed(1)}" cy="${(-Q[1]).toFixed(1)}" r="${r.w || 1.3}" style="fill:var(--bg);stroke:var(--ink)" stroke-width="${1.2 * u}"/>`; }); });
   /* 2. les parties coupées : contour de l'union, puis remplissage et hachures */
-  parts.forEach((p, i) => { const all = p.sec.flatMap(s => s.cut.map(c1 => pathOf(c1))); if (!all.length) return; all.forEach(d => { g += `<path d="${d}" fill="none" style="stroke:var(--ink)" stroke-width="${sw * 2}" stroke-linejoin="round"/>`; });
-    const one = [true, false].map(q => ({ h: q, d: p.sec.filter(s => s.hatch === q).flatMap(s => s.cut.filter(c1 => c1.length === 1).map(c1 => { const l = c1[0]; let ar = 0; l.forEach((a, k) => { const b = l[(k + 1) % l.length]; ar += a[0] * b[1] - b[0] * a[1]; }); return pathOf([ar < 0 ? l.slice().reverse() : l]); })).join('') })).filter(q => q.d); one.forEach(q => { g += `<path d="${q.d}" style="fill:${tint(p, q.h ? 26 : 34)}"/>` + (q.h ? `<path d="${q.d}" fill="url(#${id}h${i})"/>` : ''); });
-    p.sec.forEach(s => s.cut.forEach(c1 => { if (c1.length === 1) return; const d = pathOf(c1); g += `<path d="${d}" fill-rule="evenodd" style="fill:${tint(p, s.hatch ? 26 : 34)}"/>` + (s.hatch ? `<path d="${d}" fill-rule="evenodd" fill="url(#${id}h${i})"/>` : ''); }));
+  const FE = parts.map(p => contour(p));
+  parts.forEach((p, i) => { p.sec.forEach(s => s.cut.forEach(c1 => { const d = pathOf(c1); g += `<path d="${d}" fill-rule="evenodd" style="fill:${tint(p, s.hatch ? 26 : 34)};stroke:${tint(p, s.hatch ? 26 : 34)}" stroke-width="${0.3 * u}"/>`; }));
+    const hd = p.sec.filter(s => s.hatch).flatMap(s => s.cut); const one = hd.filter(c1 => c1.length === 1).map(c1 => { const l = c1[0]; let ar = 0; l.forEach((a, k) => { const b = l[(k + 1) % l.length]; ar += a[0] * b[1] - b[0] * a[1]; }); return pathOf([ar < 0 ? l.slice().reverse() : l]); }).join(''); if (one) g += `<path d="${one}" fill="url(#${id}h${i})"/>`; hd.filter(c1 => c1.length > 1).forEach(c1 => { g += `<path d="${pathOf(c1)}" fill-rule="evenodd" fill="url(#${id}h${i})"/>`; }); });
+  /* un seul trait par surface de contact : les contours sont tracés après tous les remplissages */
+  const later = (i, q) => { for (let k = i + 1; k < parts.length; k++) if (inCut(parts[k], q)) return true; return false; };
+  parts.forEach((p, i) => { let d = ''; FE[i].out.concat(edges(p)).forEach(e => { const m = [(e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2], D = Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]) || 1, n = [-(e[1][1] - e[0][1]) / D * 0.08, (e[1][0] - e[0][0]) / D * 0.08]; if (later(i, [m[0] + n[0], m[1] + n[1]]) && later(i, [m[0] - n[0], m[1] - n[1]])) return; d += `M${P2(...e[0])}L${P2(...e[1])}`; }); if (d) g += `<path d="${d}" fill="none" style="stroke:var(--ink)" stroke-width="${sw}" stroke-linecap="round"/>`;
     p.sec.forEach(s => s.fil.forEach(l => { g += `<path d="M${P2(...l[0])}L${P2(...l[1])}" style="stroke:var(--ink)" stroke-width="${0.9 * u}"/>`; })); });
   /* 3. contacts surlignés */
-  if (opts.hl) { contacts(parts, opts.hl[0], opts.hl[1]).forEach(k => { const st = `style="stroke:var(--hot);fill:none" stroke-width="${5 * u}" stroke-linecap="round" opacity=".9"`; g += k[0] === 'l' ? `<path d="M${P2(...k[1])}L${P2(...k[2])}" ${st}/>` : k[0] === 'c' ? `<circle cx="${k[1][0].toFixed(1)}" cy="${(-k[1][1]).toFixed(1)}" r="${k[1][2]}" ${st}/>` : `<circle cx="${k[1][0].toFixed(1)}" cy="${(-k[1][1]).toFixed(1)}" r="${5 * u}" style="fill:var(--hot)"/>`; }); }
+  if (opts.hl) { contacts(parts, opts.hl[0], opts.hl[1], axV(ex, t, view, opts.hl[0], opts.hl[1])).forEach(k => { const st = `style="stroke:var(--hot);fill:none" stroke-width="${5 * u}" stroke-linecap="round" opacity=".9"`; g += k[0] === 'l' ? `<path d="M${P2(...k[1])}L${P2(...k[2])}" ${st}/>` : k[0] === 'c' ? `<circle cx="${k[1][0].toFixed(1)}" cy="${(-k[1][1]).toFixed(1)}" r="${k[1][2]}" ${st}/>` : `<circle cx="${k[1][0].toFixed(1)}" cy="${(-k[1][1]).toFixed(1)}" r="${5 * u}" style="fill:var(--hot)"/>`; }); }
   if (opts.pts && view === 'F') { const k = ex.kin(t), q0 = {}; ex.L.forEach(l => { if (q0[l.p]) return; q0[l.p] = 1; const P = l.P(k), r = 5.5 * u, sd = Object.values(q0).some(z => z !== 1 && Math.hypot(z[0] - P[0], z[1] - P[1]) < 18 * u) ? -1 : 1; q0[l.p] = P; g += `<path d="M${(P[0] - r).toFixed(1)} ${(-P[1]).toFixed(1)}h${2 * r}M${P[0].toFixed(1)} ${(-P[1] - r).toFixed(1)}v${2 * r}" style="stroke:var(--hot)" stroke-width="${2 * u}"/>` + `<text text-anchor="${sd < 0 ? 'end' : 'start'}" x="${(P[0] + sd * 8 * u).toFixed(1)}" y="${(-P[1] - 6 * u).toFixed(1)}" font-size="${15 * u}" font-weight="700" style="fill:var(--hot);stroke:var(--bg);paint-order:stroke;font-family:var(--font-ui)" stroke-width="${4 * u}">${l.p}</text>`; }); }
   /* 4. repères des pièces */
-  let top = 0, bot = 0; const pad = 14 * u;
-  if (opts.bal && view === 'F') {
-    const L = parts.filter(p => p.b).map(p => p.b.l ? { n: p.n, s: p.s, b: [...app(ex.kin(t).T[p.s] || I4, [...p.b.l, 0]).slice(0, 2), p.b.up] } : p).map(p => ({ n: p.n, x: p.b[0], y: p.b[1], up: p.b[2] == null ? p.b[1] >= (y0 + y1) / 2 : p.b[2] > 0 })), step = 30 * u;
+  let top = 0, bot = 0, xm = x0; const pad = 14 * u;
+  if (opts.bal) {
+    const L0 = view !== 'F' ? parts.filter(p => bvOf(p, view)).map(p => { const q = bvOf(p, view); return { n: p.n, s: p.s, x: q[0], y: q[1], up: q[2] == null ? q[1] >= (y0 + y1) / 2 : q[2] > 0 }; }) : parts.filter(p => p.b).map(p => p.b.l ? { n: p.n, s: p.s, b: [...app(ex.kin(t).T[p.s] || I4, [...p.b.l, 0]).slice(0, 2), p.b.up] } : p).map(p => ({ n: p.n, s: p.s, x: p.b[0], y: p.b[1], up: p.b[2] == null ? p.b[1] >= (y0 + y1) / 2 : p.b[2] > 0 })), L = L0, step = 30 * u;
     [true, false].forEach(up => { const l = L.filter(q => q.up === up).sort((a, b) => a.x - b.x); if (!l.length) return; if (up) top = 44 * u; else bot = 44 * u; l.forEach((q, i) => { q.lx = i ? Math.max(q.x, l[i - 1].lx + step) : Math.max(q.x, x0); }); const over = l[l.length - 1].lx - x1; if (over > 0) for (let i = l.length - 1, m = x1; i >= 0; i--) { l[i].lx = Math.min(l[i].lx, m); m = l[i].lx - step; }
-      l.forEach(q => { const ly = up ? y1 + 26 * u : y0 - 26 * u; g += `<path d="M${P2(q.x, q.y)}L${P2(q.lx, ly)}" style="stroke:var(--lead)" stroke-width="${1.2 * u}"/><circle cx="${q.x}" cy="${-q.y}" r="${2.6 * u}" style="fill:var(--lead)"/><circle cx="${q.lx.toFixed(1)}" cy="${(-ly).toFixed(1)}" r="${11.5 * u}" style="fill:var(--bg);stroke:var(--lead)" stroke-width="${1.3 * u}"/><text x="${q.lx.toFixed(1)}" y="${(-ly + 4.6 * u).toFixed(1)}" text-anchor="middle" style="font:600 ${13 * u}px var(--font-ui);fill:var(--fg)">${q.n}</text>`; }); });
+      xm = Math.min(xm, l[0].lx - 2 * u);
+      l.forEach(q => { const ly = up ? y1 + 26 * u : y0 - 26 * u; g += `<path d="M${P2(q.x, q.y)}L${P2(q.lx, ly)}" style="stroke:var(--lead)" stroke-width="${1.2 * u}"/><circle cx="${q.x}" cy="${-q.y}" r="${2.6 * u}" style="fill:var(--lead)"/><circle cx="${q.lx.toFixed(1)}" cy="${(-ly).toFixed(1)}" r="${11.5 * u}" style="fill:var(--bg);stroke:${col(q) || 'var(--lead)'}" stroke-width="${(col(q) ? 2.4 : 1.3) * u}"/><text x="${q.lx.toFixed(1)}" y="${(-ly + 4.6 * u).toFixed(1)}" text-anchor="middle" style="font:600 ${13 * u}px var(--font-ui);fill:var(--fg)">${rep(q.n)}</text>`; }); });
   }
-  const vx = x0 - pad, vy = -y1 - pad - top, vw = W + 2 * pad, vh = H + 2 * pad + top + bot;
+  const vx = xm - pad, vy = -y1 - pad - top, vw = x1 - xm + 2 * pad, vh = H + 2 * pad + top + bot;
   const mw = Math.round(vw / u * 1.35);
   return `<svg class="g plan" viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" style="max-width:${mw}px" role="img" aria-label="Plan en coupe : ${ex.nom}"><defs>${defs}</defs>${g}</svg>`;
 }
@@ -527,6 +565,8 @@ const gammaTxt = ex => { const nl = ex.L.length, np = ex.sol.length, g = nl - np
 /* sv : savoir (A, B, C, D) ; sol : classes d'équivalence ; kin(t) : positions pour t de 0 à 1 ; pcs : [repère, nom, classe, volumes, point du repère] ;
    L : liaisons (a = pièce enveloppe, b = pièce enveloppée) ; lk : traits du schéma ; s : échelle du schéma (px par mm) */
 const EXS = [], ex = o => { o.dirs = o.dirs || {}; o.tp = o.tp || 0; EXS.push(o); };
+/* anneau d'arrêt logé dans une gorge : volume de l'anneau */
+const ann = (d, P, a0, a1, ro, ri) => R(d, P, [[a0, a1, ro, ri]]);
 const si = t => Math.sin(TAU * t), of = (q, x, y) => [q[0] + x, q[1] + y];
 /* intersection de deux cercles : point à r1 de P et r2 de Q (côté g = ±1) */
 const cc = (P, r1, Q, r2, g) => { const d = Math.hypot(Q[0] - P[0], Q[1] - P[1]), a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, r1 * r1 - a * a)), u = [(Q[0] - P[0]) / d, (Q[1] - P[1]) / d]; return [P[0] + a * u[0] - g * hh * u[1], P[1] + a * u[1] + g * hh * u[0]]; };
@@ -537,21 +577,22 @@ ex({ id: 'poulie', sv: 'A', nom: 'Poulie de renvoi', ctx: 'Une poulie tourne sur
   kin: t => ({ T: { 1: Rx(TAU * t) } }),
   pcs: [
     [1, 'Chape', 0, [B(-44, 44, 60, 70, -20, 20), EX([[62, -20], [62, 20], [0, 18], [-15, 10], [-15, -10], [0, -18]], -40, -30, [circ(0, 0, 6)]), EX([[62, -20], [62, 20], [0, 18], [-15, 10], [-15, -10], [0, -18]], 30, 40, [circ(0, 0, 6)])], [-35, 40]],
-    [2, 'Axe', 0, [R('x', [0, 0, 0], [[-45, -40, 10], [-40, 44, 6]])], [-43, 5, -1]],
-    [3, 'Anneau d’arrêt', 0, [R('x', [0, 0, 0], [[40, 43, 9, 6]])], [41.5, -7.5]],
-    [4, 'Poulie', 1, [R('x', [0, 0, 0], [[-30, 30, 12, 6], [-5, 5, 34, 12], [-14, -5, 46, 34], [-5, 5, 40, 34], [5, 14, 46, 34]])], [9, -40]]],
+    [2, 'Axe', 0, [R('x', [0, 0, 0], [[-45, -40, 10], [-40, 40, 6], [40, 43, 4.8], [43, 46, 6]])], [-43, 5, -1]],
+    [3, 'Anneau d’arrêt', 0, [R('x', [0, 0, 0], [[40, 43, 9, 4.8]])], [41.5, -7.5]],
+    [4, 'Poulie', 1, [R('x', [0, 0, 0], [[-30, 28.6, 12, 6], [-5, 5, 34, 12], [-14, -5, 46, 34], [-5, 5, 40, 34], [5, 14, 46, 34]])], [9, -40]]],
   L: [{ a: 1, b: 0, t: 'pv', p: 'A', d: 'x', P: () => [0, 0, 0], surf: 'Un cylindre d’axe (A, x⃗) et deux plans de normale x⃗ : les faces du moyeu entre les joues.', mob: 'La poulie tourne autour de (A, x⃗). Elle ne peut pas glisser.' }],
   s: 2.2, lk: ({ p }) => [[0, p(0, '-'), of(p(0, '-'), -18, 0), of(p(0, '-'), -18, -78)], ['b', of(p(0, '-'), -18, -78), 90], [1, p(0, 'f'), of(p(0, 'f'), 0, 44)], [1, of(p(0, 'f'), -20, 44), of(p(0, 'f'), 20, 44)]],
   rq: 'Le rectangle appartient ici à la poulie : c’est elle qui enveloppe l’axe. Dessiner le rectangle sur la chape donnerait la même liaison.' });
 
 ex({ id: 'verin', sv: 'A', nom: 'Vérin pneumatique', ctx: 'L’air comprimé déplace un piston dans un cylindre. Rien n’empêche la tige de tourner.', sol: ['corps', 'tige'], T0: 5, tp: 0.04,
-  kin: t => { const x = -10 + 42 * si(t); return { x, T: { 1: Mx(Tr(x, 0, 0), Rx(0.9 * (Math.cos(TAU * t) - Math.cos(TAU * 0.04)))) } }; },
+  kin: t => { const x = -8 + 40 * si(t); return { x, T: { 1: Mx(Tr(x, 0, 0), Rx(0.9 * (Math.cos(TAU * t) - Math.cos(TAU * 0.04)))) } }; },
   pcs: [
     [1, 'Cylindre', 0, [R('x', [0, 0, 0], [[-70, 50, 22, 18]])], [-40, 20]],
-    [2, 'Fond', 0, [R('x', [0, 0, 0], [[-80, -70, 26, 0], [-70, -64, 18, 5]], { h: 1 }), B(-100, -80, -10, 10, -8, 8)], [-75, -20]],
+    [2, 'Fond', 0, [R('x', [0, 0, 0], [[-80, -70, 26, 0], [-70, -66, 18, 9]], { h: 1 }), B(-100, -80, -10, 10, -8, 8)], [-75, -20]],
     [3, 'Nez', 0, [R('x', [0, 0, 0], [[44, 50, 18, 6], [50, 62, 26, 6]])], [56, 18]],
-    [4, 'Piston', 1, [R('x', [0, 0, 0], [[-7, 7, 18, 5]])], [0, -12]],
-    [5, 'Tige', 1, [R('x', [0, 0, 0], [[-7, 7, 5], [7, 112, 6]])], [90, 0]]],
+    [4, 'Piston', 1, [R('x', [0, 0, 0], [[-7, 7, 18, 4]])], [0, -12]],
+    [5, 'Tige', 1, [R('x', [0, 0, 0], [[-15, -7, 3.6], [-7, 7, 4], [7, 112, 6]], { fil: [-15, -7, 2.9] })], [90, 0]],
+    [6, 'Écrou de piston', 1, [R('x', [0, 0, 0], [[-13, -7, 8, 3.6]])], [-10, 6, 1]]],
   L: [{ a: 0, b: 1, t: 'pg', p: 'A', d: 'x', P: () => [0, 0, 0], surf: 'Deux portées cylindriques de même axe (A, x⃗) : piston dans cylindre, tige dans nez.', mob: 'La tige glisse selon x⃗ et peut tourner autour de x⃗ : deux mouvements indépendants.' }],
   s: 1.8, lk: ({ p, k }) => [[0, p(0, 'f'), of(p(0, 'f'), 0, 34)], ['b', of(p(0, 'f'), 0, 34), -90], [1, p(0, '-'), of(p(0, '-'), -16 + k.x * 0.8 - 36, 0)], [1, p(0, '+'), of(p(0, '+'), 90 + k.x * 0.8, 0)], [1, of(p(0, '+'), 90 + k.x * 0.8, -12), of(p(0, '+'), 90 + k.x * 0.8, 12)]],
   rq: 'La tige est visible à travers le rectangle et il n’y a pas d’arrêts : c’est un pivot glissant. Avec des arrêts, ce serait un pivot.' });
@@ -559,9 +600,10 @@ ex({ id: 'verin', sv: 'A', nom: 'Vérin pneumatique', ctx: 'L’air comprimé d�
 ex({ id: 'etau', sv: 'A', nom: 'Étau', ctx: 'La manivelle fait tourner la vis, qui déplace le mors mobile sur le corps.', sol: ['corps', 'vis', 'mors'], T0: 12, tp: 0,
   kin: t => { const x = 20 * si(t); return { x, T: { 1: Rx(x / 10 * TAU), 2: Tr(x, 0, 0) } }; },
   pcs: [
-    [1, 'Corps', 0, [EX([[-54, -26], [-54, 26], [-38, 26], [-38, 6], [-46, 11], [-46, -11], [-38, -6], [-38, -26]], -90, 84), EX(rect(-38, 14, -20, 20), -90, -76, [circ(0, 0, 7)]), B(56, 76, -38, 32, -20, 20), B(-60, 50, -62, -54, -34, 34)], [66, 0]],
-    [2, 'Vis', 1, [R('x', [0, 0, 0], [[-76, -71, 11], [-71, 40, 6], [-94, -76, 7], [-110, -94, 6]], { fil: [-71, 40, 4.8] })], [30, 0]],
-    [3, 'Bague goupillée', 1, [R('x', [0, 0, 0], [[-95, -90, 11, 7]])], [-92.5, 9]],
+    [1, 'Corps', 0, [EX([[-54, -26], [-54, 26], [-38, 26], [-38, 6], [-46, 11], [-46, -11], [-38, -6], [-38, -26]], -90, 84), B(56, 76, -38, 32, -20, 20), B(-60, 50, -62, -54, -34, 34)], [66, 0]],
+    [6, 'Palier vissé', 0, [EX(rect(-38, 14, -20, 20), -90, -76, [circ(0, 0, 7)])], [-83, -30]],
+    [2, 'Vis', 1, [R('x', [0, 0, 0], [[-76, -71, 11], [-71, 40, 6], [-98, -76, 7], [-112, -98, 6]], { fil: [-71, 40, 4.8] })], [30, 0]],
+    [3, 'Bague goupillée', 1, [R('x', [0, 0, 0], [[-97, -91.7, 11, 7]])], [-94.5, 9]],
     [4, 'Manivelle', 1, [EX(link2([0, 0], [40, 0], 9, 6), -112, -104, [circ(0, 0, 6)]), R('x', [0, 40, 0], [[-140, -104, 5]])], [-125, 40]],
     [5, 'Mors mobile', 2, [EX(rect(-38, 32, -20, 20), -30, 0, [circ(0, 0, 6)]), EX([[-38, 6], [-46, 11], [-46, -11], [-38, -6]], -30, 0)], [-15, 24]]],
   L: [
@@ -575,12 +617,14 @@ ex({ id: 'etau', sv: 'A', nom: 'Étau', ctx: 'La manivelle fait tourner la vis, 
 { const r = 20, l = 70; ex({ id: 'bielle', sv: 'A', nom: 'Micromoteur', ctx: 'Le système bielle-manivelle : la translation du piston devient une rotation du vilebrequin.', sol: ['carter', 'vilebrequin', 'bielle', 'piston'], T0: 4, tp: 0,
   kin: t => { const a = TAU * t, A = [r * Math.cos(a), r * Math.sin(a)], b = Math.asin(-A[1] / l), x = A[0] + l * Math.cos(b); return { A, x, T: { 1: Rz(a), 2: Mx(Tr(A[0], A[1]), Rz(b)), 3: Tr(x, 0) } }; },
   pcs: [
-    [1, 'Carter', 0, [E([[-34, -34], [128, -34], [128, 34], [-34, 34]], -32, -20, [circ(0, 0, 8)]), R('x', [0, 0, 0], [[36, 128, 28, 20], [122, 128, 20, 0]])], [60, 24]],
-    [2, 'Vilebrequin', 1, [R('z', [0, 0, 0], [[-44, -14, 8], [-37, -32, 13], [-20, -14, 13]]), E(link2([0, 0], [r, 0], 13, 9), -14, -5), R('z', [r, 0, 0], [[-5, 8, 6]])], [20, 0, 1]],
-    [3, 'Anneau d’arrêt', 1, [R('z', [r, 0, 0], [[5, 8, 9, 6]])]],
-    [4, 'Bielle', 2, [E(link2([0, 0], [l, 0], 11, 8), -5, 5, [circ(0, 0, 6), circ(l, 0, 5)])], [55, 0, -1]],
-    [5, 'Piston', 3, [R('x', [0, 0, 0], [[10, 20, 20, 0], [-14, 10, 20, 15]], { h: 1 })], [105, -10]],
-    [6, 'Axe de piston', 3, [R('z', [0, 0, 0], [[-15, 15, 5]]), R('z', [0, 0, 0], [[5, 14, 8, 5], [-14, -5, 8, 5]])], [90, 0]]],
+    [1, 'Carter', 0, [E(rect(-34, 40, -36, 36), -32, -20, [circ(0, 0, 8)]), EX(circ(0, 0, 36), 33, 40, [circ(0, 0, 25)])], [36.5, -31]],
+    [7, 'Cylindre vissé', 0, [R('x', [0, 0, 0], [[40, 46, 36, 20], [46, 122, 27, 20], [122, 128, 27, 0]], { h: 1 })], [70, 23.5]],
+    [2, 'Vilebrequin', 1, [R('z', [0, 0, 0], [[-41, -37, 8], [-37, -33.2, 6.6], [-33.2, -20, 8], [-20, -14, 13]]), E(link2([0, 0], [r, 0], 13, 9), -14, -5), R('z', [r, 0, 0], [[-5, 6.2, 6], [6.2, 8.2, 5], [8.2, 10, 6]])], [20, 0, 1]],
+    [8, 'Anneau élastique', 1, [ann('z', [0, 0, 0], -37, -33.2, 12, 6.6)], null, { D: [-10, -35] }],
+    [3, 'Anneau d’arrêt', 1, [ann('z', [r, 0, 0], 6.2, 8.2, 9, 5)], null, { D: [27, 7.2] }],
+    [4, 'Bielle', 2, [E(link2([0, 0], [l, 0], 10, 8), -5, 5, [circ(0, 0, 6), circ(l, 0, 5)])], [55, 0, -1]],
+    [5, 'Piston', 3, [R('x', [0, 0, 0], [[10, 20, 20, 0], [-14, 10, 20, 15]], { h: 1 }), R('z', [0, 0, 0], [[6, 14.2, 8, 5], [-14.2, -5, 8, 5]])], [105, -10]],
+    [6, 'Axe de piston', 3, [R('z', [0, 0, 0], [[-19, 19, 5]])], [90, 0]]],
   L: [
     { a: 0, b: 1, t: 'pv', p: 'O', d: 'z', P: () => [0, 0, 0], surf: 'Un cylindre d’axe (O, z⃗) et deux épaulements.', mob: 'Rotation autour de (O, z⃗) seulement.' },
     { a: 1, b: 2, t: 'pv', p: 'A', d: 'z', P: k => [...k.A, 0], surf: 'Un cylindre d’axe (A, z⃗), arrêté des deux côtés.', mob: 'La bielle tourne autour du maneton.' },
@@ -594,12 +638,16 @@ ex({ id: 'etau', sv: 'A', nom: 'Étau', ctx: 'La manivelle fait tourner la vis, 
   kin: t => { const a = TAU * t, A = [r * Math.cos(a), r * Math.sin(a)], C = cc(A, l, D, m, 1); return { A, C, T: { 1: Rz(a), 2: Mx(Tr(...A), Rz(ang2(A, C))), 3: Mx(Tr(...D), Rz(ang2(D, C))) } }; },
   pcs: [
     [1, 'Platine', 0, [E([[-26, -36], [118, -36], [118, 12], [-26, 26]], -24, -14, [circ(0, 0, 7), circ(...D, 7)]), R('z', [0, 0, 0], [[-34, -14, 12, 7]]), R('z', [...D, 0], [[-34, -14, 12, 7]])], [50, -28]],
-    [2, 'Arbre moteur', 1, [R('z', [0, 0, 0], [[-44, -4, 7], [-38, -34, 11]])]],
-    [3, 'Manivelle', 1, [E(link2([0, 0], [r, 0], 10, 8), -14, -5, [circ(0, 0, 7)]), R('z', [r, 0, 0], [[-5, 8, 5], [5, 8, 8]])], [-4, 6]],
+    [2, 'Arbre moteur', 1, [R('z', [0, 0, 0], [[-44, -39.4, 7], [-39.4, -35.8, 5.8], [-35.8, -5, 7]])], [0, 0, -1], { D: [0, -28, -1] }],
+    [8, 'Anneau élastique', 1, [ann('z', [0, 0, 0], -39.4, -35.8, 11, 5.8)], null, { D: [-9, -37.6] }],
+    [3, 'Manivelle', 1, [E(link2([0, 0], [r, 0], 10, 8), -14, -5, [circ(0, 0, 7)]), R('z', [r, 0, 0], [[-5, 6.2, 5], [6.2, 8.4, 4], [8.4, 10.4, 5]])], [9, 1.5, 1]],
+    [9, 'Anneau de manivelle', 1, [ann('z', [r, 0, 0], 6.2, 8.4, 8, 4)]],
     [4, 'Bielle', 2, [E(link2([0, 0], [l, 0], 8, 8), -5, 5, [circ(0, 0, 5), circ(l, 0, 5)])], [55, 26]],
-    [5, 'Palonnier', 3, [E(link2([0, 0], [m, 0], 10, 8), -14, -5, [circ(0, 0, 7)]), R('z', [m, 0, 0], [[-5, 8, 5], [5, 8, 8]])], [97, 6, -1]],
-    [6, 'Arbre du balai', 3, [R('z', [0, 0, 0], [[-44, 4, 7], [-38, -34, 11]])], [95, -14]],
-    [7, 'Balai', 3, [E(link2([0, 0], [120, 0], 5, 3), -4, 3, [], {})]]].map((p, i) => i === 6 ? [7, 'Porte-balai', 3, [E(link2([m + 8, 0], [120, 0], 5, 3), -13, -6), B(100, 132, -2.5, 2.5, -13, -4)], null] : p),
+    [5, 'Palonnier', 3, [E(link2([0, 0], [m, 0], 10, 8), -14, -5, [circ(0, 0, 7)]), R('z', [m, 0, 0], [[-5, 6.2, 5], [6.2, 8.4, 4], [8.4, 10.4, 5]])], [97, 6, -1]],
+    [10, 'Anneau de palonnier', 3, [ann('z', [m, 0, 0], 6.2, 8.4, 8, 4)]],
+    [6, 'Arbre du balai', 3, [R('z', [0, 0, 0], [[-44, -39.4, 7], [-39.4, -35.8, 5.8], [-35.8, 4, 7]])], [95, -14], { D: [97, -42] }],
+    [11, 'Anneau élastique', 3, [ann('z', [0, 0, 0], -39.4, -35.8, 11, 5.8)], null, { D: [86, -37.6] }],
+    [7, 'Balai', 3, [E(link2([0, 0], [120, 0], 5, 3), -4, 3, [], {})]]].map(p => p[0] === 7 ? [7, 'Porte-balai', 3, [E(link2([m + 8, 0], [120, 0], 5, 3), -13, -6), B(100, 132, -2.5, 2.5, -13, -4)], null] : p),
   L: [
     { a: 0, b: 1, t: 'pv', p: 'O', d: 'z', P: () => [0, 0, 0], surf: 'Un cylindre d’axe (O, z⃗) et deux épaulements.', mob: 'La manivelle fait des tours complets autour de (O, z⃗).' },
     { a: 1, b: 2, t: 'pv', p: 'A', d: 'z', P: k => [...k.A, 0], surf: 'Un cylindre d’axe (A, z⃗) arrêté des deux côtés.', mob: 'Rotation autour de (A, z⃗).' },
@@ -614,9 +662,10 @@ v2: [['D', 0, 'Coupe locale par l’arbre moteur, vue de dessus'], ['D', -14, 'C
   spr: t => [{ P: [0, 0, 0], d: 'y', a0: e * si(t) + r + 7, a1: 62, r: 11 }],
   pcs: [
     [1, 'Bâti', 0, [E([[-40, -40], [40, -40], [40, 92], [-40, 92]], -34, -22, [circ(0, 0, 8)]), B(-15, 15, 64, 88, -30, -12), R('y', [0, 0, 0], [[62, 90, 15, 7]])], [11, 76]],
-    [2, 'Arbre', 1, [R('z', [0, 0, 0], [[-44, 9, 8], [-22, -9, 13], [-38, -34, 13]])], [0, 0]],
+    [2, 'Arbre', 1, [R('z', [0, 0, 0], [[-44, -39.4, 8], [-39.4, -35.6, 6.8], [-35.6, -22, 8], [-22, -9, 13], [-9, 9, 8]])], [0, 0]],
+    [5, 'Anneau élastique', 1, [ann('z', [0, 0, 0], -39.4, -35.6, 13, 6.8)], null, { D: [-10, -37.5] }],
     [3, 'Came', 1, [E(circ(e, 0, r, 60), -9, 9, [circ(0, 0, 8)])], [14, -15]],
-    [4, 'Poussoir', 2, [R('y', [0, 0, 0], [[0, 6, 32], [6, 76, 7]])], [-20, 41]]],
+    [4, 'Poussoir', 2, [R('y', [0, 0, 0], [[0, 6, 21], [6, 76, 7]])], [-15, 41]]],
   L: [
     { a: 0, b: 1, t: 'pv', p: 'O', d: 'z', P: () => [0, 0, 0], surf: 'Un cylindre d’axe (O, z⃗) et deux épaulements.', mob: 'La came tourne autour de (O, z⃗).' },
     { a: 2, b: 1, t: 'cp', p: 'I', d: 'z', n: 'y', sa: 90, lo: [44, 4], P: k => [k.C[0], k.y, 0], surf: 'Le cylindre de la came touche le plan du plateau le long d’une droite : (I, z⃗).', mob: 'Le contact glisse sur le plateau. La normale commune est y⃗.' },
@@ -630,10 +679,15 @@ v2: [['D', 0, 'Coupe par l’arbre, vue de dessus']],
   dirs: { x4: aP },
   pcs: [
     [1, 'Bâti', 0, [E([[-110, -26], [30, -26], [30, 20], [-40, 112], [-110, 112]], -36, -24, [circ(0, 0, 7), circ(...A, 6)]), B(-120, 40, -36, -26, -36, 20)], [-60, -31]],
-    [2, 'Bras', 1, [R('z', [0, 0, 0], [[-44, -18, 7], [-24, -20, 12], [-40, -36, 12]]), E(link2([0, 0], [c, 0], 14, 10), -18, -11, [circ(c, 0, 5)]), E(link2([0, 0], [c, 0], 14, 10), 11, 18, [circ(c, 0, 5)]), R('z', [0, 0, 0], [[-11, 11, 12]]), B(c, 150, -5, 5, -18, -11), B(c, 150, -5, 5, 11, 18), R('z', [144, 0, 0], [[-20, 20, 13]])], [0, 0, -1]],
+    [2, 'Bras', 1, [R('z', [0, 0, 0], [[-46, -42.2, 7], [-42.2, -38, 5.6], [-38, -24, 7], [-24, -18, 12]]), E(link2([0, 0], [c, 0], 14, 10), -18, -11, [circ(c, 0, 5)]), R('z', [0, 0, 0], [[-11, 11, 12]]), B(c + 9, 140, -5, 5, -18, -11), R('z', [144, 0, 0], [[-18, 11, 13]])], [0, 0, -1], { D: [30, -14] }],
+    [6, 'Flasque vissé', 1, [E(link2([0, 0], [c, 0], 14, 10), 11, 18, [circ(c, 0, 5)]), B(c + 9, 140, -5, 5, 11, 18), R('z', [144, 0, 0], [[11, 18, 13]])], null, { D: [45, 14.5, -1] }],
+    [7, 'Anneau élastique', 1, [ann('z', [0, 0, 0], -42.2, -38, 12, 5.6)], null, { D: [9, -40] }],
     [3, 'Écrou', 2, [R('x', [0, 0, 0], [[-13, 13, 10, 4]], { fi: 1 }), R('z', [0, 0, 0], [[-18, -9, 5], [9, 18, 5]])], [80, 9]],
-    [4, 'Vis', 3, [R('x', [0, 0, 0], [[-28, -9, 9], [-9, 185, 4], [16, 21, 8]], { fil: [21, 185, 3] })], [15, 41]],
-    [5, 'Carcasse moteur', 4, [R('x', [0, 0, 0], [[-42, -34, 15, 0], [-34, -9, 15, 10], [-9, 16, 15, 4]], { h: 1 }), R('z', [0, 0, 0], [[-42, -14, 6], [-24, -14, 10], [-40, -36, 10]])], [-90, 98]]],
+    [4, 'Vis', 3, [R('x', [0, 0, 0], [[-28, -9, 9], [-9, 17.4, 4], [17.4, 21, 3.2], [21, 185, 4]], { fil: [21, 185, 3.2] })], [15, 41]],
+    [8, 'Bague d’arrêt', 3, [R('x', [0, 0, 0], [[17.4, 21, 8, 3.2]])], { l: [19, 6], up: 1 }],
+    [5, 'Carcasse moteur', 4, [R('x', [0, 0, 0], [[-34, -9, 15, 10], [-9, 16, 15, 4]], { h: 1 }), R('z', [0, 0, 0], [[-44, -41.2, 6], [-41.2, -37.4, 4.8], [-37.4, -24, 6], [-24, -14, 10]])], { l: [2, 12], up: 1 }],
+    [9, 'Flasque arrière vissé', 4, [R('x', [0, 0, 0], [[-42, -34, 15, 0]], { h: 1 })], { l: [-38, 5], up: 1 }],
+    [10, 'Anneau de carcasse', 4, [ann('z', [0, 0, 0], -41.2, -37.4, 10, 4.8)]]],
   L: [
     { a: 0, b: 4, t: 'pv', p: 'A', d: 'z', lo: [-16, -16], P: () => [...A, 0], surf: 'Un cylindre d’axe (A, z⃗) et deux épaulements : le tourillon de la carcasse.', mob: 'Le moteur bascule autour de (A, z⃗) pour suivre l’écrou.' },
     { a: 4, b: 3, t: 'pv', p: 'E', d: 'x4', lo: [-6, 32], P: k => { const u = 42; return [A[0] + u * Math.cos(k.al), A[1] + u * Math.sin(k.al), 0]; }, surf: 'Un cylindre d’axe (E, x⃗₄) et deux épaulements : le rotor dans la carcasse.', mob: 'La vis tourne sur elle-même sans avancer par rapport à la carcasse.' },
@@ -641,7 +695,7 @@ v2: [['D', 0, 'Coupe par l’arbre, vue de dessus']],
     { a: 2, b: 1, t: 'pv', p: 'C', d: 'z', lo: [18, 18], P: k => [...k.C, 0], surf: 'Un cylindre d’axe (C, z⃗), arrêté par les deux flasques du bras.', mob: 'L’écrou pivote dans le bras autour de (C, z⃗).' },
     { a: 0, b: 1, t: 'pv', p: 'O', d: 'z', lo: [-16, -14], P: () => [0, 0, 0], surf: 'Un cylindre d’axe (O, z⃗) et deux épaulements.', mob: 'Le bras tourne autour de (O, z⃗).' }],
   gp: [[310, 330], [540, 250], [470, 60], [150, 60], [80, 250]],
-v2: [['D', 0, 'Coupe locale par l’axe du bras, vue de dessus', [1, 2]]],
+v2: [['D', 0, 'Coupe locale par l’axe du bras, vue de dessus', [1, 2, 6, 7]]],
   s: 3, lk: ({ p, w, eq, k }) => [[0, p(0), of(p(0), 0, 42)], ['b', of(p(0), 0, 42), -90], [4, ...eq(p(0), 1, 1)], [3, p(1, '-'), p(2, '+')], [2, ...eq(p(3), 2, 1)], [1, p(4), w(1.6 * k.C[0], 1.6 * k.C[1])], [0, p(4), of(p(4), 0, 42)], ['b', of(p(4), 0, 42), -90]],
   rq: 'L’hélicoïdale en F et le pivot en C sont deux liaisons distinctes : deux symboles séparés, reliés par l’écrou. Les confondre supprimerait une liaison.' }); }
 
@@ -650,9 +704,9 @@ ex({ id: 'porte', sv: 'B', nom: 'Porte sur gonds', ctx: 'Une porte tourne sur de
   kin: t => ({ T: { 1: Ry(-0.8 * si(t)) } }),
   pcs: [
     [1, 'Dormant', 0, [B(-34, -14, -80, 80, -12, 12), B(-16, 0, -56, -48, -5, 5), B(-16, 0, 24, 32, -5, 5)], [-24, 0]],
-    [2, 'Gond', 0, [R('y', [0, 0, 0], [[-56, -48, 8], [-48, -18, 4], [24, 32, 8], [32, 60, 4]], { h: 1 })], [0, 40, 1]],
-    [3, 'Écrou borgne', 0, [R('y', [0, 0, 0], [[-20, -14, 7, 0], [60, 66, 7, 0]], { h: 1 })], [2, -17, -1]],
-    [4, 'Paumelle', 1, [R('y', [0, 0, 0], [[-48, -20, 8, 4], [32, 60, 8, 4]]), B(6, 14, -48, -20, -3, 3), B(6, 14, 32, 60, -3, 3)], [6, -36, -1]],
+    [2, 'Gond', 0, [R('y', [0, 0, 0], [[-56, -48, 8], [-48, -15, 4], [24, 32, 8], [32, 64, 4]], { h: 1 })], [0, 40, 1]],
+    [3, 'Écrou borgne', 0, [R('y', [0, 0, 0], [[-18.4, -15, 7, 4], [-15, -11, 7, 0], [61.6, 65, 7, 4], [65, 69, 7, 0]], { h: 1 })], [5.5, 66, 1]],
+    [4, 'Paumelle', 1, [R('y', [0, 0, 0], [[-48, -20, 8, 4], [32, 60, 8, 4]]), B(6, 12, -48, -20, -3, 3), B(6, 12, 32, 60, -3, 3)], [6, -36, -1]],
     [5, 'Vantail', 1, [B(12, 110, -78, 78, -5, 5)], [60, 20]]],
   L: [{ a: 1, b: 0, t: 'pv', p: 'A', d: 'y', P: () => [0, 0, 0], surf: 'Des cylindres de même axe (A, y⃗), et des plans de normale y⃗ en appui et en arrêt.', mob: 'La porte tourne autour de (A, y⃗). Elle ne monte pas.' }],
   s: 2, lk: ({ p }) => [[0, p(0, '-'), of(p(0, '-'), 0, 18), of(p(0, '-'), -50, 18)], ['b', of(p(0, '-'), -50, 18), 180], [1, p(0, 'f'), of(p(0, 'f'), 100, 0)], [1, of(p(0, 'f'), 100, -34), of(p(0, 'f'), 100, 34)]],
@@ -671,8 +725,8 @@ ex({ id: 'rail', sv: 'B', nom: 'Guidage linéaire', ctx: 'Un chariot se déplace
 ex({ id: 'telescope', sv: 'B', nom: 'Bras télescopique', ctx: 'Un bras oriente sa partie coulissante. C’est une chaîne ouverte : aucun cycle.', sol: ['socle', 'fourreau', 'coulisse'], T0: 7,
   kin: t => { const a = 0.75 * si(t), x = 14 - 14 * Math.cos(2 * TAU * t); return { a, x, T: { 1: Rz(a), 2: Mx(Rz(a), Tr(x, 0)) } }; }, dirs: { x1: k => k.a / RAD },
   pcs: [
-    [1, 'Socle', 0, [E([[-24, 24], [-24, -70], [24, -70], [24, 24]], -34, -22), B(-40, 40, -80, -70, -34, 24), R('z', [0, 0, 0], [[-22, -14, 14], [-14, 14, 7]])], [0, 0, 1]],
-    [2, 'Rondelle vissée', 0, [R('z', [0, 0, 0], [[14, 18, 13]])]],
+    [1, 'Socle', 0, [E([[-24, 24], [-24, -70], [24, -70], [24, 24]], -34, -22), B(-40, 40, -80, -70, -34, 24), R('z', [0, 0, 0], [[-22, -14, 14], [-14, 15.4, 7]])], [0, 0, 1]],
+    [2, 'Rondelle vissée', 0, [R('z', [0, 0, 0], [[15.4, 19.4, 13]])], null, { D: [9, 17.4, -1] }],
     [3, 'Fourreau', 1, [R('z', [0, 0, 0], [[-14, 14, 18, 7]]), EX(rect(-14, 14, -14, 14), 15, 24, []), EX(rect(-14, 14, -14, 14), 24, 100, [rect(-8, 8, -8, 8)])], [60, 11]],
     [4, 'Coulisse', 2, [EX(rect(-8, 8, -8, 8), 30, 128, [], { nh: 1 }), B(128, 134, -14, 14, -10, 10), B(134, 150, 8, 14, -8, 8), B(134, 150, -14, -8, -8, 8)], [115, 0, -1]]],
   L: [
@@ -685,10 +739,12 @@ ex({ id: 'telescope', sv: 'B', nom: 'Bras télescopique', ctx: 'Un bras oriente 
 { const r = 18; ex({ id: 'scie', sv: 'B', nom: 'Scie sauteuse', ctx: 'Le maneton pousse la coulisse par une rainure : la rotation du moteur devient un va-et-vient de la lame.', sol: ['bâti', 'plateau', 'coulisse'], T0: 3, tp: 0.07,
   kin: t => { const a = TAU * t, A = [r * Math.cos(a), r * Math.sin(a)]; return { A, T: { 1: Rz(a), 2: Tr(0, A[1]) } }; },
   pcs: [
-    [1, 'Bâti', 0, [E([[-40, -66], [40, -66], [40, 70], [-40, 70]], -36, -24, [circ(0, 0, 7)]), B(-13, 13, 42, 66, -30, -8), B(-13, 13, -62, -40, -30, -8), R('y', [0, 0, 0], [[42, 66, 13, 5], [-62, -40, 13, 5]])], [9, 55]],
-    [2, 'Plateau-manivelle', 1, [R('z', [0, 0, 0], [[-46, -14, 7], [-40, -36, 11], [-24, -14, 12], [-14, -7, 27]]), R('z', [r, 0, 0], [[-7, 7, 5]])], [16.3, 7.7]],
-    [3, 'Coulisse', 2, [E(slot(-24, 24, 0, 12), -5, 5, [slot(-20, 20, 0, 5)]), R('y', [0, 0, 0], [[11.5, 62, 5], [-68, -11.5, 5]])], [-26, 15]],
-    [4, 'Lame', 2, [B(-5, 5, -110, -66, -1, 1)], [0, -90]]],
+    [1, 'Bâti', 0, [E([[-40, -66], [40, -66], [40, 70], [-40, 70]], -36, -24, [circ(0, 0, 7)])], [-33, 45], { G: [-30, 20] }],
+    [5, 'Guides vissés', 0, [B(-13, 13, 42, 66, -24, -8), B(-13, 13, -62, -40, -24, -8), R('y', [0, 0, 0], [[42, 66, 13, 5], [-62, -40, 13, 5]])], [9, 55], { G: [9, 55] }],
+    [2, 'Plateau-manivelle', 1, [R('z', [0, 0, 0], [[-46, -41.6, 7], [-41.6, -37.6, 5.6], [-37.6, -24, 7], [-24, -14, 12], [-14, -7, 27]]), R('z', [r, 0, 0], [[-7, 7, 5]])], [16.3, 7.7], { G: [-20, 5, 1] }],
+    [6, 'Anneau élastique', 1, [ann('z', [0, 0, 0], -41.6, -37.6, 11, 5.6)], null, { G: [-39.6, -8] }],
+    [3, 'Coulisse', 2, [E(slot(-24, 24, 0, 12), -5, 5, [slot(-20, 20, 0, 5)]), R('y', [0, 0, 0], [[11.5, 62, 5], [-68, -11.5, 5]])], [-26, 15], { G: [0, 45] }],
+    [4, 'Lame', 2, [B(-5, 5, -110, -66, -1, 1)], [0, -90], { G: [0, -90] }]],
   L: [
     { a: 0, b: 1, t: 'pv', p: 'O', d: 'z', P: () => [0, 0, 0], surf: 'Un cylindre d’axe (O, z⃗) et deux épaulements.', mob: 'Le plateau tourne autour de (O, z⃗).' },
     { a: 2, b: 1, t: 'cp', p: 'A', d: 'z', n: 'y', sa: 90, lo: [44, 4], P: k => [...k.A, 0], surf: 'Le cylindre du maneton contre les faces planes de la rainure : une droite (A, z⃗).', mob: 'Le maneton glisse selon x⃗ dans la rainure et y tourne. La normale est y⃗.' },
@@ -700,9 +756,10 @@ ex({ id: 'telescope', sv: 'B', nom: 'Bras télescopique', ctx: 'Un bras oriente 
 { const be = 18, r = 9, y0 = 30, cb = cosd(be), sb = sind(be); ex({ id: 'pompe', sv: 'B', nom: 'Pompe à plateau tournant', ctx: 'Le plateau incliné tourne et repousse le piston à chaque tour. La pression maintient le contact.', sol: ['corps', 'arbre', 'piston'], T0: 3, tp: 0, fix: 1,
   kin: t => { const a = TAU * t, X = (r - y0 * sb * Math.cos(a)) / cb, n = [cb, sb * Math.cos(a), sb * Math.sin(a)]; return { a, X, n, I: [X - r * n[0], y0 - r * n[1], -r * n[2]], T: { 1: Rx(a), 2: Tr(X, y0) } }; }, dirs: { n1: k => k.n },
   pcs: [
-    [1, 'Corps', 0, [EX(rect(-60, 26, -24, 24), -62, -34, [circ(0, 0, 9)]), EX(rect(-60, 52, -24, 24), 32, 80, [circ(y0, 0, 7)]), B(-62, 80, -70, -60, -24, 24)], [56, 0]],
-    [2, 'Arbre à plateau', 1, [R('x', [0, 0, 0], [[-90, -14, 9], [-34, -28, 14]]), R(be, [0, 0, 0], [[-12, 0, 44]])], [-6, -20]],
-    [3, 'Bague goupillée', 1, [R('x', [0, 0, 0], [[-68, -62, 14, 9]])], [-65, 11]],
+    [1, 'Corps', 0, [EX(rect(-60, 26, -24, 24), -62, -34, [circ(0, 0, 9)]), B(-62, 80, -70, -60, -24, 24)], [-45, -40]],
+    [5, 'Bloc-cylindre vissé', 0, [EX(rect(-60, 52, -24, 24), 32, 80, [circ(y0, 0, 7)])], [56, 0]],
+    [2, 'Arbre à plateau', 1, [R('x', [0, 0, 0], [[-90, -6, 9], [-34, -28, 14]]), R(be, [0, 0, 0], [[-12, 0, 44]])], [-6, -20]],
+    [3, 'Bague goupillée', 1, [R('x', [0, 0, 0], [[-69.4, -63.4, 14, 9]])], [-66.4, 11]],
     [4, 'Piston', 2, [S([0, 0, 0], r), R('x', [0, 0, 0], [[6, 13, 5], [13, 76, 7]])], [70, 30]]],
   L: [
     { a: 0, b: 1, t: 'pv', p: 'O', d: 'x', P: () => [-48, 0, 0], surf: 'Un cylindre d’axe (O, x⃗) et deux plans d’arrêt.', mob: 'L’arbre tourne autour de (O, x⃗).' },
@@ -711,14 +768,17 @@ ex({ id: 'telescope', sv: 'B', nom: 'Bras télescopique', ctx: 'Un bras oriente 
   s: 3, lk: ({ p, w, k }) => { const f = p(1, 'f'), q = p(1, [1.5, 1]), d = [q[0] - f[0], q[1] - f[1]], yc = p(0)[1], u = (yc - f[1]) / d[1], x = f[0] + u * d[0]; return [[0, p(0, 'f'), of(p(0, 'f'), 0, 44)], ['b', of(p(0, 'f'), 0, 44), -90], [1, p(0, '-'), of(p(0, '-'), -30, 0)], [1, p(0, '+'), [x, yc]], [1, f, [f[0] + 1.75 * u * d[0], f[1] + 1.75 * u * d[1]]], [2, p(1, [-11.5, 0]), p(2, '-')], [0, p(2, 'f'), of(p(2, 'f'), 0, 50)], ['b', of(p(2, 'f'), 0, 50), -90]]; },
   rq: 'Le contact ponctuel n’empêche qu’un seul mouvement. On le dessine tangent au plan incliné : la normale est n⃗₁, pas x⃗.' }); }
 
-{ const A = [-50, -58], BL = [-70, 10], Lt = 64; ex({ id: 'benne', sv: 'B', nom: 'Benne basculante', ctx: 'Un vérin articulé à ses deux extrémités soulève la benne d’un camion.', sol: ['châssis', 'benne', 'corps', 'tige'], T0: 8, tp: 0.16,
+{ const A = [-50, -58], BL = [-70, 10], Lt = 57; ex({ id: 'benne', sv: 'B', nom: 'Benne basculante', ctx: 'Un vérin articulé à ses deux extrémités soulève la benne d’un camion.', sol: ['châssis', 'benne', 'corps', 'tige'], T0: 8, tp: 0.16,
   kin: t => { const th = -(18 - 17 * Math.cos(TAU * t)) * RAD, M = Rz(th), Bp = app(M, [...BL, 0]).slice(0, 2), al = ang2(A, Bp), D = Math.hypot(Bp[0] - A[0], Bp[1] - A[1]); return { th, B: Bp, al, D, T: { 1: M, 2: Mx(Tr(...A), Rz(al)), 3: Mx(Tr(...Bp), Rz(al)) } }; }, dirs: { x2: k => k.al / RAD },
   pcs: [
-    [1, 'Châssis', 0, [E([[-120, -22], [14, -22], [14, 9], [-9, 9], [-14, -8], [-120, -8]], -26, -17, [circ(0, 0, 5)]), E([[-120, -22], [14, -22], [14, 9], [-9, 9], [-14, -8], [-120, -8]], 17, 26, [circ(0, 0, 5)]), E([[-66, -20], [-34, -20], [-40, -68], [-60, -68]], -17, -9, [circ(...A, 5)]), E([[-66, -20], [-34, -20], [-40, -68], [-60, -68]], 9, 17, [circ(...A, 5)]), B(-120, -110, -22, -8, -17, 17)], [-115, -15]],
-    [2, 'Axes', 0, [R('z', [0, 0, 0], [[-28, 28, 5]]), R('z', [...A, 0], [[-20, 20, 5]])], [-50, -58]],
-    [3, 'Benne', 1, [B(-120, 14, 24, 30, -34, 34), B(-120, -114, 30, 62, -34, 34), B(-114, 14, 30, 58, -34, -30), B(-114, 14, 30, 58, 30, 34), E([[-10, 25], [12, 25], [8, -8], [-8, -8]], -17, -9, [circ(0, 0, 5)]), E([[-10, 25], [12, 25], [8, -8], [-8, -8]], 9, 17, [circ(0, 0, 5)]), E([[-84, 25], [-58, 25], [-63, 2], [-77, 2]], -15, -9, [circ(...BL, 4)]), E([[-84, 25], [-58, 25], [-63, 2], [-77, 2]], 9, 15, [circ(...BL, 4)]), R('z', [...BL, 0], [[-18, 18, 4]])], [-20, 34]],
-    [4, 'Corps de vérin', 2, [R('z', [0, 0, 0], [[-9, 9, 9, 5]]), R('x', [0, 0, 0], [[8, 12, 13, 0], [12, 58, 13, 10], [58, 63, 13, 4]], { h: 1 })], [-36, -45, -1]],
-    [5, 'Tige', 3, [R('z', [0, 0, 0], [[-9, 9, 8, 4]]), R('x', [0, 0, 0], [[-Lt - 2, -Lt + 2, 10], [-Lt + 2, -7, 4]])], [-62, 0]]],
+    [1, 'Châssis', 0, [E([[-120, -22], [14, -22], [14, 9], [-9, 9], [-14, -8], [-120, -8]], -26, -17, [circ(0, 0, 5)]), E([[-120, -22], [14, -22], [14, 9], [-9, 9], [-14, -8], [-120, -8]], 17, 26, [circ(0, 0, 5)]), E([[-66, -20], [-34, -20], [-40, -68], [-60, -68]], -20, -14, [circ(...A, 5)]), E([[-66, -20], [-34, -20], [-40, -68], [-60, -68]], 14, 20, [circ(...A, 5)]), B(-120, -110, -22, -8, -17, 17)], [-115, -15]],
+    [2, 'Axes', 0, [R('z', [0, 0, 0], [[-28, 28, 5]]), R('z', [...A, 0], [[-23, 23, 5]])], [-50, -58]],
+    [3, 'Benne', 1, [B(-120, 14, 24, 30, -34, 34), B(-120, -114, 30, 62, -34, 34), B(-114, 14, 30, 58, -34, -30), B(-114, 14, 30, 58, 30, 34), E([[-10, 25], [12, 25], [8, -8], [-8, -8]], -17, -9, [circ(0, 0, 5)]), E([[-10, 25], [12, 25], [8, -8], [-8, -8]], 9, 15.6, [circ(0, 0, 5)]), E([[-84, 25], [-58, 25], [-63, 2], [-77, 2]], -18, -14, [circ(...BL, 4)]), E([[-84, 25], [-58, 25], [-63, 2], [-77, 2]], 14, 18, [circ(...BL, 4)])], [-20, 34]],
+    [6, 'Axe de tige', 1, [R('z', [...BL, 0], [[-20, 20, 4]])], { l: [-70, 10], up: 1 }],
+    [4, 'Corps de vérin', 2, [R('z', [0, 0, 0], [[-14, 12.6, 9, 5]]), R('x', [0, 0, 0], [[8, 12, 13, 0], [12, 58, 13, 10]], { h: 1 })], { l: [30, -11.5], up: -1 }],
+    [7, 'Nez vissé', 2, [R('x', [0, 0, 0], [[58, 63, 13, 4]])], { l: [60.5, 9], up: -1 }],
+    [5, 'Tige', 3, [R('z', [0, 0, 0], [[-14, 12.6, 8, 4]]), R('x', [0, 0, 0], [[-Lt - 2, -Lt + 2, 2.8], [-Lt + 2, -7, 4]])], [-62, 0]],
+    [8, 'Piston vissé', 3, [R('x', [0, 0, 0], [[-Lt - 2, -Lt + 2, 10, 2.8]])], { l: [-Lt, -7], up: -1 }]],
   L: [
     { a: 0, b: 1, t: 'pv', p: 'O', d: 'z', P: () => [0, 0, 0], surf: 'Un cylindre d’axe (O, z⃗), arrêté par les flasques.', mob: 'La benne bascule autour de (O, z⃗).' },
     { a: 0, b: 2, t: 'pv', p: 'A', d: 'z', lo: [22, -4], P: () => [...A, 0], surf: 'Un cylindre d’axe (A, z⃗), arrêté par la chape.', mob: 'Le corps du vérin oscille autour de (A, z⃗).' },
@@ -730,25 +790,33 @@ v2: [['D', 0, 'Coupe locale par l’axe de la benne, vue de dessus', [1, 2, 3]]]
 
 { const A = [44, -34], C1 = 130, B1 = [66, -6], D = [46, 14], E0 = 22; ex({ id: 'pelle', sv: 'B', nom: 'Bras de pelleteuse', ctx: 'Deux vérins commandent la flèche et le balancier. Le graphe a deux cycles.', sol: ['tourelle', 'flèche', 'corps 1', 'tige 1', 'balancier', 'corps 2', 'tige 2'], T0: 10, tp: 0.3,
   kin: t => { const g = (43 + 14 * si(t)) * RAD, ps = (-74 + 24 * Math.sin(TAU * t + 1.4)) * RAD, M = Rz(g), W = q => app(M, [...q, 0]).slice(0, 2), Bp = W(B1), Cp = W([C1, 0]), Dp = W(D), Ep = W([C1 - E0 * Math.cos(ps), -E0 * Math.sin(ps)]), a1 = ang2(A, Bp), a2 = ang2(Dp, Ep); return { g, ps, B: Bp, C: Cp, D: Dp, E: Ep, a1, a2, T: { 1: M, 2: Mx(Tr(...A), Rz(a1)), 3: Mx(Tr(...Bp), Rz(a1)), 4: Mx(Tr(...Cp), Rz(g + ps)), 5: Mx(Tr(...Dp), Rz(a2)), 6: Mx(Tr(...Ep), Rz(a2)) } }; }, dirs: { x2: k => k.a1 / RAD, x5: k => k.a2 / RAD },
-  pcs: (() => { const fl = [[-9, -9], [20, -12], [66, -15], [124, -8], [137, -7], [138, 7], [124, 8], [60, 22], [40, 22], [-4, 10]], eye = r => R('z', [0, 0, 0], [[-7, 7, 7, r]]), cor = (L1) => R('x', [0, 0, 0], [[6, 9, 7, 0], [9, L1 - 3, 7, 5], [L1 - 3, L1, 7, 2.5]], { h: 1 }), tg = L1 => R('x', [0, 0, 0], [[-L1 - 2, -L1 + 2, 5], [-L1 + 2, -6, 2.5]]); return [
-    [1, 'Tourelle', 0, [B(-34, 60, -64, -52, -30, 30), E([[-14, -54], [58, -54], [52, -26], [36, -26], [12, 8], [-10, 8]], -23, -14, [circ(0, 0, 4), circ(...A, 4)]), E([[-14, -54], [58, -54], [52, -26], [36, -26], [12, 8], [-10, 8]], 14, 23, [circ(0, 0, 4), circ(...A, 4)]), R('z', [0, 0, 0], [[-24, 24, 4]]), R('z', [...A, 0], [[-24, 24, 4], [-14, -7, 7, 4], [7, 14, 7, 4]])], [-20, -58]],
-    [2, 'Flèche', 1, [E(fl, -14, -7, [circ(0, 0, 4)]), E(fl, 7, 14, [circ(0, 0, 4)]), R('z', [...B1, 0], [[-14, 14, 4]]), R('z', [...D, 0], [[-14, 14, 4]]), R('z', [C1, 0, 0], [[-14, 14, 4]]), R('z', [0, 0, 0], [[-7, 7, 9, 4]])], { l: [104, 0], up: 1 }],
-    [3, 'Corps de vérin 1', 2, [eye(4), cor(50)], { l: [26, -6], up: -1 }],
+  pcs: (() => { const fl = [[-9, -9], [20, -12], [66, -15], [124, -8], [137, -7], [138, 7], [124, 8], [60, 22], [40, 22], [-4, 10]], eye = r => R('z', [0, 0, 0], [[-7, 7, 7, r]]), cor = (L1) => R('x', [0, 0, 0], [[6, 9, 7, 0], [9, L1 - 4, 7, 5]], { h: 1 }), nez = L1 => R('x', [0, 0, 0], [[L1 - 4, L1, 7, 2.5]]), pis = L1 => R('x', [0, 0, 0], [[-L1 - 2, -L1 + 2, 5, 1.6]]), tg = L1 => R('x', [0, 0, 0], [[-L1 - 2, -L1 + 2, 1.6], [-L1 + 2, -6, 2.5]]); return [
+    [1, 'Tourelle', 0, [B(-34, 60, -64, -52, -30, 30), E([[-14, -54], [58, -54], [52, -26], [36, -26], [12, 8], [-10, 8]], -23, -14, [circ(0, 0, 4), circ(...A, 4)]), E([[-14, -54], [58, -54], [52, -26], [36, -26], [12, 8], [-10, 8]], 14, 23, [circ(0, 0, 4), circ(...A, 4)])], [-20, -58], { D: [55, 18] }],
+    [8, 'Axes de tourelle', 0, [R('z', [0, 0, 0], [[-24, 24, 4]]), R('z', [...A, 0], [[-24, 24, 4]])], [44, -34, -1], { D: [0, 0] }],
+    [9, 'Entretoises', 0, [R('z', [...A, 0], [[-14, -8, 7, 4], [7, 14, 7, 4]])], null, { D: [44, 10, -1] }],
+    [2, 'Flèche', 1, [E(fl, -13, -7, [circ(0, 0, 4)]), E(fl, 7, 14, [circ(0, 0, 4)]), R('z', [0, 0, 0], [[-7, 7, 9, 4]])], { l: [100, 2], up: 1 }, { D: [-7, 8] }],
+    [10, 'Axes de flèche', 1, [R('z', [...B1, 0], [[-14, 14, 4]]), R('z', [...D, 0], [[-14, 14, 4]]), R('z', [C1, 0, 0], [[-14, 14, 4]])], { l: [C1, 0], up: 1 }],
+    [3, 'Corps de vérin 1', 2, [eye(4), cor(50)], { l: [18, -6], up: -1 }],
+    [11, 'Nez vissé 1', 2, [nez(50)], { l: [48, -5], up: -1 }],
     [4, 'Tige 1', 3, [eye(4), tg(50)], { l: [-18, 0], up: -1 }],
-    [5, 'Balancier', 4, [E([[-28, -5], [-24, -8], [0, -9], [76, -6], [82, 0], [76, 6], [0, 9], [-24, 8], [-28, 5]], -7, 7, [circ(0, 0, 4), circ(-E0, 0, 3)]), R('z', [-E0, 0, 0], [[-10, 10, 3]]), E([[74, -6], [80, -6], [100, 6], [104, 24], [96, 34], [84, 30], [74, 6]], -14, 14)], { l: [50, 0], up: 1 }],
-    [6, 'Corps de vérin 2', 5, [eye(4), cor(50)], { l: [24, 6], up: 1 }],
-    [7, 'Tige 2', 6, [R('z', [0, 0, 0], [[7, 10, 6, 3], [-10, -7, 6, 3]]), R('x', [0, 0, 0], [[-61, -57, 5], [-57, -9, 2.5]])], { l: [-20, 0], up: 1 }]]; })(),
+    [12, 'Piston 1', 3, [pis(50)], { l: [-50, -3.5], up: -1 }],
+    [5, 'Balancier', 4, [E([[-28, -5], [-24, -8], [0, -9], [76, -6], [82, 0], [76, 6], [0, 9], [-24, 8], [-28, 5]], -7, 7, [circ(0, 0, 4), circ(-E0, 0, 3)]), E([[74, -6], [80, -6], [100, 6], [104, 24], [96, 34], [84, 30], [74, 6]], -14, 14)], { l: [50, 0], up: 1 }],
+    [13, 'Axe de balancier', 4, [R('z', [-E0, 0, 0], [[-11, 11, 3]])], { l: [-E0, 0], up: 1 }],
+    [6, 'Corps de vérin 2', 5, [eye(4), cor(50)], { l: [16, 6], up: 1 }],
+    [14, 'Nez vissé 2', 5, [nez(50)], { l: [48, 5], up: 1 }],
+    [7, 'Tige 2', 6, [R('z', [0, 0, 0], [[7.8, 10.8, 5, 3], [-10, -7, 5, 3]]), B(-13, 0, -3, 3, 7.8, 10.8, 0), B(-13, 0, -3, 3, -10, -7), B(-14, -10.5, -3, 3, -10, 10.8), R('x', [0, 0, 0], [[-61, -57, 1.6], [-57, -14, 2.5]])].map(q => q.k === 'E' ? Object.assign(q, { holes: [circ(0, 0, 3)].filter(() => q.n1 - q.n0 < 4) }) : q), { l: [-20, 0], up: 1 }],
+    [15, 'Piston 2', 6, [R('x', [0, 0, 0], [[-61, -57, 5, 1.6]])], { l: [-59, 3.5], up: 1 }]]; })(),
   L: [
     { a: 0, b: 1, t: 'pv', p: 'O', d: 'z', lo: [-16, -14], P: () => [0, 0, 0], surf: 'Un cylindre d’axe (O, z⃗), arrêté par la chape.', mob: 'La flèche monte et descend autour de (O, z⃗).' },
-    { a: 0, b: 2, t: 'pv', p: 'A', d: 'z', lo: [22, 6], P: () => [...A, 0], surf: 'Un cylindre d’axe (A, z⃗), arrêté par la chape.', mob: 'Le corps 2 oscille autour de (A, z⃗).' },
-    { a: 2, b: 3, t: 'pg', p: 'F', d: 'x2', lo: [26, 8], P: k => [A[0] + 30 * Math.cos(k.a1), A[1] + 30 * Math.sin(k.a1), 0], surf: 'Deux portées cylindriques d’axe (F, x⃗₂).', mob: 'La tige 3 coulisse dans le corps 2 selon x⃗₂.' },
-    { a: 1, b: 3, t: 'pv', p: 'B', d: 'z', lo: [18, 14], P: k => [...k.B, 0], surf: 'Un cylindre d’axe (B, z⃗), arrêté par la flèche.', mob: 'La tige 3 pousse la flèche et pivote autour de (B, z⃗).' },
+    { a: 0, b: 2, t: 'pv', p: 'A', d: 'z', lo: [22, 6], P: () => [...A, 0], surf: 'Un cylindre d’axe (A, z⃗), arrêté par la chape.', mob: 'Le corps 1 (classe 2) oscille autour de (A, z⃗).' },
+    { a: 2, b: 3, t: 'pg', p: 'F', d: 'x2', lo: [26, 8], P: k => [A[0] + 30 * Math.cos(k.a1), A[1] + 30 * Math.sin(k.a1), 0], surf: 'Deux portées cylindriques d’axe (F, x⃗₂).', mob: 'La tige 1 (classe 3) coulisse dans le corps 1 selon x⃗₂.' },
+    { a: 1, b: 3, t: 'pv', p: 'B', d: 'z', lo: [18, 14], P: k => [...k.B, 0], surf: 'Un cylindre d’axe (B, z⃗), arrêté par la flèche.', mob: 'La tige 1 pousse la flèche et pivote autour de (B, z⃗).' },
     { a: 1, b: 4, t: 'pv', p: 'C', d: 'z', lo: [20, -8], P: k => [...k.C, 0], surf: 'Un cylindre d’axe (C, z⃗), arrêté par la flèche.', mob: 'Le balancier tourne autour de (C, z⃗).' },
-    { a: 1, b: 5, t: 'pv', p: 'D', d: 'z', lo: [-18, -6], P: k => [...k.D, 0], surf: 'Un cylindre d’axe (D, z⃗), arrêté par la flèche.', mob: 'Le corps 5 oscille autour de (D, z⃗).' },
-    { a: 5, b: 6, t: 'pg', p: 'G', d: 'x5', lo: [-10, -26], P: k => [k.D[0] + 38 * Math.cos(k.a2), k.D[1] + 38 * Math.sin(k.a2), 0], surf: 'Deux portées cylindriques d’axe (G, x⃗₅).', mob: 'La tige 6 coulisse dans le corps 5 selon x⃗₅.' },
-    { a: 4, b: 6, t: 'pv', p: 'E', d: 'z', lo: [-4, -18], P: k => [...k.E, 0], surf: 'Un cylindre d’axe (E, z⃗), arrêté par le balancier.', mob: 'La tige 6 pousse le balancier et pivote autour de (E, z⃗).' }],
+    { a: 1, b: 5, t: 'pv', p: 'D', d: 'z', lo: [-18, -6], P: k => [...k.D, 0], surf: 'Un cylindre d’axe (D, z⃗), arrêté par la flèche.', mob: 'Le corps 2 (classe 5) oscille autour de (D, z⃗).' },
+    { a: 5, b: 6, t: 'pg', p: 'G', d: 'x5', lo: [-10, -26], P: k => [k.D[0] + 38 * Math.cos(k.a2), k.D[1] + 38 * Math.sin(k.a2), 0], surf: 'Deux portées cylindriques d’axe (G, x⃗₅).', mob: 'La tige 2 (classe 6) coulisse dans le corps 2 selon x⃗₅.' },
+    { a: 4, b: 6, t: 'pv', p: 'E', d: 'z', lo: [-4, -18], P: k => [...k.E, 0], surf: 'Un cylindre d’axe (E, z⃗), arrêté par le balancier.', mob: 'La tige 2 pousse le balancier et pivote autour de (E, z⃗).' }],
   gp: [[90, 190], [310, 190], [130, 350], [330, 350], [540, 190], [310, 40], [520, 40]],
-v2: [['D', 0, 'Coupe locale par l’axe de la flèche, vue de dessus', [1, 2]]],
+v2: [['D', 0, 'Coupe locale par l’axe de la flèche, vue de dessus', [1, 2, 8, 9]]],
   s: 3.7, lk: ({ p, w, eq, k }) => { const M = k.T[1], q = (x, y) => w(...app(M, [x, y, 0])), M4 = k.T[4], q4 = (x, y) => w(...app(M4, [x, y, 0])); return [[0, p(0), of(p(0), 0, 46)], ['b', of(p(0), 0, 46), -90], [0, p(1), of(p(1), 0, 40)], ['b', of(p(1), 0, 40), -90], [1, p(0), q(46, 0), q(66, 0), p(4)], [1, q(46, 0), p(5)], [1, q(66, 0), p(3)], [2, ...eq(p(1), 2, -1, 16, 22)], [3, p(2, '+'), p(3)], [4, p(7), p(4), q4(72, 0)], [5, ...eq(p(5), 6, 1, 16, 22)], [6, p(6, '+'), p(7)]]; },
   rq: 'La flèche 1 est une seule pièce qui porte cinq articulations : O, B, C, D reliées par les mêmes traits. Tracez-la en premier, le reste se place ensuite.' }); }
 EXS.find(e => e.id === 'pelle').rq = 'La flèche 1 est une seule pièce qui porte quatre articulations, O, B, C et D : tous ses traits doivent se rejoindre. Tracez-la en premier, les vérins se placent ensuite.';
@@ -757,39 +825,41 @@ ex({ id: 'galet', sv: 'C', nom: 'Galet tendeur', ctx: 'Ce galet appuie sur une c
   kin: t => ({ T: { 1: Rx(TAU * t) } }),
   pcs: [
     [1, 'Support', 0, [EX(rect(-66, 24, -20, 20), -32, -18, [circ(0, 0, 6)]), B(-52, -18, -76, -66, -20, 20)], [-25, -40]],
-    [2, 'Axe épaulé', 0, [R('x', [0, 0, 0], [[-48, -18, 6], [-18, -12, 14], [-12, 28, 8]], { fil: [-48, -32, 4.8] })], [-15, 8]],
+    [2, 'Axe épaulé', 0, [R('x', [0, 0, 0], [[-48, -18, 6], [-18, -12, 14], [-12, 24.4, 8], [24.4, 27.4, 6.8], [27.4, 31, 8]], { fil: [-48, -32, 4.8] })], [-15, 8]],
     [3, 'Écrou', 0, [R('x', [0, 0, 0], [[-42, -32, 12, 6]])], [-37, 8]],
     [4, 'Galet', 1, [R('x', [0, 0, 0], [[-12, 20, 24, 11], [-12, -7, 42, 24], [-7, 15, 34, 24], [15, 20, 42, 24]])], [4, 28]],
     [5, 'Coussinet emmanché serré', 1, [R('x', [0, 0, 0], [[-12, 20, 11, 8]])], [5, -9.5]],
-    [6, 'Rondelle', 0, [R('x', [0, 0, 0], [[20, 23, 15, 8]])], [21.5, 12]],
-    [7, 'Anneau élastique', 0, [R('x', [0, 0, 0], [[23, 25.5, 12, 8]])], [24.2, -10]]],
-  L: [{ a: 1, b: 0, t: 'pv', p: 'A', d: 'x', lo: [0, 28], P: () => [4, 0, 0], surf: 'Un cylindre d’axe (A, x⃗) entre 5 et 2, un plan de normale x⃗ à gauche (épaulement de 2) et un à droite (rondelle 6).', mob: 'Le cylindre laisse Rx et Tx. Les deux plans suppriment Tx : il reste Rx.' }],
+    [6, 'Rondelle', 0, [R('x', [0, 0, 0], [[21.2, 24.4, 15, 8]])], [22.8, 12]],
+    [7, 'Anneau élastique', 0, [R('x', [0, 0, 0], [[24.4, 27.4, 12, 6.8]])], [25.9, -10]]],
+  L: [{ a: 1, b: 0, t: 'pv', p: 'A', d: 'x', lo: [0, 28], P: () => [4, 0, 0], surf: 'Un cylindre d’axe (A, x⃗) entre 15 et 12, un plan de normale x⃗ à gauche (épaulement de 12) et un à droite (rondelle 16).', mob: 'Le cylindre laisse Rx et Tx. Les deux plans suppriment Tx : il reste Rx.' }],
   s: 2.4, lk: ({ p }) => [[0, p(0, '-'), of(p(0, '-'), -20, 0), of(p(0, '-'), -20, 60)], ['b', of(p(0, '-'), -20, 60), -90], [1, p(0, 'F'), of(p(0, 'F'), 0, -48)], [1, of(p(0, 'F'), -22, -48), of(p(0, 'F'), 22, -48)]],
-  rq: 'Le coussinet est emmanché serré dans le galet : les pièces 4 et 5 bougent ensemble. L’écrou, la rondelle et l’anneau restent liés au support.' });
+  rq: 'Le coussinet est emmanché serré dans le galet : les pièces 14 et 15 bougent ensemble. L’écrou, la rondelle et l’anneau restent liés au support.' });
 
 ex({ id: 'indexage', sv: 'C', nom: 'Doigt d’indexage', ctx: 'On tire le bouton pour dégager le doigt. Le ressort le remet en place.', sol: ['corps', 'doigt'], T0: 4,
   kin: t => { const y = 7 - 7 * Math.cos(TAU * t); return { y, T: { 1: Mx(Tr(0, y), Ry(0.8 * (1 - Math.cos(TAU * t)))) } }; },
   spr: t => [{ P: [0, 0, 0], d: 'y', a0: 1 + 7 - 7 * Math.cos(TAU * t) - 6, a1: 18.5, r: 7.2, w: 1.1 }],
   pcs: [
     [1, 'Plaque', 0, [EY(rect(-22, 22, -48, 48), -44, -28, [circ(0, 0, 9)])], [-36, -36]],
-    [2, 'Corps vissé', 0, [R('y', [0, 0, 0], [[-52, -28, 9, 5], [-28, -20, 17, 5], [-20, 20, 14, 9], [20, 28, 14, 5]], { fi: 1 })], [-12, 4]],
+    [2, 'Corps vissé', 0, [R('y', [0, 0, 0], [[-52, -28, 9, 5], [-28, -20, 17, 5], [-20, 20, 14, 9]], { fi: 1 })], [-12, 4]],
+    [7, 'Bouchon vissé', 0, [R('y', [0, 0, 0], [[20, 28, 14, 5]])], [10, 23, 1]],
     [3, 'Doigt', 1, [R('y', [0, 0, 0], [[-68, -64, 3, 0, 5], [-64, -14, 5], [-14, -7, 9], [-7, 44, 5]])], [0, -58]],
     [4, 'Bouton', 1, [R('y', [0, 0, 0], [[28, 34, 12, 5], [34, 44, 17, 5], [44, 50, 17, 0]], { h: 1 })], [14, 44]],
     [5, 'Goupille', 1, [R('x', [0, 38, 0], [[-17, 17, 2]])], [-14, 38, 1]],
     [6, 'Ressort', 'x', [], [7.2, 12, 1]]],
-  L: [{ a: 0, b: 1, t: 'pg', p: 'A', d: 'y', P: () => [0, 0, 0], surf: 'Trois portées cylindriques de même axe (A, y⃗) entre 2 et 3. Les plans de butée ne touchent qu’en fin de course.', mob: 'Le doigt monte selon y⃗ et peut tourner autour de y⃗.' }],
+  L: [{ a: 0, b: 1, t: 'pg', p: 'A', d: 'y', P: () => [0, 0, 0], surf: 'Des portées cylindriques de même axe (A, y⃗) : 13 dans 12 et dans 17. Les plans de butée ne touchent qu’en fin de course.', mob: 'Le doigt monte selon y⃗ et peut tourner autour de y⃗.' }],
   s: 2.6, lk: ({ p }) => [[0, p(0, 'f'), of(p(0, 'f'), 44, 0)], ['b', of(p(0, 'f'), 44, 0), 0], [1, p(0, '+'), of(p(0, '+'), 0, -30)], [1, of(p(0, '+'), -18, -30), of(p(0, '+'), 18, -30)], [1, p(0, '-'), of(p(0, '-'), 0, 26)]],
   rq: 'Un plan qui n’est en contact qu’en butée ne définit pas la liaison. Le ressort se déforme : on l’exclut des classes d’équivalence.' });
 
 { const y0 = -14; ex({ id: 'serrejoint', sv: 'C', nom: 'Serre-joint', ctx: 'On visse pour appuyer le patin sur la pièce à serrer. Le patin s’oriente seul.', sol: ['corps', 'vis', 'patin'], T0: 9, tp: 0,
   kin: t => { const y = y0 + 9 * si(t); return { y, T: { 1: Mx(Tr(40, y), Ry((y - y0) / 6 * TAU)), 2: Mx(Tr(40, y), Rz(0.16 * Math.sin(2 * TAU * t)), Rx(0.14 * (1 - Math.cos(2 * TAU * t)))) } }; },
   pcs: [
-    [1, 'Corps en C', 0, [E([[-52, -62], [60, -62], [60, -48], [-36, -48], [-36, 36], [27, 36], [27, 50], [-52, 50]], -9, 9), R('y', [40, 0, 0], [[30, 56, 15, 6]], { fi: 1 })], [-44, 0]],
-    [2, 'Vis', 1, [S([0, 0, 0], 7), R('y', [0, 0, 0], [[5, 15, 4], [15, 86, 6], [86, 100, 9]], { fil: [15, 86, 4.8] })], [40, 65, 1]],
-    [3, 'Manche', 1, [R('x', [0, 93, 0], [[-32, 32, 3], [-36, -32, 5], [32, 36, 5]])], [22, 79]],
-    [4, 'Patin', 2, [R('y', [0, 0, 0], [[-14, -7, 18, 0], ...cup(-7, 3.5, 7, 12)], { h: 1 })], [52, -25, -1]]],
+    [1, 'Corps en C', 0, [E([[-52, -62], [60, -62], [60, -48], [-36, -48], [-36, 36], [27, 36], [27, 50], [-52, 50]], -9, 9), R('y', [40, 0, 0], [[30, 56, 17, 8]], { fi: 1 })], [-44, 0]],
+    [2, 'Vis', 1, [S([0, 0, 0], 6.4), R('y', [0, 0, 0], [[5, 15, 4], [15, 86, 8], [86, 100, 12]], { fil: [15, 86, 6.6] })], [40, 65, 1]],
+    [3, 'Manche', 1, [R('x', [0, 93, 0], [[-32, 32, 3], [-36, -32, 5]])], [22, 79]],
+    [5, 'Embout vissé', 1, [R('x', [0, 93, 0], [[32, 37, 5]])], [75, 79]],
+    [4, 'Patin', 2, [R('y', [0, 0, 0], [[-14, -6.4, 18, 0], ...cup(-6.4, 3.2, 6.4, 12)], { h: 1 })], [52, -25, -1]]],
   L: [
-    { a: 0, b: 1, t: 'he', p: 'A', d: 'y', lo: [26, 6], P: () => [40, 43, 0], surf: 'Des surfaces hélicoïdales d’axe (A, y⃗) : le filetage de 2 dans le taraudage de 1.', mob: 'La vis tourne et descend, d’un pas par tour.' },
+    { a: 0, b: 1, t: 'he', p: 'A', d: 'y', lo: [26, 6], P: () => [40, 43, 0], surf: 'Des surfaces hélicoïdales d’axe (A, y⃗) : le filetage de 12 dans le taraudage de 11.', mob: 'La vis tourne et descend, d’un pas par tour.' },
     { a: 2, b: 1, t: 'sph', p: 'B', sa: -90, lo: [28, -4], P: k => [40, k.y, 0], surf: 'Une sphère de centre B dans un logement sphérique de même rayon, serti au-delà du centre.', mob: 'Trois rotations autour de B. Le patin ne peut pas se séparer de la vis.' }],
   nl: { 2: [-26, 2] }, s: 2.6, lk: ({ p, w }) => [[0, p(0, 'F'), of(w(-10, 43), 0, 0), w(-10, -30)], ['b', w(-10, -30), -90], [1, p(0, '-'), p(1, 'm')], [1, p(0, '+'), of(p(0, '+'), 0, -22)], [1, of(p(0, '+'), -26, -22), of(p(0, '+'), 26, -22)], [2, p(1, 'f'), of(p(1, 'f'), 0, 14)], [2, of(p(1, 'f'), -28, 14), of(p(1, 'f'), 28, 14)]],
   rq: 'La coupelle dépasse le centre de la sphère : elle la retient. La liaison est donc sphérique, pas sphère-plan.' }); }
@@ -798,19 +868,19 @@ ex({ id: 'indexage', sv: 'C', nom: 'Doigt d’indexage', ctx: 'On tire le bouton
   kin: t => ({ T: { 1: Rx(TAU * t), b: Rx(TAU * t * 0.4) } }),
   pcs: [
     [1, 'Carter', 0, [R('x', [0, 0, 0], [[-54, -38, 42, 28], [-38, -30, 42, 24], [-30, 30, 42, 32], [30, 62, 42, 28]]), B(-50, 58, -66, -58, -40, 40), B(-10, 18, -60, -38, -30, 30)], [0, 37]],
-    [2, 'Arbre', 1, [R('x', [0, 0, 0], [[-94, -54, 10], [-54, -38, 12], [-38, 38, 17], [38, 60, 12], [60, 96, 10]], { fil: [-66, -54, 8.6] })], [80, 0]],
+    [2, 'Arbre', 1, [R('x', [0, 0, 0], [[-94, -54, 10], [-54, -38, 12], [-38, 38, 17], [38, 54, 12], [54, 57, 10.8], [57, 60, 12], [60, 96, 10]], { fil: [-66, -54, 8.6] })], [80, 0]],
     [3, 'Bague extérieure gauche', 0, [R('x', [0, 0, 0], [[-54, -49, 28, 22], [-49, -43, 28, 24], [-43, -38, 28, 22]])], [-51, 25]],
     [4, 'Bague intérieure gauche', 1, [R('x', [0, 0, 0], [[-54, -49, 18, 12], [-49, -43, 16, 12], [-43, -38, 18, 12]])], [-51, -15]],
     [6, 'Écrou à encoches', 1, [R('x', [0, 0, 0], [[-61, -54, 17, 10]])], [-58, -14]],
     [7, 'Couvercle gauche', 0, [R('x', [0, 0, 0], [[-62, -54, 42, 23], [-66, -62, 42, 12.5]])], [-64, 33]],
     [8, 'Bague extérieure droite', 0, [R('x', [0, 0, 0], [[38, 43, 28, 22], [43, 49, 28, 24], [49, 54, 28, 22]])], [41, 25]],
     [9, 'Bague intérieure droite', 1, [R('x', [0, 0, 0], [[38, 43, 18, 12], [43, 49, 16, 12], [49, 54, 18, 12]])], [41, -15]],
-    [10, 'Anneau élastique', 1, [R('x', [0, 0, 0], [[54, 57, 16, 12]])], [55.5, -14]],
+    [10, 'Anneau élastique', 1, [R('x', [0, 0, 0], [[54, 57, 16, 10.8]])], [55.5, -14]],
     [11, 'Couvercle droit', 0, [R('x', [0, 0, 0], [[62, 67, 42, 12.5]])], [65, 30]],
     [5, 'Billes', 'x', [...bal(-46), ...bal(46)].map(q => Object.assign(q, { on: 'b' })), [-46, 20]]],
   L: [
     { a: 0, b: 1, t: 'sph', p: 'A', sa: -90, lo: [-22, 22], P: () => [-46, 0, 0], surf: 'Roulement gauche : les deux bagues sont arrêtées des deux côtés. Le contact passe par les billes, autour du centre A.', mob: 'Les trois translations sont bloquées en A. Le jeu interne laisse un léger rotulage.' },
-    { a: 0, b: 1, t: 'sc', p: 'B', d: 'x', lo: [-24, 26], P: () => [46, 0, 0], surf: 'Roulement droit : la bague extérieure 8 n’est arrêtée par aucun épaulement du carter. Elle peut glisser selon x⃗.', mob: 'Le roulement laisse en plus la translation selon x⃗, utile pour la dilatation.' }],
+    { a: 0, b: 1, t: 'sc', p: 'B', d: 'x', lo: [-24, 26], P: () => [46, 0, 0], surf: 'Roulement droit : la bague extérieure 18 n’est arrêtée par aucun épaulement du carter. Elle peut glisser selon x⃗.', mob: 'Le roulement laisse en plus la translation selon x⃗, utile pour la dilatation.' }],
   s: 2.4, lk: ({ p }) => { const y = -34; return [[0, p(0, 'f'), of(p(0, 'f'), 0, 34)], ['b', of(p(0, 'f'), 0, 34), -90], [0, p(1, 'f'), of(p(1, 'f'), 0, 38)], ['b', of(p(1, 'f'), 0, 38), -90], [1, of(p(0, 'm'), -62, y), of(p(0, 'm'), 0, y), of(p(1, 'm'), 0, y), of(p(1, 'm'), 62, y)], [1, of(p(0, 'm'), 0, y), p(0, 'm')], [1, of(p(1, 'm'), 0, y), p(1, 'm')]]; },
   rq: 'Deux liaisons en parallèle entre les deux mêmes classes : deux arcs dans le graphe. Leur liaison équivalente est le pivot d’axe (A, x⃗), et ce montage est isostatique.' }); }
 EXS.find(e => e.id === 'roulements').L[0].lo = [26, 24];
@@ -820,13 +890,15 @@ ex({ id: 'robinet', sv: 'C', nom: 'Robinet à soupape', ctx: 'Le volant fait mon
   pcs: [
     [1, 'Corps', 0, [R('y', [0, 0, 0], [[-78, -36, 18, 10], [-36, -28, 34, 8], [-28, -16, 34, 24], [6, 16, 34, 24]]), EY(ringSector(34, 24, 2.05, TAU + 1.09), -16, 6), R('x', [0, -5, 0], [[27, 74, 17, 11]])], [-29, -8]],
     [2, 'Chapeau', 0, [R('y', [0, 0, 0], [[-14, 16, 15, 10], [16, 26, 34, 10], [26, 46, 15, 6]], { fi: 1 })], [-28, 21]],
-    [3, 'Vis de manœuvre', 1, [R('y', [0, 0, 0], [[-20, -13, 7], [-13, 4, 4], [4, 72, 6]], { fil: [4, 60, 4.8] })], [0, 55, 1]],
+    [3, 'Vis de manœuvre', 1, [R('y', [0, 0, 0], [[-20, -13, 2.8], [-13, 4, 4], [4, 72, 6]], { fil: [4, 60, 4.8] })], [0, 55, 1]],
     [4, 'Volant', 1, [R('y', [0, 0, 0], [[62, 72, 11, 6], [65, 69, 28, 11], [62, 72, 34, 28]])], [-31, 67]],
-    [5, 'Clapet', 2, [R('y', [0, 0, 0], [[-24, -20, 10, 0], [-20, -13, 10, 7], [-13, 4, 10, 4]], { h: 1 })], [8, -16, -1]],
-    [6, 'Joint', 2, [R('y', [0, 0, 0], [[-28, -24, 10, 0]], { h: 1 })], [-6, -26, -1]]],
+    [5, 'Clapet', 2, [R('y', [0, 0, 0], [[-22, -11.6, 10, 7.6], [-11.6, 4, 10, 4]])], [8, 0, -1]],
+    [7, 'Bouchon vissé', 2, [R('y', [0, 0, 0], [[-25, -22, 10, 0]], { h: 1 })], [4, -23.5, -1]],
+    [8, 'Écrou', 1, [R('y', [0, 0, 0], [[-19.5, -13, 6.4, 2.8]])], [4.5, -16, 1]],
+    [6, 'Joint', 2, [R('y', [0, 0, 0], [[-28, -25, 10, 0]], { h: 1 })], [-6, -26, -1]]],
   L: [
-    { a: 0, b: 1, t: 'he', p: 'A', d: 'y', lo: [32, 6], P: () => [0, 36, 0], surf: 'Des surfaces hélicoïdales d’axe (A, y⃗) entre 3 et 2.', mob: 'La vis tourne et monte, d’un pas par tour.' },
-    { a: 2, b: 1, t: 'pv', p: 'B', d: 'y', lo: [-26, 6], P: k => [0, k.y - 4, 0], S: k => [0, k.y - 10, 0], surf: 'Un cylindre d’axe (B, y⃗) et deux plans : la tête de vis et l’épaulement, de part et d’autre du clapet.', mob: 'La vis tourne dans le clapet et l’entraîne en translation.' },
+    { a: 0, b: 1, t: 'he', p: 'A', d: 'y', lo: [32, 6], P: () => [0, 36, 0], surf: 'Des surfaces hélicoïdales d’axe (A, y⃗) entre 13 et 12.', mob: 'La vis tourne et monte, d’un pas par tour.' },
+    { a: 2, b: 1, t: 'pv', p: 'B', d: 'y', lo: [-26, 6], P: k => [0, k.y - 4, 0], S: k => [0, k.y - 10, 0], surf: 'Un cylindre d’axe (B, y⃗) et deux plans : l’écrou 18 et l’épaulement de la vis, de part et d’autre du clapet.', mob: 'La vis tourne dans le clapet et l’entraîne en translation.' },
     { a: 0, b: 2, t: 'pg', p: 'C', d: 'y', lo: [28, 6], P: k => [0, 0, 0], S: () => [0, -52, 0], surf: 'Un cylindre d’axe (C, y⃗) : le clapet dans l’alésage du chapeau.', mob: 'Le clapet coulisse selon y⃗. Il pourrait aussi tourner autour de y⃗.' }],
   s: 3, lk: ({ p, w }) => { const x = w(-34, 0)[0], y = p(0, 'F')[1]; return [[0, p(0, 'F'), [x, y], [x, p(2, 'F')[1]], p(2, 'F')], ['b', [x, (y + p(2, 'F')[1]) / 2], 180], [1, p(0, '+'), of(p(0, '+'), 0, -16)], [1, of(p(0, '+'), -30, -16), of(p(0, '+'), 30, -16)], [1, p(0, '-'), p(1, '+')], [2, p(1, 'f'), of(p(1, 'f'), 34, 0), [p(1, 'f')[0] + 34, p(1, '-')[1] + 10], [p(2)[0], p(1, '-')[1] + 10], p(2, '+')], [2, p(2, '-'), of(p(2, '-'), 0, 12)], [2, of(p(2, '-'), -16, 12), of(p(2, '-'), 16, 12)]]; },
   rq: 'Les trois liaisons ont le même axe. Sur le schéma, on les décale le long de cet axe pour que chaque symbole reste lisible.' });
@@ -836,7 +908,7 @@ ex({ id: 'robinet', sv: 'C', nom: 'Robinet à soupape', ctx: 'Le volant fait mon
   pcs: [
     [1, 'Carter', 0, [EX(rect(-34, 114, -52, 52), -46, -32, [circ(0, 0, 11), circ(a, 0, 13)]), B(-32, 32, -34, -27, -52, 52), B(-32, 32, 107, 114, -52, 52)], [-39, 90]],
     [2, 'Couvercle vissé', 0, [EX(rect(-34, 114, -52, 52), 32, 46, [circ(0, 0, 11), circ(a, 0, 13)])], [39, 90]],
-    [3, 'Coussinets', 0, [R('x', [0, 0, 0], [[-46, -30, 11, 8], [30, 46, 11, 8]]), R('x', [0, a, 0], [[-46, -30, 13, 10], [30, 46, 13, 10]])], [-38, -9.5]],
+    [3, 'Coussinets', 0, [R('x', [0, 0, 0], [[-46, -30, 11, 8], [31.4, 46, 11, 8]]), R('x', [0, a, 0], [[-46, -30, 13, 10], [31.4, 46, 13, 10]])], [-38, -9.5]],
     [4, 'Pignon arbré', 1, [R('x', [0, 0, 0], [[-84, -30, 8], [-30, 30, 12], [30, 46, 8]]), EX(gear(z1, m, 0), -13, 13, [], { nh: 1 })], [-70, 0]],
     [5, 'Arbre de sortie', 2, [R('x', [0, 0, 0], [[-46, -30, 10], [-30, -11, 15], [-11, 11, 13], [11, 30, 15], [30, 88, 10]])], [75, a, 1]],
     [6, 'Roue frettée', 2, [EX(gear(z2, m, Math.PI + TAU / z2 / 2), -11, 11, [circ(0, 0, 13, 40)])], [4, 90]]],
@@ -854,7 +926,7 @@ ex({ id: 'robinet', sv: 'C', nom: 'Robinet à soupape', ctx: 'Le volant fait mon
     [1, 'Corps', 0, [B(-40, 122, -72, -60, -48, 48), EX(rect(-60, 26, -26, 26), 102, 122, [circ(0, 0, 10)]), B(-40, -26, -60, 20, -40, 40)], [112, 18]],
     [2, 'Plateau incliné', 0, [R(be, [0, 0, 0], [[-14, 0, 50]], { h: 1 })], [-12, 40]],
     [3, 'Barillet', 1, [EX(circ(0, 0, 46, 64), 34, 86, [circ(y0, 0, 7)]), R('x', [0, 0, 0], [[86, 102, 15], [102, 150, 10]])], [70, -20]],
-    [4, 'Bague goupillée', 1, [R('x', [0, 0, 0], [[122, 128, 16, 10]])], [125, 13]],
+    [4, 'Bague goupillée', 1, [R('x', [0, 0, 0], [[123.6, 129.6, 16, 10]])], [126.6, 13]],
     [5, 'Piston', 2, [S([0, 0, 0], 7), R('x', [0, 0, 0], [[5, 13, 4], [13, 66, 7]])], [50, y0]],
     [6, 'Patin', 3, [R('x', [0, 0, 0], [[-hh, -7, 16, 0], ...cup(-7, 3.5, 7, 11)], { h: 1 })], [-4, 40]]],
   L: [
@@ -871,9 +943,10 @@ const rotP = (l, a) => l.map(p => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0]
 ex({ id: 'ventilateur', sv: 'D', nom: 'Ventilateur', ctx: 'L’hélice tourne, le reste ne bouge pas.', sol: ['pied', 'hélice'], T0: 3,
   kin: t => ({ T: { 1: Rx(TAU * t) } }),
   pcs: [
-    [1, 'Pied', 0, [EY(circ(-20, -12, 38), -96, -88), R('y', [-12, 0, 0], [[-88, -24, 6]], { h: 1 })], [-12, -60]],
-    [2, 'Carcasse', 0, [R('x', [0, 0, 0], [[-50, -44, 26, 0], [-44, -36, 26, 20], [-36, -28, 26, 5], [-28, 8, 26, 20], [8, 18, 26, 5]], { h: 1 })], [-10, 23]],
-    [3, 'Arbre moteur', 1, [R('x', [0, 0, 0], [[-40, -28, 5], [-28, 8, 9], [8, 40, 5]])], [-10, 0, -1]],
+    [1, 'Pied', 0, [EY(circ(-20, -12, 38), -96, -88), R('y', [-12, 0, 0], [[-88, -26, 6]], { h: 1 })], [-12, -60]],
+    [2, 'Carcasse', 0, [R('x', [0, 0, 0], [[-50, -43, 26, 0], [-43, -28, 26, 5], [-28, 8, 26, 20]], { h: 1 })], [-10, 23]],
+    [6, 'Flasque vissé', 0, [R('x', [0, 0, 0], [[4, 8, 20, 9.6], [8, 18, 26, 5]])], [13, 20]],
+    [3, 'Arbre moteur', 1, [R('x', [0, 0, 0], [[-40, -28, 5], [-28, 6.6, 9], [6.6, 40, 5]])], [-10, 0, -1]],
     [4, 'Rotor', 1, [R('x', [0, 0, 0], [[-20, 0, 16, 9]])], [-10, 12]],
     [5, 'Hélice', 1, [R('x', [0, 0, 0], [[24, 36, 12, 5], [36, 42, 12, 0]], { h: 1 }), ...[0, 1, 2].map(i => EX(rotP(pale(74, 7, 17), i * TAU / 3), 28, 31))], [29.5, 50]]],
   L: [{ a: 0, b: 1, t: 'pv', p: 'A', d: 'x', P: () => [-10, 0, 0], surf: 'Deux portées cylindriques de même axe (A, x⃗) dans la carcasse, et deux épaulements.', mob: 'On voit une seule rotation, autour de (A, x⃗). L’hélice n’avance pas.' }],
@@ -894,10 +967,13 @@ ex({ id: 'joystick', sv: 'D', nom: 'Manette', ctx: 'La manette s’incline dans 
 ex({ id: 'eolienne', sv: 'D', nom: 'Éolienne', ctx: 'La nacelle s’oriente face au vent, et le rotor tourne dans la nacelle.', sol: ['mât', 'nacelle', 'rotor'], T0: 9, tp: 0, fix: 1,
   kin: t => { const b = 0.6 * si(t), M = Ry(b); return { b, T: { 1: M, 2: Mx(M, Rx(3 * TAU * t)) } }; }, dirs: { x1: k => [Math.cos(k.b), 0, -Math.sin(k.b)] },
   pcs: [
-    [1, 'Mât', 0, [R('y', [0, 0, 0], [[-140, -132, 24, 0], [-132, -42, 11, 0, 9.5], [-42, -22, 7, 0], [-22, -16, 10.5, 0]], { h: 1 })], [0, -90]],
-    [2, 'Nacelle', 1, [R('y', [0, 0, 0], [[-42, -22, 15, 7], [-22, -14, 15, 11]]), EX(rect(-14, 14, -14, 14), -38, 34, [circ(0, 0, 5)]), B(-52, -38, 10, 14, -14, 14), B(-52, -38, -14, -10, -14, 14), B(-55, -51, -14, 14, -14, 14)], [-20, 10]],
+    [1, 'Mât', 0, [R('y', [0, 0, 0], [[-140, -132, 24, 0], [-132, -42, 11, 0, 9.5], [-42, -16, 7, 0]], { h: 1 })], [0, -90]],
+    [5, 'Écrou de tête', 0, [R('y', [0, 0, 0], [[-20.8, -16, 10.5, 7]])], [8.6, -18, -1]],
+    [2, 'Nacelle', 1, [EX(rect(-14, 14, -14, 14), -38, 34, [circ(0, 0, 5)]), B(-52, -38, 10, 14, -14, 14), B(-52, -38, -14, -10, -14, 14)], [-20, 10]],
+    [6, 'Palier vissé', 1, [R('y', [0, 0, 0], [[-42, -22, 15, 7], [-22, -14, 15, 11]])], [-12, -32, -1]],
+    [7, 'Capot arrière', 1, [B(-56, -52, -14, 14, -14, 14)], [-54, -8]],
     [3, 'Arbre', 2, [R('x', [0, 0, 0], [[-46, -38, 9], [-38, 40, 5]])], [-42, 0, 1]],
-    [4, 'Moyeu et pales', 2, [R('x', [0, 0, 0], [[34, 48, 11, 5], [48, 56, 11, 0, 4]], { h: 1 }), ...[0, 1, 2].map(i => EX(rotP(pale(88, 5, 8), i * TAU / 3), 39, 42))], [40.5, 50]]],
+    [4, 'Moyeu et pales', 2, [R('x', [0, 0, 0], [[35.4, 48, 11, 5], [48, 56, 11, 0, 4]], { h: 1 }), ...[0, 1, 2].map(i => EX(rotP(pale(88, 5, 8), i * TAU / 3), 39, 42))], [40.5, 50]]],
   L: [
     { a: 1, b: 0, t: 'pv', p: 'A', d: 'y', lo: [30, 6], P: () => [0, -32, 0], S: () => [0, -40, 0], surf: 'Un cylindre d’axe (A, y⃗) et deux plans d’arrêt en tête de mât.', mob: 'La nacelle tourne autour de l’axe vertical (A, y⃗).' },
     { a: 1, b: 2, t: 'pv', p: 'B', d: 'x1', lo: [0, -26], P: () => [0, 0, 0], surf: 'Un cylindre d’axe (B, x⃗₁) et deux plans d’arrêt de part et d’autre de la nacelle.', mob: 'Le rotor tourne autour de (B, x⃗₁), qui suit la nacelle.' }],
@@ -907,13 +983,14 @@ ex({ id: 'eolienne', sv: 'D', nom: 'Éolienne', ctx: 'La nacelle s’oriente fac
 { const m = 3, z = 10, r = 15; ex({ id: 'portail', sv: 'D', nom: 'Portail coulissant', ctx: 'Un pignon motorisé entraîne la crémaillère fixée au portail.', sol: ['bâti', 'portail', 'pignon'], T0: 8, tp: 0,
   kin: t => { const x = 40 * si(t); return { x, T: { 1: Tr(x, 0), 2: Mx(Tr(0, -r), Rz(-x / r)) } }; },
   pcs: [
-    [1, 'Rail au sol', 0, [EX([[-70, -28], [-54, -28], [-54, -22], [-62, -22], [-62, -10], [-54, -10], [-54, -4], [-62, -4], [-62, 14], [-70, 14]], -150, 150)], [-130, -66]],
-    [2, 'Portique de guidage', 0, [EX([[-62, -40], [100, -40], [100, -4], [84, -4], [84, -10], [92, -10], [92, -22], [84, -22], [84, -30], [-62, -30]], -108, -94), EX([[-62, -40], [100, -40], [100, -4], [84, -4], [84, -10], [92, -10], [92, -22], [84, -22], [84, -30], [-62, -30]], 94, 108)], [101, 97]],
-    [3, 'Vantail', 1, [B(-90, 90, -62, 92, -22, -10)], [-60, 50]],
-    [4, 'Crémaillère', 1, [E((() => { const l = [[-90, 12], [-90, 3.75]], p = Math.PI * m; for (let i = -9; i <= 9; i++) { const c = i * p + p / 2; if (c < -86 || c > 86) continue; l.push([c - .36 * p, 3.75], [c - .13 * p, -3], [c + .13 * p, -3], [c + .36 * p, 3.75]); } l.push([90, 3.75], [90, 12]); return l; })(), -10, 5)], [50, 8]],
-    [5, 'Pignon', 2, [E(gear(z, m, Math.PI / 2), -8, 5), R('z', [0, 0, 0], [[-8, 40, 5], [5, 10, 9]])], [-5, -18, -1]],
-    [6, 'Motoréducteur', 0, [R('z', [0, -r, 0], [[10, 34, 24, 5]]), R('z', [0, -r, 0], [[42, 48, 24, 0], [34, 42, 24, 12]]), B(-24, 24, -62, -30, 12, 46)]],
-    [7, 'Bague d’arrêt', 2, [R('z', [0, 0, 0], [[34, 38, 10, 5]])]]],
+    [1, 'Rail au sol', 0, [EX([[-70, -28], [-54, -28], [-54, -22], [-62, -22], [-62, -10], [-54, -10], [-54, -4], [-62, -4], [-62, 14], [-70, 14]], -150, 150)], [-130, -66], { G: [-25, -66, -1] }],
+    [2, 'Portique de guidage', 0, [EX([[-62, -40], [100, -40], [100, -4], [84, -4], [84, -10], [92, -10], [92, -22], [84, -22], [84, -30], [-62, -30]], -108, -94), EX([[-62, -40], [100, -40], [100, -4], [84, -4], [84, -10], [92, -10], [92, -22], [84, -22], [84, -30], [-62, -30]], 94, 108)], [101, 97], { G: [-35, 50] }],
+    [3, 'Vantail', 1, [B(-90, 90, -62, 92, -22, -10)], [-60, 50], { G: [-16, 50] }],
+    [4, 'Crémaillère', 1, [E((() => { const l = [[-90, 12], [-90, 3.75]], p = Math.PI * m; for (let i = -9; i <= 9; i++) { const c = i * p + p / 2; if (c < -86 || c > 86) continue; l.push([c - .36 * p, 3.75], [c - .13 * p, -3], [c + .13 * p, -3], [c + .36 * p, 3.75]); } l.push([90, 3.75], [90, 12]); return l; })(), -10, 5)], [50, 8], { G: [0, 9, 1] }],
+    [5, 'Pignon', 2, [E(gear(z, m, Math.PI / 2), -8, 5), R('z', [0, 0, 0], [[-8, 35.4, 5], [35.4, 39, 4], [39, 41, 5], [5, 10, 9]])], [-5, -18, -1], { G: [-2, -22, -1] }],
+    [6, 'Motoréducteur', 0, [R('z', [0, -r, 0], [[10, 34, 24, 5]]), R('z', [0, -r, 0], [[34, 42, 24, 12]]), B(-24, 24, -62, -30, 12, 42)], null, { G: [28, -50, -1] }],
+    [8, 'Couvercle vissé', 0, [R('z', [0, -r, 0], [[42, 48, 24, 0]], { h: 1 })], null, { G: [45, 0, 1] }],
+    [7, 'Bague d’arrêt', 2, [R('z', [0, 0, 0], [[35.4, 39, 10, 4]])], null, { G: [37, -22, -1] }]],
   L: [
     { a: 1, b: 0, t: 'gl', p: 'A', d: 'x', lo: [0, 26], P: k => [k.x, 80, 0], S: k => [k.x * 0.4 - 30, 44, 0], surf: 'Des plans tous parallèles à x⃗ : le vantail dans le rail du bas et dans les guides du haut.', mob: 'Le portail se déplace selon x⃗, sans tourner.' },
     { a: 0, b: 2, t: 'pv', p: 'O', d: 'z', lo: [22, 8], P: () => [0, -r, 0], S: () => [0, -r * 1.6, 0], surf: 'Un cylindre d’axe (O, z⃗) et deux plans d’arrêt.', mob: 'Le pignon tourne autour de (O, z⃗).' },
@@ -925,10 +1002,10 @@ ex({ id: 'eolienne', sv: 'D', nom: 'Éolienne', ctx: 'La nacelle s’oriente fac
 { const l1 = 80, l2 = 70; ex({ id: 'scara', sv: 'D', nom: 'Robot SCARA', ctx: 'Deux bras tournent dans un plan horizontal, puis un coulisseau descend prendre la pièce.', sol: ['socle', 'bras', 'avant-bras', 'coulisseau'], T0: 10, tp: 0, fix: 1,
   kin: t => { const a = 0.7 * si(t), b = -1.1 * Math.sin(TAU * t) + 0.5 * si(2 * t), y = -13 + 13 * Math.cos(3 * TAU * t), M1 = Ry(a), M2 = Mx(M1, Tr(l1, 0), Ry(b)), A = app(M2, [0, 0, 0]), C = app(M2, [l2, 0, 0]); return { A, C, y, T: { 1: M1, 2: M2, 3: Mx(M2, Tr(l2, y)) } }; },
   pcs: [
-    [1, 'Socle', 0, [EY(circ(0, 0, 32), -112, -104), R('y', [0, 0, 0], [[-104, 0, 16, 0], [0, 22, 8, 0]], { h: 1 })], [0, -60]],
-    [2, 'Écrou supérieur', 0, [R('y', [0, 0, 0], [[22, 29, 14, 0]], { h: 1 })], [-6, 26]],
-    [3, 'Bras', 1, [EY(link2([0, 0], [0, l1], 18, 15).map(p => p), 0, 22, [circ(0, 0, 8)]), R('y', [l1, 0, 0], [[22, 46, 8, 0]], { h: 1 })], [40, 11, -1]],
-    [4, 'Écrou de bras', 1, [R('y', [l1, 0, 0], [[46, 53, 13, 0]], { h: 1 })], [80, 50]],
+    [1, 'Socle', 0, [EY(circ(0, 0, 32), -112, -104), R('y', [0, 0, 0], [[-104, 0, 16, 0], [0, 27, 8, 0]], { h: 1 })], [0, -60]],
+    [2, 'Écrou supérieur', 0, [R('y', [0, 0, 0], [[23.4, 30, 14, 8]])], [-11, 27]],
+    [3, 'Bras', 1, [EY(link2([0, 0], [0, l1], 18, 15).map(p => p), 0, 22, [circ(0, 0, 8)]), R('y', [l1, 0, 0], [[22, 52, 8, 0]], { h: 1 })], [40, 11, -1]],
+    [4, 'Écrou de bras', 1, [R('y', [l1, 0, 0], [[47.4, 54, 13, 8]])], [90, 51]],
     [5, 'Avant-bras', 2, [EY(link2([0, 0], [0, l2], 16, 14), 22, 46, [circ(0, 0, 8), rect(-6, 6, l2 - 6, l2 + 6)])], [115, 34]],
     [6, 'Coulisseau', 3, [EY(rect(-6, 6, -6, 6), -40, 78, [], { nh: 1 }), EY(rect(-10, 10, -10, 10), -46, -40, []), EY(rect(-10, 10, -10, -6), -60, -46, []), EY(rect(-10, 10, 6, 10), -60, -46, [])], [150, 62]]],
   L: [
@@ -941,39 +1018,48 @@ ex({ id: 'eolienne', sv: 'D', nom: 'Éolienne', ctx: 'La nacelle s’oriente fac
 { const r = 30, O2 = [0, -44], rg = 7; ex({ id: 'barriere', sv: 'D', nom: 'Barrière de parking', ctx: 'La manivelle porte un galet qui se déplace dans la rainure du levier. La lisse se lève.', sol: ['bâti', 'manivelle', 'galet', 'levier'], T0: 7, tp: 0.06,
   kin: t => { const a = TAU * t + Math.PI * 1.25, A = [r * Math.cos(a), r * Math.sin(a)], g = ang2(O2, A), D = Math.hypot(A[0] - O2[0], A[1] - O2[1]); return { A, g, D, T: { 1: Rz(a), 2: Mx(Tr(...A), Rz(-D / rg)), 3: Mx(Tr(...O2), Rz(g)) } }; }, dirs: { y3: k => k.g / RAD + 90 },
   pcs: [
-    [1, 'Bâti', 0, [E([[-50, -80], [50, -80], [50, 44], [-50, 44]], -40, -28, [circ(0, 0, 8), circ(...O2, 5)]), B(-60, 60, -92, -80, -40, 30)], [44, -86]],
-    [2, 'Manivelle', 1, [R('z', [0, 0, 0], [[-50, -18, 8], [-44, -40, 13], [-28, -18, 13]]), E(link2([0, 0], [r, 0], 13, 9), -18, -8), R('z', [r, 0, 0], [[-8, 9, 4], [7, 10, 7]])], [0, 0, 1]],
+    [1, 'Bâti', 0, [E([[-50, -80], [50, -80], [50, 44], [-50, 44]], -40, -28, [circ(0, 0, 8), circ(...O2, 5)]), B(-60, 60, -92, -80, -40, 30)], [44, -86], { D: [40, -34] }],
+    [2, 'Manivelle', 1, [R('z', [0, 0, 0], [[-50, -45.4, 8], [-45.4, -41.4, 6.6], [-41.4, -28, 8], [-28, -18, 13]]), E(link2([0, 0], [r, 0], 13, 8), -18, -8), R('z', [r, 0, 0], [[-8, 7.8, 4], [7.8, 9.8, 3], [9.8, 11.4, 4]])], [0, 0, 1], { D: [0, -35] }],
+    [6, 'Anneau de manivelle', 1, [ann('z', [0, 0, 0], -45.4, -41.4, 13, 6.6)], null, { D: [-10, -43.4] }],
+    [7, 'Anneau de galet', 1, [ann('z', [r, 0, 0], 7.8, 9.8, 6.6, 3)]],
     [3, 'Galet', 2, [R('z', [0, 0, 0], [[-8, 7, rg, 4]])], [-12.5, -25.5, 1]],
-    [4, 'Levier', 3, [E(link2([0, 0], [84, 0], 12, 13), -6, 6, [slot(15, 79, 0, rg)]), R('z', [0, 0, 0], [[-46, 6, 5], [-28, -6, 10], [-44, -40, 10]])], [-24, -4]],
-    [5, 'Lisse', 3, [E(rotP([[13.5, -4], [180, -4], [180, 4], [13.5, 4]], -Math.PI / 4), -5, 5), E(rotP([[-44, -9], [-8, -9], [-8, 9], [-44, 9]], -Math.PI / 4), -5, 5)], { l: [80, -80], up: 1 }]],
+    [4, 'Levier', 3, [E(link2([0, 0], [84, 0], 12, 13), -6, 6, [slot(13.5, 79, 0, rg)]), R('z', [0, 0, 0], [[-49, -45.2, 5], [-45.2, -41.4, 3.9], [-41.4, -28, 5], [-28, -20, 10], [-20, 6, 5]])], [-24, -4], { D: [5, 2] }],
+    [8, 'Anneau de levier', 3, [ann('z', [0, 0, 0], -45.2, -41.4, 10, 3.9)], null, { D: [-7.5, -43.4] }],
+    [5, 'Lisse', 3, [E(rotP([[13.5, -4], [180, -4], [180, 4], [13.5, 4]], -Math.PI / 4), -5, 5), E(rotP([[-33, -9], [-8, -9], [-8, 9], [-33, 9]], -Math.PI / 4), -5, 5)], { l: [80, -80], up: 1 }]],
   L: [
     { a: 0, b: 1, t: 'pv', p: 'O', d: 'z', lo: [18, -14], P: () => [0, 0, 0], surf: 'Un cylindre d’axe (O, z⃗) et deux épaulements.', mob: 'La manivelle fait des tours complets autour de (O, z⃗).' },
     { a: 2, b: 1, t: 'pv', p: 'A', d: 'z', lo: [-20, 2], P: k => [...k.A, 0], surf: 'Un cylindre d’axe (A, z⃗), arrêté des deux côtés.', mob: 'Le galet tourne sur le maneton.' },
     { a: 3, b: 2, t: 'cp', p: 'I', d: 'z', n: 'y3', sa: k => k.g / RAD + 90, lo: [-24, -8], P: k => [k.A[0] - rg * Math.sin(k.g), k.A[1] + rg * Math.cos(k.g), 0], S: k => [k.A[0] - 13 * Math.sin(k.g), k.A[1] + 13 * Math.cos(k.g), 0], surf: 'Le cylindre du galet touche le flanc plan de la rainure le long de la droite (I, z⃗).', mob: 'Le galet roule le long de la rainure. La normale y⃗₃ suit le levier.' },
     { a: 0, b: 3, t: 'pv', p: 'B', d: 'z', lo: [20, 18], P: () => [...O2, 0], surf: 'Un cylindre d’axe (B, z⃗) et deux épaulements.', mob: 'Le levier oscille d’un quart de tour autour de (B, z⃗).' }],
-v2: [['D', 0, 'Coupe locale par l’axe de la manivelle, vue de dessus', [1, 2, 3, 4]], ['D', -44, 'Coupe locale par l’axe du levier, vue de dessus', [1, 4]]],
+v2: [['D', 0, 'Coupe locale par l’axe de la manivelle, vue de dessus', [1, 2, 3, 4, 6]], ['D', -44, 'Coupe locale par l’axe du levier, vue de dessus', [1, 4, 8]]],
   s: 3.4, lk: ({ p, w, k }) => { const M = k.T[3], q = (x, y) => w(...app(M, [x, y, 0])), e = rotP([[118, 0]], -Math.PI / 4)[0]; return [[0, p(0), of(p(0), -74, 0)], ['b', of(p(0), -74, 0), 180], [1, p(0), p(1)], [2, p(1), p(2, 'm')], [3, p(3), q(0, 13.45), q(82, 13.45)], [3, p(3), q(...e)], [0, p(3), of(p(3), 0, 42)], ['b', of(p(3), 0, 42), -90]]; },
   rq: 'Le galet transforme le glissement en roulement. Sans lui, le maneton frotterait directement dans la rainure, et le graphe aurait une classe de moins.' }); }
 
 { const r = 18, l = 66, u1 = [cosd(45), sind(45)], u2 = [cosd(135), sind(135)]; ex({ id: 'compresseur', sv: 'D', nom: 'Compresseur en V', ctx: 'Deux pistons à 90° sont entraînés par le même maneton. Le graphe a deux cycles.', sol: ['carter', 'vilebrequin', 'bielle 1', 'bielle 2', 'piston 1', 'piston 2'], T0: 4, tp: 0.05,
   kin: t => { const a = TAU * t, A = [r * Math.cos(a), r * Math.sin(a)], f = u => { const d = A[0] * u[0] + A[1] * u[1], e = A[0] * u[1] - A[1] * u[0], q = d + Math.sqrt(l * l - e * e); return [q * u[0], q * u[1]]; }, P1 = f(u1), P2 = f(u2); return { A, P1, P2, T: { 1: Rz(a), 2: Mx(Tr(...A), Rz(ang2(A, P1))), 3: Mx(Tr(...A), Rz(ang2(A, P2))), 4: Mx(Tr(...P1), Rz(45 * RAD)), 5: Mx(Tr(...P2, -11), Rz(135 * RAD)) } }; }, dirs: { u1: () => 45, u2: () => 135 },
-  pcs: (() => { const pi = z => [R('x', [0, 0, 0], [[9, 16, 19, 0], [-12, 9, 19, 14]], { h: 1 })], bi = (z0, z1) => [E(link2([0, 0], [l, 0], 10, 8), z0, z1, [circ(0, 0, 6), circ(l, 0, 4.5)])]; return [
-    [1, 'Carter', 0, [E([[-34, -46], [34, -46], [92, 62], [62, 92], [0, 40], [-62, 92], [-92, 62]], -50, -36, [circ(0, 0, 8)]), B(-60, 60, -58, -46, -50, 20), R(45, [0, 0, 0], [[36, 110, 26, 19], [104, 110, 19, 0]]), R(135, [0, 0, -11], [[36, 110, 26, 19], [104, 110, 19, 0]])], [0, -52]],
-    [2, 'Vilebrequin', 1, [R('z', [0, 0, 0], [[-62, -26, 8], [-55, -50, 13], [-36, -26, 13]]), E(link2([0, 0], [r, 0], 13, 9), -26, -17), R('z', [r, 0, 0], [[-17, 8, 6], [5, 8, 9]])], [17.1, 5.6, -1]],
+  pcs: (() => { const cyl = (g, z) => [R(g, [0, 0, z], [[36, 104, 26, 19], [104, 110, 26, 0]], { h: 1 }), E(rotP([[56, -16], [104, -16], [104, 16], [56, 16]], g * RAD), -38, z - 20)], pi = z => [R('x', [0, 0, 0], [[9, 16, 19, 0], [-12, 9, 19, 14]], { h: 1 })], bi = (z0, z1) => [E(link2([0, 0], [l, 0], 10, 8), z0, z1, [circ(0, 0, 6), circ(l, 0, 4.5)])]; return [
+    [1, 'Carter', 0, [E([[-34, -46], [34, -46], [92, 62], [62, 92], [0, 40], [-62, 92], [-92, 62]], -50, -38, [circ(0, 0, 8)]), B(-60, 60, -58, -46, -50, 20)], [0, -52], { D: [50, -44] }],
+    [7, 'Cylindre 1 vissé', 0, cyl(45, 0), [44, 80]],
+    [8, 'Cylindre 2 vissé', 0, cyl(135, -11), [-88, 58]],
+    [2, 'Vilebrequin', 1, [R('z', [0, 0, 0], [[-60, -55.6, 8], [-55.6, -51.6, 6.6], [-51.6, -38, 8], [-38, -26, 13]]), E(link2([0, 0], [r, 0], 13, 9), -26, -17), R('z', [r, 0, 0], [[-17, 6.4, 6], [6.4, 8.6, 5], [8.6, 10.6, 6]])], [17.1, 5.6, -1], { D: [0, -30] }],
+    [9, 'Anneau élastique', 1, [ann('z', [0, 0, 0], -55.6, -51.6, 13, 6.6)], null, { D: [-10, -53.6] }],
+    [10, 'Anneau de maneton', 1, [ann('z', [r, 0, 0], 6.4, 8.6, 9, 5)], null, { D: [25, 7.5, -1] }],
     [3, 'Bielle 1', 2, bi(-5, 5), [35, 35]],
-    [4, 'Bielle 2', 3, bi(-16, -6), [-18, 40]],
-    [5, 'Piston 1', 4, [...pi(), R('z', [0, 0, 0], [[-14, 14, 4.5], [5, 13, 8, 4.5], [-13, -5, 8, 4.5]])], [66, 66]],
-    [6, 'Piston 2', 5, [...pi(), R('z', [0, 0, 0], [[-14, 14, 4.5], [5, 13, 8, 4.5], [-13, -5, 8, 4.5]])], [-52, 52]]]; })(),
+    [4, 'Bielle 2', 3, bi(-16, -6), [-8, 24]],
+    [5, 'Piston 1', 4, [...pi(), R('z', [0, 0, 0], [[5.8, 13.4, 8, 4.5], [-13.4, -5, 8, 4.5]])], [70, 55]],
+    [11, 'Axe de piston 1', 4, [R('z', [0, 0, 0], [[-17.5, 17.5, 4.5]])], { l: [0, 0], up: 1 }],
+    [6, 'Piston 2', 5, [...pi(), R('z', [0, 0, 0], [[5.8, 13.4, 8, 4.5], [-13.4, -5, 8, 4.5]])], [-57, 47]],
+    [12, 'Axe de piston 2', 5, [R('z', [0, 0, 0], [[-17.5, 17.5, 4.5]])], { l: [0, 0], up: 1 }]]; })(),
   L: [
     { a: 0, b: 1, t: 'pv', p: 'O', d: 'z', lo: [-16, -12], P: () => [0, 0, 0], surf: 'Un cylindre d’axe (O, z⃗) et deux épaulements.', mob: 'Le vilebrequin tourne autour de (O, z⃗).' },
-    { a: 1, b: 2, t: 'pv', p: 'A', d: 'z', lo: [20, 10], P: k => [...k.A, 0], surf: 'Un cylindre d’axe (A, z⃗), arrêté des deux côtés.', mob: 'La bielle 2 tourne autour du maneton.' },
-    { a: 1, b: 3, t: 'pv', p: 'A', d: 'z', dbl: 1, P: k => [...k.A, -11], surf: 'Le même cylindre d’axe (A, z⃗), juste à côté.', mob: 'La bielle 3 tourne autour du même maneton, indépendamment de la bielle 2.' },
-    { a: 4, b: 2, t: 'pv', p: 'B', d: 'z', lo: [20, 12], P: k => [...k.P1, 0], surf: 'Un cylindre d’axe (B, z⃗), arrêté par le piston.', mob: 'La bielle 2 oscille dans le piston 4.' },
-    { a: 5, b: 3, t: 'pv', p: 'C', d: 'z', lo: [-20, 12], P: k => [...k.P2, -11], surf: 'Un cylindre d’axe (C, z⃗), arrêté par le piston.', mob: 'La bielle 3 oscille dans le piston 5.' },
-    { a: 0, b: 4, t: 'pg', p: 'D', d: 'u1', lo: [-22, -14], P: () => [116 * u1[0], 116 * u1[1], 0], surf: 'Un cylindre d’axe (D, u⃗₁) : le piston 4 dans sa chemise.', mob: 'Le piston 4 coulisse selon u⃗₁.' },
-    { a: 0, b: 5, t: 'pg', p: 'E', d: 'u2', lo: [22, -14], P: () => [116 * u2[0], 116 * u2[1], -11], surf: 'Un cylindre d’axe (E, u⃗₂) : le piston 5 dans sa chemise.', mob: 'Le piston 5 coulisse selon u⃗₂.' }],
+    { a: 1, b: 2, t: 'pv', p: 'A', d: 'z', lo: [20, 10], P: k => [...k.A, 0], surf: 'Un cylindre d’axe (A, z⃗), arrêté des deux côtés.', mob: 'La bielle 1 (classe 2) tourne autour du maneton.' },
+    { a: 1, b: 3, t: 'pv', p: 'A', d: 'z', dbl: 1, P: k => [...k.A, -11], surf: 'Le même cylindre d’axe (A, z⃗), juste à côté.', mob: 'La bielle 2 (classe 3) tourne autour du même maneton, indépendamment de la bielle 1.' },
+    { a: 4, b: 2, t: 'pv', p: 'B', d: 'z', lo: [20, 12], P: k => [...k.P1, 0], surf: 'Un cylindre d’axe (B, z⃗), arrêté par le piston.', mob: 'La bielle 1 oscille dans le piston 1 (classe 4).' },
+    { a: 5, b: 3, t: 'pv', p: 'C', d: 'z', lo: [-20, 12], P: k => [...k.P2, -11], surf: 'Un cylindre d’axe (C, z⃗), arrêté par le piston.', mob: 'La bielle 2 oscille dans le piston 2 (classe 5).' },
+    { a: 0, b: 4, t: 'pg', p: 'D', d: 'u1', lo: [-22, -14], P: () => [116 * u1[0], 116 * u1[1], 0], surf: 'Un cylindre d’axe (D, u⃗₁) : le piston 1 dans sa chemise.', mob: 'Le piston 1 coulisse selon u⃗₁.' },
+    { a: 0, b: 5, t: 'pg', p: 'E', d: 'u2', lo: [22, -14], P: () => [116 * u2[0], 116 * u2[1], -11], surf: 'Un cylindre d’axe (E, u⃗₂) : le piston 2 dans sa chemise.', mob: 'Le piston 2 coulisse selon u⃗₂.' }],
   gp: [[310, 370], [310, 215], [470, 110], [150, 110], [560, 250], [60, 250]],
-v2: [['D', 0, 'Coupe locale par le vilebrequin, vue de dessus', [1, 2]]],
+v2: [['D', 0, 'Coupe locale par le vilebrequin, vue de dessus', [1, 2, 9, 10]]],
   s: 2.5, lk: ({ p }) => [[0, p(0), of(p(0), 0, 48)], ['b', of(p(0), 0, 48), -90], [1, p(0), p(1)], [2, p(1), p(3)], [3, p(1), p(4)], [4, p(3), p(5, '-')], [4, p(5, '+'), p(5, [58, 0])], [5, p(4), p(6, '-')], [5, p(6, '+'), p(6, [58, 0])], [0, p(5, 'f'), p(5, [0, -38])], ['b', p(5, [0, -38]), -45], [0, p(6, 'F'), p(6, [0, 38])], ['b', p(6, [0, 38]), -135]],
   rq: 'Les deux bielles partagent le maneton. Ce sont deux pivots de même axe : deux arcs dans le graphe, mais un seul cercle sur le schéma, d’où partent les deux bielles.' }); }
 /* ================= Vue 3D (three.js) : construite avec les mêmes volumes que le plan ================= */
@@ -1087,14 +1173,15 @@ function docSch(e) { return h('div', null, aSch(e), e.fix ? h('p', { class: 'sma
 function docPlan(e, o) {
   o = o || {}; const c = h('div'); const opt = { bal: 1, pts: o.pts, cls: o.cls, hl: o.hl };
   c.append(svgBox(planSvg(e, 'F', 0, opt)), h('p', { class: 'small' }, 'Coupe par le plan (x⃗, y⃗), vue de face. Les pièces pleines (arbres, vis, billes) ne sont pas hachurées dans leur longueur.'));
-  (e.v2 || []).forEach(v => c.append(svgBox(planSvg(e, v[0], v[1], { cls: o.cls, hl: o.hl, only: v[3] })), h('p', { class: 'small' }, v[2] + '.')));
+  (e.v2 || []).forEach(v => c.append(svgBox(planSvg(e, v[0], v[1], { cls: o.cls, hl: o.hl, only: v[3], bal: 1 })), h('p', { class: 'small' }, v[2] + '.')));
   return c;
 }
-const nomen = e => h('div', { class: 'tbl' }, h('table', { class: 'ctable' }, h('tr', null, h('th', null, 'Repère'), h('th', null, 'Désignation')), e.pcs.slice().sort((a, b) => a[0] - b[0]).map(p => h('tr', null, h('td', { class: 'n' }, p[0]), h('td', null, p[1])))));
-const legend = e => h('div', { class: 'leg' }, e.sol.map((s, i) => h('span', null, h('i', { class: 'dotc', style: 'background:' + colS(i) }), i + ' ' + s)));
+const nomen = (e, k, hid = hiddenP(e)) => h('div', { class: 'tbl' }, h('table', { class: 'ctable' }, h('tr', null, h('th', null, 'Repère'), h('th', null, 'Désignation'), k ? h('th', null, 'Classe d’équivalence') : null), e.pcs.slice().sort((a, b) => a[0] - b[0]).map(p => h('tr', null, h('td', { class: 'n' }, rep(p[0])), h('td', null, p[1] + (hid.includes(p[0]) ? ' (non visible sur les coupes)' : '')), k ? h('td', null, p[2] === 'x' ? 'exclue' : [h('i', { class: 'dotc', style: 'background:' + colS(p[2]) }), h('b', null, p[2]), ' ' + e.sol[p[2]]]) : null))));
+const classes = e => h('div', { class: 'cls' }, h('p', { class: 'small' }, 'Les repères 11, 12, 13… désignent les pièces. Les classes d’équivalence sont numérotées 0, 1, 2… comme dans le graphe et le schéma.'), h('ul', null, e.sol.map((n, i) => h('li', null, h('i', { class: 'dotc', style: 'background:' + colS(i) }), h('b', null, 'Classe ' + i + ', ' + n), ' = {' + clsList(e, i) + '}')), e.pcs.some(p => p[2] === 'x') ? h('li', null, 'Exclues : ' + clsList(e, 'x')) : null));
+const legend = e => h('div', { class: 'leg' }, e.sol.map((s, i) => h('span', null, h('i', { class: 'dotc', style: 'background:' + colS(i) }), i + ' ' + s + ' = {' + clsList(e, i) + '}')));
 /* tableau de correction : surfaces, mobilités, liaison ; un clic surligne le contact sur le plan */
 function tabL(e, refresh) {
-  const s = stOf(e); return h('div', { class: 'tbl' }, h('table', { class: 'ctable' }, h('tr', null, ['Pièces', 'Surfaces en contact', 'Mouvements observés', 'Liaison'].map(t => h('th', null, t))), e.L.map((l, i) => h('tr', { class: s.hl === i ? 'hlr' : '' }, h('td', null, h('button', { type: 'button', class: 'chip' + (s.hl === i ? ' on' : ''), title: 'Surligner les surfaces de contact sur le plan', onclick: () => { s.hl = s.hl === i ? null : i; refresh(); } }, Math.min(l.a, l.b) + ' – ' + Math.max(l.a, l.b))), h('td', null, l.surf), h('td', null, l.mob), h('td', null, h('b', null, phrase(l)))))));
+  const s = stOf(e); return h('div', { class: 'tbl' }, h('table', { class: 'ctable' }, h('tr', null, ['Classes', 'Surfaces en contact', 'Mouvements observés', 'Liaison'].map(t => h('th', null, t))), e.L.map((l, i) => h('tr', { class: s.hl === i ? 'hlr' : '' }, h('td', null, h('button', { type: 'button', class: 'chip' + (s.hl === i ? ' on' : ''), title: 'Surligner les surfaces de contact sur le plan', onclick: () => { s.hl = s.hl === i ? null : i; refresh(); } }, Math.min(l.a, l.b) + ' – ' + Math.max(l.a, l.b))), h('td', null, l.surf), h('td', null, l.mob), h('td', null, h('b', null, phrase(l)))))));
 }
 
 /* ---------- constructeur de graphe ---------- */
@@ -1136,9 +1223,9 @@ function graphBuilder(e, onOk) {
 function clsBuilder(e, redrawPlan, onOk) {
   const s = stOf(e), root = h('div'), lab = i => i === 0 ? '0 (bâti)' : String(i);
   const draw = () => { root.innerHTML = '';
-    root.append(h('p', { class: 'small', html: 'Donnez le même numéro aux pièces qui n’ont <b>aucun mouvement</b> entre elles. La pièce 1 appartient au bâti (classe 0). Les pièces déformables et les billes sont exclues.' }));
-    root.append(h('div', { class: 'pcl' }, e.pcs.slice().sort((a, b) => a[0] - b[0]).map(p => { const v = p[0] === 1 ? '0' : s.cls[p[0]], bad = s.cr && s.cr.has(p[0]); return h('label', { class: bad ? 'nok' : s.cr ? 'okk' : '' }, h('b', { class: 'mono' }, p[0]), h('span', { class: 'grow' }, p[1]), h('i', { class: 'dotc', style: v == null || v === '' ? 'opacity:.2' : 'background:' + (v === 'x' ? 'var(--cx)' : colS(v)) }), h('select', { 'aria-label': 'Classe de la pièce ' + p[0], disabled: p[0] === 1, onchange: ev => { s.cls[p[0]] = ev.target.value; s.cr = null; draw(); redrawPlan(); } }, h('option', { value: '' }, '…'), [...Array(Math.min(6, e.sol.length + 1)).keys()].map(i => h('option', { value: i, selected: String(v) === String(i) }, lab(i))), h('option', { value: 'x', selected: v === 'x' }, 'exclue'))); })));
-    if (s.cr) root.append(h('p', { class: 'verdict ' + (s.cr.size ? 'no' : 'yes'), html: s.cr.size ? `<b>${s.cr.size} pièce${s.cr.size > 1 ? 's' : ''} à revoir.</b> Cherchez les éléments qui bloquent : vis, goupille, emmanchement serré, anneau d’arrêt.` : `<b>Classes exactes.</b> ${e.sol.length} classes : ` + e.sol.map((n, i) => `${i} = {${e.pcs.filter(p => p[2] === i).map(p => p[0]).sort((a, b) => a - b).join(', ')}} (${n})`).join(' ; ') + '.' }));
+    root.append(h('p', { class: 'small', html: 'Donnez le même numéro aux pièces qui n’ont <b>aucun mouvement</b> entre elles. La pièce 11 appartient au bâti (classe 0). Les pièces déformables et les billes sont exclues.' }));
+    root.append(h('div', { class: 'pcl' }, e.pcs.slice().sort((a, b) => a[0] - b[0]).map(p => { const v = p[0] === 1 ? '0' : s.cls[p[0]], bad = s.cr && s.cr.has(p[0]); return h('label', { class: bad ? 'nok' : s.cr ? 'okk' : '' }, h('b', { class: 'mono' }, rep(p[0])), h('span', { class: 'grow' }, p[1]), h('i', { class: 'dotc', style: v == null || v === '' ? 'opacity:.2' : 'background:' + (v === 'x' ? 'var(--cx)' : colS(v)) }), h('select', { 'aria-label': 'Classe de la pièce ' + rep(p[0]), disabled: p[0] === 1, onchange: ev => { s.cls[p[0]] = ev.target.value; s.cr = null; draw(); redrawPlan(); } }, h('option', { value: '' }, '…'), [...Array(Math.min(6, e.sol.length + 1)).keys()].map(i => h('option', { value: i, selected: String(v) === String(i) }, lab(i))), h('option', { value: 'x', selected: v === 'x' }, 'exclue'))); })));
+    if (s.cr) root.append(h('p', { class: 'verdict ' + (s.cr.size ? 'no' : 'yes'), html: s.cr.size ? `<b>${s.cr.size} pièce${s.cr.size > 1 ? 's' : ''} à revoir.</b> Cherchez les éléments qui bloquent : vis, goupille, emmanchement serré, anneau d’arrêt.` : `<b>Classes exactes.</b> ${e.sol.length} classes : ` + e.sol.map((n, i) => `${i} = {${clsList(e, i)}} (${n})`).join(' ; ') + '.' }));
     root.append(h('div', { class: 'files' }, h('button', { class: 'btn pri', type: 'button', onclick: () => {
       /* la numérotation des classes mobiles est libre : on cherche la meilleure correspondance */
       const of1 = p => p[0] === 1 ? '0' : s.cls[p[0]], map = { 0: 0, x: 'x' }, used = new Set(); for (let c = 1; c < e.sol.length; c++) { const ct = {}; e.pcs.filter(p => p[2] === c).forEach(p => { const v = of1(p); if (v && v !== '0' && v !== 'x' && !used.has(v)) ct[v] = (ct[v] || 0) + 1; }); const b = Object.keys(ct).sort((x, y) => ct[y] - ct[x])[0]; if (b) { map[b] = c; used.add(b); } }
@@ -1238,8 +1325,8 @@ function mountSav(root, sv) {
   root.append(h('p', { class: 'ctx' }, h('b', null, e.nom + '. '), e.ctx));
   const left = h('div', { class: 'cL' }), right = h('div', { class: 'cR' }); root.append(h('div', { class: 'duo' }, left, right));
   const re = () => { const y = $('#scroller').scrollTop; mountWs(); $('#scroller').scrollTop = y; };
-  const clsOK = () => sv !== 'C' || (s.cr && !s.cr.size), plOpt = () => ({ cls: sv === 'C' && !clsOK() ? p => s.cls[p.n] == null ? (p.n === 1 ? 0 : null) : s.cls[p.n] : (sv === 'C' || s.gshow || s.hl != null) ? p => p.s : null, pts: sv === 'D' || (sv === 'C' && clsOK()), hl: s.hl == null ? null : [e.L[s.hl].a, e.L[s.hl].b] });
-  const planW = h('div'), rp = () => { planW.innerHTML = ''; planW.append(docPlan(e, plOpt())); if (s.hl != null) { const l = e.L[s.hl], any = [['F', 0], ...(e.v2 || [])].some(v => contacts(viewParts(e, e.tp, v[0], v[1], v[3]), l.a, l.b).length); planW.prepend(h('p', { class: 'verdict' }, any ? `En rose : le contact entre ${l.a} et ${l.b}. ${l.surf}` : `Le contact entre ${l.a} et ${l.b} n’est pas visible dans ces coupes. ${l.surf}`)); } if (sv !== 'C') planW.append(nomen(e)); };
+  const clsOK = () => sv !== 'C' || (s.cr && !s.cr.size), plOpt = () => ({ cls: sv === 'C' && !clsOK() ? p => s.cls[p.n] == null ? (p.n === 1 ? 0 : null) : s.cls[p.n] : p => p.s, pts: sv === 'D' || (sv === 'C' && clsOK()), hl: s.hl == null ? null : [e.L[s.hl].a, e.L[s.hl].b] });
+  const planW = h('div'), rp = () => { planW.innerHTML = ''; planW.append(docPlan(e, plOpt())); if (s.hl != null) { const l = e.L[s.hl], any = [['F', 0], ...(e.v2 || [])].some(v => contacts(viewParts(e, e.tp, v[0], v[1], v[3]), l.a, l.b, axV(e, e.tp, v[0], l.a, l.b)).length); planW.prepend(h('p', { class: 'verdict' }, any ? `En rose : le contact entre ${l.a} et ${l.b}. ${l.surf}` : `Le contact entre ${l.a} et ${l.b} n’est pas visible dans ces coupes. ${l.surf}`)); } if (sv !== 'C') planW.append(classes(e), nomen(e, 1)); else if (clsOK()) planW.append(classes(e)); };
   /* document de départ */
   const T3 = { sch: 'Schéma cinématique (donné)', graph: 'Graphe des liaisons (donné)', plan: 'Plan (donné)', '3d': 'Animation 3D (donnée)' };
   const give = S0.give;
@@ -1354,7 +1441,7 @@ COURSE.push({ id: 'graphe-schema', t: 'Du graphe au schéma', h: `
 <h3>L’erreur la plus fréquente : superposer deux liaisons</h3>` + ph('sep') + `
 <p>Une liaison peut glisser le long de son axe sans changer. Profitez-en pour séparer les symboles.</p>` + rtn('Les symboles d’abord, les traits ensuite. Deux liaisons, deux symboles.') });
 COURSE.push({ id: 'plan', t: 'Du plan au graphe', h: `
-<h3>1. Les classes d’équivalence cinématique</h3><p>Une classe regroupe les pièces sans mouvement relatif pendant le fonctionnement.</p><ul><li>Partir du bâti et ajouter tout ce qui lui est fixé : vis, écrous, couvercles, coussinets serrés, anneaux d’arrêt.</li><li>Recommencer avec une pièce mobile, jusqu’à épuiser la nomenclature.</li><li>Exclure les pièces déformables (ressorts, joints toriques, courroies) et les billes ou rouleaux.</li></ul>
+<h3>1. Les classes d’équivalence cinématique</h3><p>Une classe regroupe les pièces sans mouvement relatif pendant le fonctionnement.</p><ul><li>Partir du bâti et ajouter tout ce qui lui est fixé : vis, écrous, couvercles, coussinets serrés, anneaux d’arrêt.</li><li>Recommencer avec une pièce mobile, jusqu’à épuiser la nomenclature.</li><li>Exclure les pièces déformables (ressorts, joints toriques, courroies) et les billes ou rouleaux.</li></ul><p>Ne confondez pas les deux numérotations. Sur les plans de cette page, les <b>pièces</b> sont repérées à partir de 11 et les <b>classes</b> à partir de 0. On écrit par exemple : classe 1 = {13, 14, 15}. Le graphe et le schéma n’utilisent que les numéros des classes.</p>
 <h3>2. Les surfaces en contact</h3><p>Pour deux classes qui se touchent, on relève <b>toutes</b> les surfaces de contact, puis on cherche les mouvements qu’elles laissent libres.</p>` + ph('surf') + ph('coupe') + `
 <h3>3. Attention</h3><ul><li>Une surface de <b>butée</b> en fin de course ne compte pas.</li><li>Deux portées cylindriques de même axe forment une seule liaison.</li><li>Un guidage est long à partir d’un rapport longueur sur diamètre voisin de 1,5. En dessous de 0,8 environ, on parle de guidage court et on retient plutôt une sphère-cylindre.</li><li>Un roulement à billes se modélise selon les arrêts de ses bagues : sphérique si tout est arrêté, sphère-cylindre si une bague est libre.</li></ul>` + rtn('Classes, contacts, mouvements libres, liaison : toujours dans cet ordre.') });
 COURSE.push({ id: 'troisd', t: 'De la 3D au graphe', h: `
@@ -1476,7 +1563,7 @@ $('#bHelp').addEventListener('click', () => {
     '<h3>Construire un graphe</h3><ul><li>Touchez une pièce, puis une autre : une liaison apparaît. Choisissez son type et ses éléments géométriques, puis vérifiez.</li></ul>' +
     '<h3>Dessiner un schéma</h3><ul><li><b>Symbole</b> : choisissez la liaison, son axe et les deux pièces, puis touchez le point.</li><li><b>Trait</b> : glissez d’un symbole à l’autre. <b>Bâti</b> : posez les hachures au bout de la pièce 0.</li><li><b>Superposer la correction</b> affiche le schéma attendu en transparence. D’autres tracés sont acceptés si les symboles et les pièces reliées sont justes.</li></ul>' +
     '<h3>Vue 3D</h3><ul><li>Glissez pour tourner, molette ou pincement pour zoomer.</li><li><b>Pièce immobile</b> montre les mouvements par rapport à la pièce choisie. <b>Vue en coupe</b> et <b>Vue éclatée</b> montrent les surfaces en contact.</li></ul>' +
-    '<h3>Conventions</h3><p>x⃗ à droite, y⃗ vers le haut, z⃗ vers l’observateur. Une couleur par pièce, la même dans tous les documents. Un indice sur un vecteur (x⃗₁) indique qu’il est lié à la pièce 1. Dans le nom d’une liaison, x⃗ sans indice est lié au bâti. Les mécanismes sont simplifiés : cotes et formes sont indicatives.</p>' +
+    '<h3>Conventions</h3><p>x⃗ à droite, y⃗ vers le haut, z⃗ vers l’observateur. Une couleur par pièce, la même dans tous les documents. Les pièces du plan sont repérées à partir de 11, les classes d’équivalence à partir de 0 : le graphe et le schéma n’utilisent que les classes. Un indice sur un vecteur (x⃗₁) indique qu’il est lié à la pièce 1. Dans le nom d’une liaison, x⃗ sans indice est lié au bâti. Les mécanismes sont simplifiés : cotes et formes sont indicatives.</p>' +
     '<h3>Vos données</h3><p>Les réponses au QCM, les exemples réussis (✓) et le choix clair ou sombre sont mémorisés dans ce navigateur uniquement. La vue 3D demande une connexion internet.</p>' }));
 });
 function applyTheme(t) {
