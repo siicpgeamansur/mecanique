@@ -33,6 +33,7 @@ Aucune installation : chaque outil s'ouvre directement dans le navigateur.
 | Outil | Description |
 |---|---|
 | [Liaisons usuelles](https://siicpgeamansur.github.io/mecanique/liaisons_usuelles.html) | Visualiser et s'entraîner à connaître les torseurs statiques et cinématiques de chaque liaison usuelle. |
+| [Dessiner un schéma cinématique](https://siicpgeamansur.github.io/mecanique/schema_cinematique.html) | Passer du schéma cinématique au graphe des liaisons et inversement, puis analyser un plan ou une maquette 3D : 28 mécanismes animés, du plus simple au plus complexe. |
 | [Champ vectoriel d'un torseur](https://siicpgeamansur.github.io/mecanique/champ_vectoriel.html) | Visualiser le champ vectoriel associé à un torseur. |
 
 ## Cinématique des mécanismes
