@@ -395,7 +395,9 @@ const P2 = (x, y) => x.toFixed(1) + ' ' + (-y).toFixed(1);
 const pathOf = rs => rs.map(l => 'M' + l.map(p => P2(p[0], p[1])).join('L') + 'Z').join('');
 /* pièces placées à l'instant t */
 function placedPieces(ex, t) { const k = ex.kin(t); return ex.pcs.map(p => ({ n: p[0], nom: p[1], s: p[2], b: p[4], bv: p[5], q: p[3].map(q => placed(q, p[2] === 'x' ? (k.T[q.on] || I4) : k.T[p[2]] || I4)) })); }
-function viewParts(ex, t, view, c, only) { const M = VIEWS[view](c); return placedPieces(ex, t).filter(p => !only || only.includes(p.n)).map(p => ({ n: p.n, s: p.s, b: p.b, bv: p.bv, sec: p.q.map(q => section(placed(q, M))) })); }
+/* une pièce est coupée en entier ou pas du tout : dès qu'une de ses parties est hachurée, toute la pièce l'est */
+const oneHatch = l => { const c = l.filter(o => o.cut.length); if (c.some(o => o.hatch) && c.some(o => !o.hatch)) c.forEach(o => { if (!o.hatch) { o.hatch = true; o.edg = []; o.mix = 1; } }); return l; };
+function viewParts(ex, t, view, c, only) { const M = VIEWS[view](c); return placedPieces(ex, t).filter(p => !only || only.includes(p.n)).map(p => ({ n: p.n, s: p.s, b: p.b, bv: p.bv, sec: oneHatch(p.q.map(q => section(placed(q, M)))) })); }
 /* surfaces de contact visibles en coupe entre deux classes : arêtes communes, cercles confondus, tangences */
 /* sens : direction (dans la vue) de l'axe d'un pivot entre a et b : le jeu axial y est admis */
 const axV = (ex, t, view, a, b) => { const l = ex.L.find(q => q.t === 'pv' && ((q.a === a && q.b === b) || (q.a === b && q.b === a))); if (!l) return null; const d = appv(VIEWS[view](0), V.unit(dirAt(ex, l.d, t))); return Math.abs(d[2]) < 0.05 ? d : null; };
@@ -1172,7 +1174,7 @@ const aSch = e => { const b = svgBox(schSvg(e, e.fix ? e.tp : S3.t, 'asch')); b.
 function docSch(e) { return h('div', null, aSch(e), e.fix ? h('p', { class: 'small' }, 'Schéma tracé dans une position de référence, car le mouvement sort du plan de la feuille.') : h('div', { class: 'tbar' }, playBtn(), (() => { const s = h('input', { type: 'range', min: 0, max: 1, step: 0.002, class: 'tslider', 'aria-label': 'Position du mécanisme' }); s.value = S3.t; s.addEventListener('input', () => { S3.play = false; syncPlay(); S3.t = +s.value; tickAll(); }); return s; })())); }
 function docPlan(e, o) {
   o = o || {}; const c = h('div'); const opt = { bal: 1, pts: o.pts, cls: o.cls, hl: o.hl };
-  c.append(svgBox(planSvg(e, 'F', 0, opt)), h('p', { class: 'small' }, 'Coupe par le plan (x⃗, y⃗), vue de face. Les pièces pleines (arbres, vis, billes) ne sont pas hachurées dans leur longueur.'));
+  c.append(svgBox(planSvg(e, 'F', 0, opt)), h('p', { class: 'small' }, 'Coupe par le plan (x⃗, y⃗), vue de face. Les pièces de révolution pleines (arbres, axes, vis, billes) ne sont pas coupées dans leur longueur, donc pas hachurées. Les autres pièces coupées sont hachurées en entier.'));
   (e.v2 || []).forEach(v => c.append(svgBox(planSvg(e, v[0], v[1], { cls: o.cls, hl: o.hl, only: v[3], bal: 1 })), h('p', { class: 'small' }, v[2] + '.')));
   return c;
 }
