@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Atelier Surface atteignable par un point du mécanisme — Mécanique · CPGE</title>
-<meta name="description" content="Bras plan à deux pivots : modèle géométrique direct, modèle géométrique inverse (coude haut, coude bas), espace de travail avec obstacles et surface atteignable par l’extrémité d’une pale d’éolienne en 3D ; cours et quiz corrigé.">
+<title>Atelier Trajectoires et surfaces atteignables par un point — Mécanique · CPGE</title>
+<meta name="description" content="Ensemble des positions d’un point d’un mécanisme : bras plan 2R (modèles direct et inverse), éolienne (portion de sphère), mécanisme de Tchebychev (courbe de bielle), robot à épaule déportée (tore) et robot SCARA (volume) ; animations, cours et quiz corrigé.">
 <script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -197,7 +197,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 <body>
 <div id="app">
   <header class="band"><div class="inner row">
-    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 22L10 10L20 6" fill="none" stroke="#005ac8" stroke-width="2.6" stroke-linecap="round"/><path d="M10 10L20 6" stroke="#009141" stroke-width="2.6" stroke-linecap="round"/><circle cx="4" cy="22" r="2.4" fill="var(--panel)" stroke="#005ac8" stroke-width="1.6"/><circle cx="10" cy="10" r="2.4" fill="var(--panel)" stroke="#009141" stroke-width="1.6"/><circle cx="20" cy="6" r="2" fill="#c2185b"/></svg><span>Atelier Surface atteignable par un point du mécanisme <small>Mécanique · CPGE</small></span></div>
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 22L10 10L20 6" fill="none" stroke="#005ac8" stroke-width="2.6" stroke-linecap="round"/><path d="M10 10L20 6" stroke="#009141" stroke-width="2.6" stroke-linecap="round"/><circle cx="4" cy="22" r="2.4" fill="var(--panel)" stroke="#005ac8" stroke-width="1.6"/><circle cx="10" cy="10" r="2.4" fill="var(--panel)" stroke="#009141" stroke-width="1.6"/><circle cx="20" cy="6" r="2" fill="#c2185b"/></svg><span>Atelier Trajectoires et surfaces atteignables par un point <small>Mécanique · CPGE</small></span></div>
     <span class="spacer"></span>
     <div class="files">
       <a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a>
@@ -224,10 +224,10 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 
 const PAGE = {
   key: 'atelier-bras-2r-v1',
-  courseTitle: 'Cours : surface atteignable par un point du mécanisme',
-  quizTitle: 'Surface atteignable par un point du mécanisme',
-  quizIntro: 'Neuf questions sur les modèles géométriques direct et inverse, l’espace de travail d’un bras plan à deux pivots et les positions atteignables par une pale d’éolienne.',
-  help: '<p>Bras plan à deux pivots (robotique, cinématique) : modèle géométrique direct (position de l’effecteur à partir des angles), modèle géométrique inverse (angles à partir de la position visée) et espace de travail, avec deux murs qui limitent le premier quadrant. Le dernier atelier étend l’étude à une éolienne : surface atteignable en 3D par l’extrémité d’une pale.</p>'
+  courseTitle: 'Cours : trajectoires et surfaces atteignables par un point',
+  quizTitle: 'Trajectoires et surfaces atteignables par un point',
+  quizIntro: 'Seize questions sur les modèles géométriques d’un bras plan à deux pivots et sur les courbes, surfaces et volumes atteignables par un point : éolienne, mécanisme de Tchebychev, robot à épaule déportée et robot SCARA.',
+  help: '<p>Bras plan à deux pivots (robotique, cinématique) : modèle géométrique direct (position de l’effecteur à partir des angles), modèle géométrique inverse (angles à partir de la position visée) et espace de travail, avec deux murs qui limitent le premier quadrant. Les ateliers suivants étendent l’étude à quatre autres mécanismes : une éolienne (portion de sphère), le mécanisme de Tchebychev (courbe plane), un robot à épaule déportée (tore) et un robot SCARA (volume).</p>'
 };
 const D = Math.PI / 180, fx = (v, d) => v.toFixed(d).replace('.', ',').replace('-', '−');
 const ARM0 = { l1: 200, l2: 150, t1: 60, t2: -40, tx: 220, ty: 180, coude: 'haut', ws: true };
@@ -489,10 +489,246 @@ function figEol() {
     + t(q[0] - 18, q[1] + 5, 'Q') + t(q[0] + d + 8, q[1] + 5, 'C') + t(q[0] + d + 8, q[1] - R - 4, 'P', 'var(--pt)') + t(q[0] + 18, q[1] + 18, 'd', 'var(--s1)') + t(q[0] + d + 8, q[1] - 45, 'Rₚ', 'var(--s2)') + t(q[0] + 4, q[1] - 72, 'QP', 'var(--pt)')
     + t(q[0] + 126, q[1] - R + 4, 'z = H + Rₚ') + t(q[0] + 126, q[1] + 5, 'z = H') + t(q[0] + 126, q[1] + R + 4, 'z = H − Rₚ') + '</svg>';
 }
+/* ---- outils communs aux ateliers 4 à 6 : animation et scène 3D (projection orthogonale) ---- */
+const RUN = { raf: 0, last: 0, on: false };
+function runStop() { cancelAnimationFrame(RUN.raf); RUN.raf = 0; RUN.on = false; const b = $('#run-b'); if (b) { b.textContent = '▶ Animer'; b.classList.remove('on'); } }
+function runBtn(start, step) {   /* start() prépare les phases, step(dt) avance et redessine */
+  return h('button', { type: 'button', class: 'chip', id: 'run-b', onclick: () => {
+    if (RUN.on) { runStop(); return; }
+    start(); RUN.on = true; RUN.last = performance.now(); $('#run-b').textContent = '❚❚ Arrêter'; $('#run-b').classList.add('on');
+    const tick = t => { const b = $('#run-b'); if (!RUN.on || !b) { RUN.on = false; return; }
+      const dt = Math.max(0, Math.min(.05, (t - RUN.last) / 1000)); RUN.last = t; if (b.offsetParent) step(dt);   /* en pause sous le cours ou le quiz */
+      RUN.raf = requestAnimationFrame(tick); };
+    RUN.raf = requestAnimationFrame(tick); } }, '▶ Animer');
+}
+const chkBox = (obj, key, lab, draw) => { const c = h('input', { type: 'checkbox', checked: obj[key] }); c.addEventListener('change', e => { obj[key] = e.target.checked; draw(); }); return h('label', { class: 'chk' }, c, h('span', { html: lab })); };
+const statBox = (sel, list) => { const st = $(sel); st.innerHTML = ''; list.forEach(([l, b]) => st.append(h('div', { class: 'stat' }, h('span', { html: l }), h('b', null, b)))); };
+const showVals = (obj, units) => Object.keys(units).forEach(k => { $('#o-' + k).textContent = fx(obj[k], 0) + units[k]; $('#s-' + k).value = obj[k]; });
+function canvas3d(V, V0, draw, label) {   /* figure 3D orientable à la souris, au doigt ou par les boutons de vue */
+  const cv = h('canvas', { id: 'c3d', role: 'img', 'aria-label': label }); let p0 = null;
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); p0 = [e.clientX, e.clientY, V.az, V.el]; });
+  cv.addEventListener('pointermove', e => { if (!p0) return; V.az = p0[2] - (e.clientX - p0[0]) * .5; V.el = Math.max(0, Math.min(90, p0[3] + (e.clientY - p0[1]) * .4)); draw(); });
+  ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { p0 = null; }));
+  const view = (t, az, el) => h('button', { type: 'button', class: 'chip', onclick: () => { V.az = az; V.el = el; draw(); } }, t);
+  return h('div', null, h('div', { class: 'plot eol3d' }, cv), h('div', { class: 'chips' }, view('Perspective', V0.az, V0.el), view('De profil', -90, 0), view('De dessus', -90, 90)), h('p', { class: 'small' }, 'Faites glisser la figure pour tourner autour du mécanisme.'));
+}
+const SC = { key: '', back: null, front: null };
+const rgbOf = c => { const m = c.replace('#', ''); return [0, 2, 4].map(i => parseInt(m.substr(i, 2), 16)); };
+function scene3(cv, V, fit) {
+  const W = cv.clientWidth, HH = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(HH * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(HH * dpr); }
+  const ca = Math.cos(V.az * D), sa = Math.sin(V.az * D), ce = Math.cos(V.el * D), se = Math.sin(V.el * D), k = Math.min(HH / fit.h, W / fit.w);
+  const pr = p => [W / 2 + (-sa * p[0] + ca * p[1]) * k, HH / 2 - (-se * ca * p[0] - se * sa * p[1] + ce * (p[2] - fit.zc)) * k];
+  const dep = v => ce * ca * v[0] + ce * sa * v[1] + se * v[2];
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, HH); g.lineCap = g.lineJoin = 'round';
+  const col = { fg: cssVar('--fg'), mu: cssVar('--muted'), ln: cssVar('--line'), s1: cssVar('--s1'), s2: cssVar('--s2'), s3: cssVar('--violet'), pt: cssVar('--pt'), sf: cssVar('--accent'), bg: cssVar('--panel') };
+  const path = pts => { g.beginPath(); pts.forEach((p, i) => { const q = pr(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); };
+  const line = (pts, c, w, dash, a = 1) => { path(pts); g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; };
+  const dot = (p, c, r) => { const q = pr(p); g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fillStyle = c; g.fill(); };
+  const text = (p, s, sub, c, dx, dy, arr) => { const q = pr(p), x = q[0] + dx, y = q[1] + dy, f = cssVar('--font-ui');
+    g.font = '600 14px ' + f; const w = g.measureText(s).width; g.lineWidth = 3; g.strokeStyle = col.bg; g.fillStyle = c; g.strokeText(s, x, y); g.fillText(s, x, y);
+    if (sub !== '') { g.font = '600 10px ' + f; g.strokeText(sub, x + w + 1, y + 4); g.fillText(sub, x + w + 1, y + 4); }
+    if (arr) { g.beginPath(); g.moveTo(x - 1, y - 12); g.lineTo(x + w + 2, y - 12); g.moveTo(x + w - 1, y - 14.5); g.lineTo(x + w + 2, y - 12); g.lineTo(x + w - 1, y - 9.5); g.strokeStyle = c; g.lineWidth = 1.2; g.stroke(); } };
+  const arrow = (a, v, L, c, s, sub, dx, dy) => { const b = [0, 1, 2].map(i => a[i] + v[i] * L), p = pr(a), q = pr(b), n = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (n < 5) return; line([a, b], c, 1.8); const ux = (q[0] - p[0]) / n, uy = (q[1] - p[1]) / n;
+    g.beginPath(); g.moveTo(q[0] + ux * 3, q[1] + uy * 3); g.lineTo(q[0] - ux * 6 - uy * 4, q[1] - uy * 6 + ux * 4); g.lineTo(q[0] - ux * 6 + uy * 4, q[1] - uy * 6 - ux * 4); g.closePath(); g.fillStyle = c; g.fill();
+    if (s) text(b, s, sub, c, dx == null ? ux * 13 - 5 : dx, dy == null ? uy * 15 + 6 : dy, true); };
+  /* arc d’angle t (radians) de u vers v autour du point o, avec son nom */
+  const angle = (o, u, v, r, t, c, s, sub) => { if (Math.abs(t) < .06) return; const a = []; for (let i = 0; i <= 28; i++) { const q = t * i / 28; a.push([0, 1, 2].map(j => o[j] + r * (Math.cos(q) * u[j] + Math.sin(q) * v[j]))); } line(a, c, 1.7); text(a[14], s, sub, c, 4, 12); };
+  const ground = r => { const o = []; for (let i = 0; i <= 48; i++) o.push([r * Math.cos(i * Math.PI / 24), r * Math.sin(i * Math.PI / 24), 0]); g.save(); path(o); g.strokeStyle = col.mu; g.lineWidth = 1; g.stroke(); g.clip(); for (let i = -2 * r; i <= 2 * r; i += 4) line([[i - r, -r, 0], [i + r, r, 0]], col.ln, 1); g.restore(); };
+  /* surface : quads = [{ p: 4 points, n: normale sortante }], faces cachées et visibles composées à part */
+  const surf = (key, quads) => { key = [key, V.az, V.el, cv.width, cv.height, k, themeCur()].join('|'); if (key === SC.key) return; SC.key = key;
+    const A = rgbOf(col.sf), B = rgbOf(col.bg), Q = quads().map(q => { const f = dep(q.n), m = [0, 1, 2].map(i => (q.p[0][i] + q.p[2][i]) / 2); return { p: q.p, front: f >= 0, z: dep(m), s: .62 - .3 * q.n[2] - .22 * (q.n[1] * ca - q.n[0] * sa) }; }).sort((a, b) => a.z - b.z);
+    ['back', 'front'].forEach(n => { const c = SC[n] || (SC[n] = document.createElement('canvas')); c.width = cv.width; c.height = cv.height; const q = c.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.lineWidth = .8; q.lineJoin = 'round';
+      Q.forEach(u => { if (u.front !== (n === 'front')) return; const s = Math.min(1, u.s); q.fillStyle = q.strokeStyle = 'rgb(' + A.map((x, i) => Math.round(x * s + B[i] * (1 - s))).join(',') + ')';
+        q.beginPath(); u.p.forEach((p, i) => { const e = pr(p); i ? q.lineTo(e[0], e[1]) : q.moveTo(e[0], e[1]); }); q.closePath(); q.fill(); q.stroke(); }); }); };
+  const put = (n, a) => { g.globalAlpha = a; g.drawImage(SC[n], 0, 0, W, HH); g.globalAlpha = 1; };
+  return { g, col, pr, dep, line, dot, text, arrow, angle, ground, surf, put };
+}
+const redraw3 = () => { const w = wsById(UI.cur); if (w.draw) w.draw(); };
+window.addEventListener('themechange', redraw3);
+window.addEventListener('resize', redraw3);
+
+/* ---- atelier 4 : mécanisme de Tchebychev (courbe de bielle) ---- */
+const TCH0 = { th: 60, r: 20, u: 100, h: 0, cA: true, cB: true, dots: true };
+const TCH = Object.assign({ d: 40, L: 50 }, TCH0);
+function tch(th, o = TCH) {   /* O(0,0), C(d,0), OA = r, AB = BC = L ; P lié à la bielle AB : AP = u le long de AB, écart h */
+  const A = [o.r * Math.cos(th * D), o.r * Math.sin(th * D)], cx = o.d - A[0], cy = -A[1], q = Math.hypot(cx, cy), m = Math.sqrt(o.L * o.L - q * q / 4);
+  const B = [A[0] + cx / 2 - cy / q * m, A[1] + cy / 2 + cx / q * m], e = [(B[0] - A[0]) / o.L, (B[1] - A[1]) / o.L];
+  return { A, B, P: [A[0] + o.u * e[0] - o.h * e[1], A[1] + o.u * e[1] + o.h * e[0]] };
+}
+function mountTch(root) {
+  runStop();
+  root.innerHTML = '<h2>4. Mécanisme de Tchebychev : une courbe</h2><p>La manivelle 1 tourne autour de (O, ' + vec('z', 0) + ') et entraîne la bielle 2, elle-même articulée en B sur le balancier 3, qui oscille autour de (C, ' + vec('z', 0) + '). On donne OC = 40 mm et AB = BC = 50 mm. Le mécanisme n’a qu’<b>une</b> mobilité : chaque point décrit une courbe. Celle du point P de la bielle est étonnante.</p>';
+  const ctl = h('div', { class: 'panelbox' }, h('h3', null, 'Réglages'),
+    slider('Angle θ de la manivelle', 'th', 0, 360, 1, drawTch, TCH), slider('Manivelle r = OA', 'r', 10, 35, 1, drawTch, TCH),
+    slider('Position de P : AP le long de AB', 'u', 0, 110, 1, drawTch, TCH), slider('Écart de P à la droite (AB)', 'h', -30, 30, 1, drawTch, TCH),
+    h('div', { class: 'chips' }, runBtn(() => {}, dt => { TCH.th = (TCH.th + 80 * dt) % 360; drawTch(); }), h('button', { type: 'button', class: 'chip', onclick: () => { Object.assign(TCH, { r: 20, u: 100, h: 0 }); drawTch(); } }, 'Réglage de Tchebychev')),
+    chkBox(TCH, 'cA', 'Trajectoire de A', drawTch), chkBox(TCH, 'cB', 'Trajectoire de B', drawTch), chkBox(TCH, 'dots', 'Positions de P tous les 15° de manivelle', drawTch));
+  root.append(h('div', { class: 'twocol' }, ctl, h('div', null, h('div', { id: 'tch-v', class: 'verdict' }), h('div', { id: 'tch-fig' }), h('div', { class: 'gstats', id: 'tch-st' }))));
+  drawTch();
+}
+function drawTch() {
+  if (!$('#tch-fig')) return;
+  showVals(TCH, { th: '°', r: ' mm', u: ' mm', h: ' mm' });
+  const K = 2.85, X2 = x => (170 + x * K).toFixed(1), Y2 = y => (385 - y * K).toFixed(1), m = tch(TCH.th);
+  const ln = (p, q, cls, st) => '<line class="' + cls + '" style="' + (st || '') + '" x1="' + X2(p[0]) + '" y1="' + Y2(p[1]) + '" x2="' + X2(q[0]) + '" y2="' + Y2(q[1]) + '"/>';
+  const cur = (k, c, w, da) => { let s = ''; for (let t = 0; t <= 360; t += 2) { const p = tch(t)[k]; s += (t ? 'L' : 'M') + X2(p[0]) + ' ' + Y2(p[1]); } return '<path d="' + s + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"' + (da ? ' stroke-dasharray="' + da + '"' : '') + '/>'; };
+  const piv = (p, c) => '<circle class="piv" cx="' + X2(p[0]) + '" cy="' + Y2(p[1]) + '" r="6.5" stroke="' + c + '"/>', lab = (p, t, dx, dy, c) => '<text class="lab" x="' + (+X2(p[0]) + dx) + '" y="' + (+Y2(p[1]) + dy) + '"' + (c ? ' style="fill:' + c + '"' : '') + '>' + t + '</text>';
+  const bati = x => '<path d="M' + X2(x) + ' ' + Y2(0) + 'l-11 20h22z" fill="var(--panel)" stroke="var(--fg)" stroke-width="1.6"/><rect x="' + (X2(x) - 18) + '" y="' + (+Y2(0) + 20) + '" width="36" height="9" fill="url(#hatchT)"/>';
+  const O = [0, 0], C = [TCH.d, 0]; let g = '<defs><pattern id="hatchT" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--muted)" stroke-width="1.6"/></pattern></defs>';
+  if (TCH.cA) g += cur('A', 'var(--s1)', 1.4, '5 4');
+  if (TCH.cB) g += cur('B', 'var(--violet)', 1.4, '5 4');
+  g += cur('P', 'var(--pt)', 2.6);
+  if (TCH.dots) for (let t = 0; t < 360; t += 15) { const p = tch(t).P; g += '<circle cx="' + X2(p[0]) + '" cy="' + Y2(p[1]) + '" r="3" fill="' + (t >= 90 && t <= 270 ? 'var(--pt)' : 'var(--panel)') + '" stroke="var(--pt)" stroke-width="1.4"/>'; }
+  g += bati(0) + bati(TCH.d);
+  if (TCH.h) g += '<polygon points="' + [m.A, m.B, m.P].map(p => X2(p[0]) + ',' + Y2(p[1])).join(' ') + '" fill="var(--s2)" opacity=".22"/>' + ln(m.B, m.P, 's2', 'stroke-width:3');
+  g += ln(C, m.B, 's1', 'stroke:var(--violet)') + ln(m.A, TCH.h || TCH.u < TCH.L ? m.B : m.P, 's2') + (TCH.h ? ln(m.A, m.P, 's2', 'stroke-width:3') : '') + ln(O, m.A, 's1');
+  g += piv(O, 'var(--s1)') + piv(C, 'var(--violet)') + piv(m.A, 'var(--s2)') + piv(m.B, 'var(--s2)') + '<circle class="pt" cx="' + X2(m.P[0]) + '" cy="' + Y2(m.P[1]) + '" r="6" style="fill:var(--pt)"/>';
+  g += lab(O, 'O', -24, 5) + lab(C, 'C', 12, 16) + lab(m.A, 'A', -20, -8) + lab(m.B, 'B', 11, -4) + lab(m.P, 'P', -5, -13, 'var(--pt)');
+  $('#tch-fig').innerHTML = '<svg class="armsvg" style="touch-action:auto" viewBox="0 0 600 460" role="img" aria-label="Mécanisme de Tchebychev et trajectoires de A, B et P">' + g + '</svg>';
+  let lo = 1e9, hi = -1e9, xl = 1e9, xh = -1e9; for (let t = 90; t <= 270; t++) { const p = tch(t).P; lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); xl = Math.min(xl, p[0]); xh = Math.max(xh, p[0]); }
+  const v = $('#tch-v'), good = (hi - lo) < .01 * (xh - xl); v.className = 'verdict' + (good ? ' yes' : '');
+  v.innerHTML = TCH.u === 0 && TCH.h === 0 ? '<b>P est en A :</b> sa trajectoire est le cercle de centre O et de rayon r.' : TCH.u === TCH.L && TCH.h === 0 ? '<b>P est en B :</b> sa trajectoire est un arc de cercle de centre C, parcouru en aller et retour.' : good ? '<b>Courbe fermée avec une portion quasi droite :</b> pendant le demi-tour 90° ≤ θ ≤ 270°, P avance de ' + fx(xh - xl, 1) + ' mm en ne s’écartant que de ' + fx(hi - lo, 2) + ' mm d’une droite.' : '<b>Courbe de bielle :</b> courbe plane fermée, ni cercle ni droite. Sur 90° ≤ θ ≤ 270°, l’altitude de P varie de ' + fx(hi - lo, 1) + ' mm.';
+  statBox('#tch-st', [['x<sub>P</sub>', fx(m.P[0], 1) + ' mm'], ['y<sub>P</sub>', fx(m.P[1], 1) + ' mm'], ['CA', fx(Math.hypot(m.A[0] - TCH.d, m.A[1]), 1) + ' mm'], ['CP', fx(Math.hypot(m.P[0] - TCH.d, m.P[1]), 1) + ' mm'], ['√(CA² + CP²)', fx(Math.hypot(m.A[0] - TCH.d, m.A[1], m.P[0] - TCH.d, m.P[1]), 1) + ' mm'], ['AP', fx(Math.hypot(TCH.u, TCH.h), 1) + ' mm']]);
+}
+
+/* ---- atelier 5 : robot à épaule déportée (tore) ---- */
+const TOR0 = { t1: 0, t2: -50, a: 30, L: 20, b: 180, surf: true, mer: true, par: false, trace: true };
+const TOR = Object.assign({ H: 55 }, TOR0), TV0 = { az: 38, el: 40 }, TV = Object.assign({}, TV0), TT = { tr: [], ph: 0 };
+/* P = O + H·z0 + a·x1 + L·x2, avec θ1 = (x0, x1) autour de z0 et θ2 = (x1, x2) autour de y1 */
+function torP(t1, t2, o = TOR) { const q = o.a + o.L * Math.cos(t2 * D); return [q * Math.cos(t1 * D), q * Math.sin(t1 * D), o.H - o.L * Math.sin(t2 * D)]; }
+function mountTor(root) {
+  runStop(); TT.tr = [];
+  root.innerHTML = '<h2>5. Robot à épaule déportée : un tore</h2><p>La colonne 1 du robot tourne de θ<sub>1</sub> autour de l’axe vertical (O, ' + vec('z', 0) + '). Le bras 2 tourne de θ<sub>2</sub> autour de l’axe horizontal (A, ' + vec('y', 1) + '), l’« épaule », qui est <b>déportée</b> de a par rapport à l’axe vertical : les deux axes sont orthogonaux mais ne se coupent plus. On note ' + vec('OA') + ' = a·' + vec('x', 1) + ' + H·' + vec('z', 0) + ' et ' + vec('AP') + ' = L·' + vec('x', 2) + '.</p>';
+  const dim = () => { TT.tr = []; TOR.t2 = Math.max(-TOR.b, Math.min(TOR.b, TOR.t2)); drawTor(); };
+  const ctl = h('div', { class: 'panelbox' }, h('h3', null, 'Réglages'),
+    slider('Angle θ<sub>1</sub> (colonne)', 't1', -180, 180, 1, drawTor, TOR), slider('Angle θ<sub>2</sub> (bras)', 't2', -180, 180, 1, () => { TOR.t2 = Math.max(-TOR.b, Math.min(TOR.b, TOR.t2)); drawTor(); }, TOR),
+    slider('Déport a de l’épaule', 'a', 0, 35, 1, dim, TOR), slider('Longueur L du bras', 'L', 10, 40, 1, dim, TOR), slider('Butée β du bras (|θ<sub>2</sub>| ≤ β)', 'b', 30, 180, 5, dim, TOR),
+    h('div', { class: 'chips' }, runBtn(() => { TT.ph = TOR.b < 180 ? Math.asin(TOR.t2 / TOR.b) : 0; }, dt => { TOR.t1 = wrap180(TOR.t1 + 14 * dt); if (TOR.b < 180) { TT.ph += 2 * dt; TOR.t2 = TOR.b * Math.sin(TT.ph); } else TOR.t2 = wrap180(TOR.t2 - 120 * dt); drawTor(); }), h('button', { type: 'button', class: 'chip', onclick: () => { TT.tr = []; drawTor(); } }, 'Effacer la trace')),
+    chkBox(TOR, 'surf', 'Surface atteignable par P', drawTor), chkBox(TOR, 'mer', 'Trajectoire de P, colonne bloquée (θ<sub>1</sub> fixé)', drawTor), chkBox(TOR, 'par', 'Trajectoire de P, bras bloqué (θ<sub>2</sub> fixé)', drawTor), chkBox(TOR, 'trace', 'Trace laissée par P', () => { TT.tr = []; drawTor(); }));
+  root.append(h('div', { class: 'twocol' }, ctl, h('div', null, h('div', { id: 'tor-v', class: 'verdict' }), canvas3d(TV, TV0, drawTor, 'Robot à épaule déportée et portion de tore atteignable'), h('div', { class: 'gstats', id: 'tor-st' }))));
+  drawTor();
+}
+function torQuads() {
+  const o = TOR, N = 72, M = Math.max(10, Math.round(o.b / 5)), q = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const u = i * 360 / N, v = -o.b + 2 * o.b * j / M, du = 360 / N, dv = 2 * o.b / M, um = (u + du / 2) * D, vm = (v + dv / 2) * D;
+    q.push({ p: [torP(u, v), torP(u + du, v), torP(u + du, v + dv), torP(u, v + dv)], n: [Math.cos(vm) * Math.cos(um), Math.cos(vm) * Math.sin(um), -Math.sin(vm)] }); }
+  return q;
+}
+function drawTor() {
+  const cv = $('#c3d'); if (!cv || !cv.clientWidth || !$('#tor-v')) return;
+  const { t1, t2, a, L, H, b } = TOR, P = torP(t1, t2); showVals(TOR, { t1: '°', t2: '°', a: ' cm', L: ' cm', b: '°' });
+  if (TOR.trace) { const l = TT.tr[TT.tr.length - 1]; if (!l || Math.hypot(l[0] - P[0], l[1] - P[1], l[2] - P[2]) > .3) TT.tr.push(P); if (TT.tr.length > 5000) TT.tr.shift(); }
+  const S = scene3(cv, TV, { w: 160, h: 135, zc: 46 }), { col } = S, O = [0, 0, 0], T = [0, 0, H];
+  const x1 = [Math.cos(t1 * D), Math.sin(t1 * D), 0], y1 = [-x1[1], x1[0], 0], x2 = [Math.cos(t2 * D) * x1[0], Math.cos(t2 * D) * x1[1], -Math.sin(t2 * D)], A = [a * x1[0], a * x1[1], H];
+  const mer = [], par = []; for (let i = 0; i <= 90; i++) { mer.push(torP(t1, -b + 2 * b * i / 90)); par.push(torP(4 * i, t2)); }
+  S.ground(24); S.arrow(O, [1, 0, 0], 32, col.fg, 'x', '0'); S.arrow(O, [0, 1, 0], 32, col.fg, 'y', '0');
+  if (Math.abs(t1) > 3) { S.arrow(O, x1, 32, col.s1, 'x', '1'); S.angle(O, [1, 0, 0], [0, 1, 0], 18, t1 * D, col.s1, 'θ', '1'); }
+  if (TOR.surf) { S.surf('tor' + [a, L, b], torQuads); S.put('back', .3); }
+  const curves = al => { if (TOR.trace) S.line(TT.tr, col.pt, 1.3, null, al * .8); if (TOR.mer) S.line(mer, col.s2, 2.4, null, al); if (TOR.par) S.line(par, col.s1, 2.4, null, al); };
+  curves(1);
+  const post = () => { S.line([O, [0, 0, 20]], col.mu, 13); S.line([[0, 0, 20], T], col.s1, 8); S.line([T, [0, 0, H + 48]], col.mu, 1, [7, 4, 2, 4]); S.line([T, A], col.s1, 7); };
+  const arm = () => { S.line([[A[0] - 7 * y1[0], A[1] - 7 * y1[1], H], [A[0] + 7 * y1[0], A[1] + 7 * y1[1], H]], col.s1, 9); S.line([A, P], col.s2, 6); S.dot(A, col.s2, 5); };
+  if (S.dep(x1) >= 0) { post(); arm(); } else { arm(); post(); }
+  S.arrow(A, x1, 15, col.s1, 'x', '1'); S.arrow(A, y1, 17, col.s1, 'y', '1'); S.angle(A, x1, [0, 0, -1], 9, t2 * D, col.s2, 'θ', '2');
+  if (TOR.surf) { S.put('front', .45);   /* méridiens et parallèles du côté visible */
+    const net = (f, n) => { let seg = []; const end = () => { if (seg.length > 1) S.line(seg, col.sf, .8, null, .55); seg = []; }; for (let i = 0; i <= n; i++) { const [u, w] = f(i / n); if (S.dep([Math.cos(w * D) * Math.cos(u * D), Math.cos(w * D) * Math.sin(u * D), -Math.sin(w * D)]) >= 0) seg.push(torP(u, w)); else end(); } end(); };
+    for (let i = 0; i < 24; i++) net(q => [15 * i, -b + 2 * b * q], 60);
+    for (let i = 0; i <= 12; i++) net(q => [360 * q, -b + 2 * b * i / 12], 90);
+    curves(.5); }
+  S.dot(P, col.pt, 6); S.text(P, 'P', '', col.pt, 9, -8); S.text(A, 'A', '', col.fg, -16, -10); if (TV.el < 75) S.text(O, 'O', '', col.fg, -26, 4);
+  const v = $('#tor-v'); v.className = 'verdict' + (TOR.surf ? ' yes' : '');
+  const nom = a === 0 ? (b >= 90 ? '<b>Sphère complète</b> de centre A et de rayon L : sans déport, les deux axes se coupent, comme pour l’éolienne.' : '<b>Portion de sphère</b> de centre A et de rayon L : sans déport, les deux axes se coupent.')
+    : (b < 180 ? '<b>Portion de tore</b>, limitée par les butées' : L < a ? '<b>Tore ouvert</b> (L &lt; a), avec un trou central de rayon a − L = ' + (a - L) + ' cm' : L === a ? '<b>Tore à collier nul</b> (L = a) : la surface touche l’axe en un point' : '<b>Tore croisé</b> (L &gt; a) : la surface se recoupe sur l’axe vertical') + '. Cercle directeur de rayon a = ' + a + ' cm, cercle générateur de rayon L = ' + L + ' cm.';
+  v.innerHTML = TOR.surf ? nom : '<b>À vous de chercher :</b> animez le robot et observez la trace de P, puis cochez « Surface atteignable par P » pour contrôler.';
+  const ds = Math.hypot(P[0], P[1]);
+  statBox('#tor-st', [['x<sub>P</sub> = (a + L cos θ₂) cos θ₁', fx(P[0], 1) + ' cm'], ['y<sub>P</sub> = (a + L cos θ₂) sin θ₁', fx(P[1], 1) + ' cm'], ['z<sub>P</sub> = H − L sin θ₂ (H = ' + H + ' cm)', fx(P[2], 1) + ' cm'], ['Distance de P à l’axe : |a + L cos θ₂|', fx(ds, 1) + ' cm'], ['OP', fx(Math.hypot(ds, P[2]), 1) + ' cm'], ['AP (constante)', fx(Math.hypot(P[0] - A[0], P[1] - A[1], P[2] - H), 1) + ' cm']]);
+}
+
+/* ---- atelier 6 : robot SCARA avec butées (volume) ---- */
+const SCA0 = { t1: 30, t2: 60, z: 15, L1: 40, L2: 30, b1: 130, b2: 145, f1: true, f2: true, f3: true, surf: true };
+const SCA = Object.assign({ z0: 5, z1: 25, H: 40 }, SCA0), SV0 = { az: 50, el: 32 }, SV = Object.assign({}, SV0), ST = { p: [0, 0, 0] };
+const scaXY = (t1, t2, o = SCA) => mgd(o.L1, o.L2, t1, t2).P;
+function scaIn(x, y, o = SCA) {   /* (x, y) est-il atteint en respectant les butées ? (modèle inverse, deux solutions) */
+  return ['haut', 'bas'].some(c => { const s = mgi(o.L1, o.L2, x, y, c); return s && Math.abs(s.t2) <= o.b2 + 1e-6 && Math.abs(s.t1) <= o.b1 + 1e-6; });
+}
+function scaArea(o = SCA) {   /* aire balayée dans le plan horizontal, par couronnes élémentaires */
+  const r0 = Math.sqrt(o.L1 ** 2 + o.L2 ** 2 + 2 * o.L1 * o.L2 * Math.cos(o.b2 * D)), r1 = o.L1 + o.L2, N = 2000, b = o.b1 * D; let s = 0;
+  for (let i = 0; i < N; i++) { const r = r0 + (r1 - r0) * (i + .5) / N, c = Math.max(-1, Math.min(1, (r * r - o.L1 ** 2 - o.L2 ** 2) / (2 * o.L1 * o.L2))), t = Math.acos(c), f = Math.abs(Math.atan2(o.L2 * Math.sin(t), o.L1 + o.L2 * c));
+    s += r * (4 * b - Math.max(0, 2 * b - 2 * f) - Math.max(0, 2 * b - 2 * Math.PI + 2 * f)); }
+  return s * (r1 - r0) / N;
+}
+function scaEdges() {   /* contour de la zone plane : arcs de butée dont un seul côté est atteignable */
+  const o = SCA, out = [], add = (f, n) => { for (let i = 0; i < n; i++) { const p = f(i / n), q = f((i + 1) / n), l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 1e-6) continue;
+    const nx = (q[1] - p[1]) / l, ny = (p[0] - q[0]) / l, mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, e = .12, a = scaIn(mx + e * nx, my + e * ny), b = scaIn(mx - e * nx, my - e * ny); if (a !== b) out.push([p, q, a ? [-nx, -ny] : [nx, ny]]); } };
+  add(t => scaXY(-o.b1 + 2 * o.b1 * t, 0), 120); [-1, 1].forEach(s => { add(t => scaXY(-o.b1 + 2 * o.b1 * t, s * o.b2), 120); add(t => scaXY(s * o.b1, -o.b2 + 2 * o.b2 * t), 120); });
+  return out;
+}
+function scaLocus() {   /* ensemble des positions de P selon les mouvements libres : quads, courbes */
+  const o = SCA, quads = [], curves = [], up = (p, z) => [p[0], p[1], z], n1 = 48, n2 = 36;
+  const flat = (z, s) => { for (let i = 0; i < n1; i++) for (let j = 0; j < n2; j++) { const a = -o.b1 + 2 * o.b1 * i / n1, b = -o.b2 + 2 * o.b2 * j / n2, da = 2 * o.b1 / n1, db = 2 * o.b2 / n2; quads.push({ p: [scaXY(a, b), scaXY(a + da, b), scaXY(a + da, b + db), scaXY(a, b + db)].map(p => up(p, z)), n: [0, 0, s] }); } };
+  const wall = (p, q, n) => quads.push({ p: [up(p, o.z0), up(q, o.z0), up(q, o.z1), up(p, o.z1)], n: [n[0], n[1], 0] });
+  const arc = o.f1 ? t => scaXY(-o.b1 + 2 * o.b1 * t, o.t2) : t => scaXY(o.t1, -o.b2 + 2 * o.b2 * t), ctr = o.f1 ? [0, 0] : mgd(o.L1, o.L2, o.t1, 0).A;
+  if (o.f1 && o.f2) { const E = scaEdges(); (o.f3 ? [o.z0, o.z1] : [o.z]).forEach(z => { flat(z, z === o.z0 && o.f3 ? -1 : 1); E.forEach(e => curves.push([up(e[0], z), up(e[1], z)])); }); if (o.f3) E.forEach(e => wall(...e)); }
+  else if (o.f1 || o.f2) { const pts = []; for (let i = 0; i <= 96; i++) pts.push(arc(i / 96)); (o.f3 ? [o.z0, o.z1] : [o.z]).forEach(z => curves.push(pts.map(p => up(p, z))));
+    if (o.f3) for (let i = 0; i < 96; i++) { const p = pts[i], q = pts[i + 1], l = Math.hypot(p[0] - ctr[0], p[1] - ctr[1]) || 1; wall(p, q, [(p[0] - ctr[0]) / l, (p[1] - ctr[1]) / l]); } }
+  else if (o.f3) { const p = scaXY(o.t1, o.t2); curves.push([up(p, o.z0), up(p, o.z1)]); }
+  return { quads, curves };
+}
+function mountSca(root) {
+  runStop();
+  root.innerHTML = '<h2>6. Robot SCARA : un volume</h2><p>Le robot SCARA d’assemblage reprend le bras plan 2R, posé à l’horizontale, et lui ajoute une translation verticale : pivot 1/0 d’axe (O, ' + vec('z', 0) + '), pivot 2/1 d’axe (A, ' + vec('z', 0) + ') et glissière 3/2 de direction ' + vec('z', 0) + '. Des <b>butées</b> limitent les trois mouvements. Libérez un, deux ou trois mouvements et observez la dimension de l’ensemble atteint par P.</p>';
+  const lim = () => { SCA.t1 = Math.max(-SCA.b1, Math.min(SCA.b1, SCA.t1)); SCA.t2 = Math.max(-SCA.b2, Math.min(SCA.b2, SCA.t2)); drawSca(); };
+  const ph = () => { ST.p = [Math.asin(SCA.t1 / SCA.b1), Math.asin(SCA.t2 / SCA.b2), Math.asin((SCA.z - 15) / 10)]; };
+  const ctl = h('div', { class: 'panelbox' }, h('h3', null, 'Mouvements libres'),
+    chkBox(SCA, 'f1', 'Rotation θ<sub>1</sub> du bras 1', () => { ph(); drawSca(); }), chkBox(SCA, 'f2', 'Rotation θ<sub>2</sub> du bras 2', () => { ph(); drawSca(); }), chkBox(SCA, 'f3', 'Translation verticale z', () => { ph(); drawSca(); }),
+    h('div', { class: 'chips' }, runBtn(ph, dt => { const s = [.55, 1.45, 2.6]; ['f1', 'f2', 'f3'].forEach((f, i) => { if (SCA[f]) ST.p[i] += s[i] * dt; }); if (SCA.f1) SCA.t1 = SCA.b1 * Math.sin(ST.p[0]); if (SCA.f2) SCA.t2 = SCA.b2 * Math.sin(ST.p[1]); if (SCA.f3) SCA.z = 15 + 10 * Math.sin(ST.p[2]); drawSca(); })),
+    chkBox(SCA, 'surf', 'Ensemble atteignable par P', drawSca), h('h3', null, 'Réglages'),
+    slider('Angle θ<sub>1</sub>', 't1', -180, 180, 1, lim, SCA), slider('Angle θ<sub>2</sub>', 't2', -180, 180, 1, lim, SCA), slider('Altitude z de P', 'z', 5, 25, 1, lim, SCA),
+    slider('Longueur l<sub>1</sub> = OA', 'L1', 20, 45, 1, lim, SCA), slider('Longueur l<sub>2</sub>', 'L2', 20, 40, 1, lim, SCA), slider('Butée β<sub>1</sub> (|θ<sub>1</sub>| ≤ β<sub>1</sub>)', 'b1', 60, 180, 5, lim, SCA), slider('Butée β<sub>2</sub> (|θ<sub>2</sub>| ≤ β<sub>2</sub>)', 'b2', 60, 180, 5, lim, SCA));
+  root.append(h('div', { class: 'twocol' }, ctl, h('div', null, h('div', { id: 'sca-v', class: 'verdict' }), canvas3d(SV, SV0, drawSca, 'Robot SCARA et volume atteignable par l’outil'), h('div', { class: 'gstats', id: 'sca-st' }))));
+  drawSca();
+}
+let SCL = { key: '', v: null, area: 0 };
+function drawSca() {
+  const cv = $('#c3d'); if (!cv || !cv.clientWidth || !$('#sca-v')) return;
+  const o = SCA, { t1, t2, z, L1, L2, H } = o; showVals(o, { t1: '°', t2: '°', z: ' cm', L1: ' cm', L2: ' cm', b1: '°', b2: '°' });
+  const key = [L1, L2, o.b1, o.b2, o.f1 || t1, o.f2 || t2, o.f3 || z].join(); if (key !== SCL.key) SCL = { key, v: scaLocus(), area: scaArea() };
+  const R = L1 + L2, S = scene3(cv, SV, { w: 2.35 * R, h: 2.3 * R * Math.sin(SV.el * D) + 66 * Math.cos(SV.el * D), zc: 16 }), { col } = S, m = mgd(L1, L2, t1, t2), O = [0, 0, 0], T = [0, 0, H], A = [m.A[0], m.A[1], H], B = [m.P[0], m.P[1], H], P = [m.P[0], m.P[1], z];
+  S.ground(18); S.arrow(O, [1, 0, 0], 28, col.fg, 'x', '0'); S.arrow(O, [0, 1, 0], 28, col.fg, 'y', '0');
+  const cur = a => SCL.v.curves.forEach(c => S.line(c, SCL.v.quads.length ? col.sf : col.pt, SCL.v.quads.length ? 2 : 3, null, a));
+  const has = o.surf && SCL.v.quads.length; if (has) { S.surf('sca' + key, () => SCL.v.quads); S.put('back', .28); S.put('front', .3); }
+  if (o.surf) cur(has ? .8 : 1);
+  S.line([O, [0, 0, H - 4]], col.mu, 13); S.line([[0, 0, H - 4], T], col.s1, 13);
+  const a1 = () => { S.line([T, A], col.s1, 9); S.dot(T, col.s1, 7); }, a2 = () => { S.line([A, B], col.s2, 8); S.dot(A, col.s2, 6); }, a3 = () => { S.line([[B[0], B[1], z + 26], P], col.s3, 4); };
+  const dB = S.dep([m.P[0], m.P[1], 0]); if (dB >= 0) { a1(); a2(); a3(); } else { a3(); a2(); a1(); }
+  S.line([[0, 0, H], [0, 0, H + 16]], col.mu, 1, [7, 4, 2, 4]); S.line([[A[0], A[1], H + 14], [A[0], A[1], H - 10]], col.mu, 1, [7, 4, 2, 4]);
+  const u1 = [Math.cos(t1 * D), Math.sin(t1 * D), 0], v1 = [-u1[1], u1[0], 0]; S.line([T, [18, 0, H]], col.mu, 1, [3, 3]); S.angle(T, [1, 0, 0], [0, 1, 0], 15, t1 * D, col.s1, 'θ', '1');
+  S.line([A, [A[0] + 16 * u1[0], A[1] + 16 * u1[1], H]], col.mu, 1, [3, 3]); S.angle(A, u1, v1, 12, t2 * D, col.s2, 'θ', '2');
+  S.dot(P, col.pt, 6); S.text(P, 'P', '', col.pt, 10, 6); S.text(A, 'A', '', col.fg, -6, -14); if (SV.el < 75) S.text(O, 'O', '', col.fg, -26, 6);
+  const n = o.f1 + o.f2 + o.f3, c = o.z1 - o.z0, OP = Math.hypot(...m.P), r0 = Math.sqrt(L1 * L1 + L2 * L2 + 2 * L1 * L2 * Math.cos(o.b2 * D)), full = o.b1 === 180;
+  const cir = (b, r, q) => (b === 180 ? 'cercle' : 'arc de cercle') + ' horizontal centré sur ' + q + ' et de rayon ' + fx(r, 1) + ' cm';
+  const msg = n === 0 ? '<b>Aucun mouvement libre :</b> P est un point fixe.' : n === 3 ? '<b>Trois mouvements : un volume.</b> La zone plane du bras 2R est extrudée sur la course de ' + c + ' cm. Volume ≈ ' + fx(SCL.area * c / 1000, 0) + ' dm³.'
+    : n === 1 ? '<b>Un mouvement : une courbe.</b> P décrit un ' + (o.f1 ? cir(o.b1, OP, 'l’axe (O, z₀)') : o.f2 ? cir(o.b2, L2, 'l’axe (A, z₀)') : 'segment vertical de ' + c + ' cm') + '.'
+    : '<b>Deux mouvements : une surface.</b> P décrit ' + (!o.f3 ? 'une ' + (full ? 'couronne' : 'portion de couronne') + ' horizontale, comme le bras 2R plan.' : 'une portion de cylindre d’axe ' + (o.f1 ? '(O, z₀)' : '(A, z₀)') + ' et de rayon ' + fx(o.f1 ? OP : L2, 1) + ' cm.');
+  const v = $('#sca-v'); v.className = 'verdict' + (o.surf ? ' yes' : ''); v.innerHTML = o.surf ? msg : '<b>À vous de chercher :</b> quelle est la forme de l’ensemble atteint par P avec ' + n + ' mouvement' + (n > 1 ? 's' : '') + ' libre' + (n > 1 ? 's' : '') + ' ?';
+  statBox('#sca-st', [['x<sub>P</sub> = l₁cos θ₁ + l₂cos(θ₁+θ₂)', fx(P[0], 1) + ' cm'], ['y<sub>P</sub> = l₁sin θ₁ + l₂sin(θ₁+θ₂)', fx(P[1], 1) + ' cm'], ['Distance de P à l’axe (O, z₀)', fx(OP, 1) + ' cm'], ['Rayon maximal l₁ + l₂', R + ' cm'], ['Rayon minimal (butée de θ₂)', fx(r0, 1) + ' cm'], ['Aire balayée à z fixé', fx(SCL.area, 0) + ' cm²']]);
+}
+/* coupe méridienne du tore (figure du cours) */
+function figTor() {
+  const cx = 230, cy = 120, a = 105, L = 65, c = s => '<circle cx="' + (cx + s * a) + '" cy="' + cy + '" r="' + L + '" fill="none" stroke="var(--accent)" stroke-width="4"/>', t = (x, y, s, k) => '<text x="' + x + '" y="' + y + '" style="fill:' + (k || 'var(--fg)') + '">' + s + '</text>', ln = (x, y, u, v, k, w, da) => '<line x1="' + x + '" y1="' + y + '" x2="' + u + '" y2="' + v + '" stroke="' + k + '" stroke-width="' + w + '"' + (da ? ' stroke-dasharray="' + da + '"' : '') + '/>';
+  const px = cx + a + L * Math.cos(50 * D), py = cy - L * Math.sin(50 * D);
+  return '<svg class="armsvg" style="max-width:460px;touch-action:auto" viewBox="0 0 460 240" role="img" aria-label="Coupe du tore par un plan contenant l’axe vertical">' + ln(cx, 8, cx, 232, 'var(--muted)', 1, '9 4 2 4') + c(1) + c(-1) + ln(cx, cy, cx + a, cy, 'var(--s1)', 5) + ln(cx + a, cy, px, py, 'var(--s2)', 5) + '<circle cx="' + (cx + a) + '" cy="' + cy + '" r="4" fill="var(--s2)"/><circle cx="' + px + '" cy="' + py + '" r="5" fill="var(--pt)"/>'
+    + t(cx + a - 4, cy + 20, 'A') + t(px + 8, py - 4, 'P', 'var(--pt)') + t(cx + 60, cy + 18, 'a', 'var(--s1)') + t(cx + a + 26, cy - 14, 'L', 'var(--s2)') + t(cx + 6, 20, 'z₀') + '</svg>';
+}
 const WORKSHOPS = [
-  { id: 'mgd', title: 'Modèle direct', hint: 'Régler les longueurs et les angles : position de l’effecteur P et espace de travail.', mount: mountMgd, reset: () => Object.assign(ARM, ARM0) },
-  { id: 'mgi', title: 'Modèle inverse', hint: 'Choisir le point visé : calcul des angles, solutions coude haut et coude bas.', mount: mountMgi, reset: () => Object.assign(ARM, ARM0) },
-  { id: 'eol', title: 'Éolienne (3D)', hint: 'Orienter la nacelle et faire tourner le rotor : surface atteignable par l’extrémité d’une pale.', mount: mountEol, leave: eolStop, reset: () => { Object.assign(EOL, EOL0); Object.assign(EV, EV0); } }
+  { id: 'mgd', title: 'Bras 2R : modèle direct', hint: 'Régler les longueurs et les angles : position de l’effecteur P et espace de travail.', mount: mountMgd, reset: () => Object.assign(ARM, ARM0) },
+  { id: 'mgi', title: 'Bras 2R : modèle inverse', hint: 'Choisir le point visé : calcul des angles, solutions coude haut et coude bas.', mount: mountMgi, reset: () => Object.assign(ARM, ARM0) },
+  { id: 'eol', title: 'Éolienne', hint: 'Orienter la nacelle et faire tourner le rotor : surface atteignable par l’extrémité d’une pale.', mount: mountEol, leave: eolStop, reset: () => { Object.assign(EOL, EOL0); Object.assign(EV, EV0); } },
+  { id: 'tch', title: 'Tchebychev', hint: 'Faire tourner la manivelle et déplacer le point P sur la bielle : trajectoire de P.', mount: mountTch, leave: runStop, reset: () => Object.assign(TCH, TCH0) },
+  { id: 'tor', title: 'Robot à épaule déportée', hint: 'Régler le déport, le bras et ses butées : surface atteignable par l’extrémité du bras.', mount: mountTor, draw: drawTor, leave: runStop, reset: () => { Object.assign(TOR, TOR0); Object.assign(TV, TV0); } },
+  { id: 'sca', title: 'Robot SCARA', hint: 'Libérer un, deux ou trois mouvements : courbe, surface ou volume atteignable par l’outil.', mount: mountSca, draw: drawSca, leave: runStop, reset: () => { Object.assign(SCA, SCA0); Object.assign(SV, SV0); } }
 ];
 const qa = (q, o, a, w) => ({ q, o, a, w });
 const ACT = {
@@ -514,7 +750,34 @@ const ACT = {
       qa('La distance QP vaut :', ['d + R<sub>p</sub>', '√(d² + R<sub>p</sub>²)', 'R<sub>p</sub>', 'une valeur qui dépend de α'], 1, 'Le vecteur ' + vec('x', 1) + ' = ' + vec('x', 2) + ' est perpendiculaire à ' + vec('y', 2) + ' : le triangle QCP est rectangle en C.'),
       qa('Quand ψ et α prennent toutes les valeurs possibles, P décrit :', ['un cylindre d’axe (Q, ' + vec('z', 0) + ')', 'une couronne plane', 'une portion de sphère de centre Q', 'toute une boule de centre Q'], 2, 'QP est constant, et |z<sub>P</sub> − H| ≤ R<sub>p</sub> &lt; QP dès que d &gt; 0.'),
       qa('Rotor bloqué à α = 90°, la rotation complète de la nacelle fait décrire à P :', ['un cercle de rayon d', 'un cercle de rayon R<sub>p</sub>', 'un point fixe', 'un cercle de rayon √(d² + R<sub>p</sub>²)'], 0, 'La pale est verticale : P est à la distance d de l’axe du mât. Ce cercle est le bord supérieur de la surface.'),
-      qa('P peut-il se trouver exactement sur l’axe du mât, au-dessus de Q ?', ['oui, pour α = 90°', 'oui, quel que soit d', 'seulement si d = 0', 'non, jamais'], 2, 'La distance de P à l’axe vaut √(d² + R<sub>p</sub>² cos² α), toujours supérieure ou égale à d.')] }
+      qa('P peut-il se trouver exactement sur l’axe du mât, au-dessus de Q ?', ['oui, pour α = 90°', 'oui, quel que soit d', 'seulement si d = 0', 'non, jamais'], 2, 'La distance de P à l’axe vaut √(d² + R<sub>p</sub>² cos² α), toujours supérieure ou égale à d.')] },
+  tch: { title: 'Mécanisme de Tchebychev', level: 'Niveau 3 · Approfondir', time: '35 min', course: 'tchebychev',
+    goal: 'Reconnaître les trajectoires des points d’un mécanisme à une mobilité et établir l’équation d’une courbe de bielle.',
+    steps: ['Animez la manivelle. Quelles sont les trajectoires de A et de B ? Lequel des solides 1, 2 et 3 n’est pas en rotation autour d’un point fixe ?', 'Observez la trajectoire de P pour 90° ≤ θ ≤ 270° (points pleins), puis pour le reste du tour. Comparez l’espacement des points : que peut-on dire de la vitesse de P ?', 'Avec le réglage de Tchebychev, relevez √(CA² + CP²) pour plusieurs angles. Que vaut l’angle ACP ? Démontrez-le à partir de BA = BC = BP.', 'Faites varier AP de 0 à 110 mm : à quelles valeurs retrouve-t-on un cercle, puis un arc de cercle ?', 'Revenez à AP = 100 mm et modifiez r, puis l’écart à la droite (AB). La portion quasi droite est-elle conservée ?'],
+    defi: { q: 'Avec r = 20 mm, OC = 40 mm et AB = BC = BP = 50 mm, calculez la position de P pour θ = 90°, 180° et 270°. Que remarquez-vous ?', a: 'y<sub>P</sub> = (OC − r cos θ)·√(100²/CA² − 1) et x<sub>P</sub> = OC + r sin θ·√(100²/CA² − 1). Pour θ = 90° et 270°, CA² = 2 000 mm² et la racine vaut 2 ; pour θ = 180°, CA = 60 mm et elle vaut 4/3. On trouve P (<b>80 ; 80</b>), (<b>40 ; 80</b>) et (<b>0 ; 80</b>) en mm : trois points exactement alignés à l’altitude 80 mm.' },
+    qcm: [qa('Le mécanisme a une seule mobilité. L’ensemble des positions de P est donc :', ['une courbe', 'une surface', 'un volume', 'un point'], 0, 'Un seul paramètre, θ, fixe la position de P : le point décrit une courbe.'),
+      qa('La trajectoire de B par rapport au bâti est :', ['un cercle complet de centre C', 'un segment', 'un arc de cercle de centre C', 'la même que celle de P'], 2, 'BC est constant, donc B est sur un cercle de centre C ; le balancier ne fait qu’osciller.'),
+      qa('Le mouvement de la bielle 2 par rapport au bâti 0 est :', ['une rotation autour de A', 'une translation circulaire', 'une rotation autour de B', 'un mouvement plan quelconque'], 3, 'Aucun point de 2 n’est fixe dans 0, et son orientation change.'),
+      qa('Si BA = BC = BP avec A, B et P alignés, alors le triangle ACP est :', ['équilatéral', 'rectangle en C', 'rectangle en A', 'isocèle en C'], 1, 'C appartient au cercle de diamètre [AP], de centre B : l’angle ACP est droit.'),
+      qa('Le principal intérêt de ce mécanisme est de :', ['multiplier le couple moteur', 'guider un point presque en ligne droite avec seulement des pivots', 'transmettre un mouvement à vitesse angulaire constante', 'supprimer tout frottement'], 1, 'On évite une glissière : l’écart à la droite est d’environ 0,2 mm pour 80 mm de course.')] },
+  tor: { title: 'Robot à épaule déportée', level: 'Niveau 2 · Analyser', time: '30 min', course: 'tore',
+    goal: 'Déterminer la surface décrite par un point lorsque deux pivots ont des axes orthogonaux et non concourants.',
+    steps: ['Décochez « Surface atteignable ». Colonne bloquée, quelle est la trajectoire de P quand θ<sub>2</sub> varie ? Précisez son centre, son rayon et son plan.', 'Bras bloqué, quelle est la trajectoire de P quand θ<sub>1</sub> varie ? Exprimez son rayon en fonction de a, L et θ<sub>2</sub>.', 'Animez le robot, puis affichez la surface. Comment l’obtenir à partir des deux cercles précédents ?', 'Augmentez L jusqu’à dépasser a. Que devient le trou central ? Observez-le de profil et de dessus.', 'Réglez a = 0 : quelle surface retrouvez-vous, et pourquoi ? Réglez ensuite les butées à 60° : quelle partie du tore reste atteignable ?'],
+    defi: { q: 'On donne a = 20 cm et L = 35 cm, sans butée. L’extrémité P peut-elle atteindre l’axe vertical (O, ' + vec('z', 0) + ') ? Pour quelles valeurs de θ<sub>2</sub> et à quelles altitudes par rapport à A ?', a: 'Il faut a + L cos θ<sub>2</sub> = 0, soit cos θ<sub>2</sub> = −20/35, possible car L &gt; a : <b>θ<sub>2</sub> ≈ ±124,8°</b>. Alors z<sub>P</sub> − H = −L sin θ<sub>2</sub> ≈ <b>∓28,7 cm</b>. En ces deux points, tourner la colonne ne déplace plus P.' },
+    qcm: [qa('Colonne bloquée, P décrit :', ['un cercle horizontal de centre A', 'un cercle vertical de centre A et de rayon L', 'un cercle vertical de centre O', 'un segment'], 1, 'Rotation de 2/1 autour de l’axe horizontal (A, ' + vec('y', 1) + ') : le cercle est dans le plan (A, ' + vec('x', 1) + ', ' + vec('z', 0) + ').'),
+      qa('Bras bloqué, le rayon du cercle décrit par P vaut :', ['a', 'L', '|a + L cos θ<sub>2</sub>|', '√(a² + L²) quel que soit θ<sub>2</sub>'], 2, 'C’est la distance de P à l’axe vertical.'),
+      qa('Pour a &gt; L &gt; 0 et sans butée, la surface atteignable est :', ['une sphère', 'un tore avec un trou central', 'un cylindre', 'une couronne plane'], 1, 'Le cercle de rayon L tourne autour d’un axe de son plan qu’il ne coupe pas.'),
+      qa('Le rayon du trou central vaut :', ['a − L', 'a + L', 'L', 'a'], 0, 'La distance minimale à l’axe est atteinte pour θ<sub>2</sub> = 180°.'),
+      qa('Par rapport à l’éolienne, c’est un tore et non une sphère parce que :', ['les longueurs sont plus petites', 'le robot a une mobilité de plus', 'les deux axes de rotation ne se coupent pas', 'les deux axes sont parallèles'], 2, 'Sans point commun aux deux axes, aucun point fixe ne reste à distance constante de P.')] },
+  sca: { title: 'Robot SCARA avec butées', level: 'Niveau 3 · Approfondir', time: '35 min', course: 'scara',
+    goal: 'Relier le nombre de mouvements indépendants à la dimension de l’ensemble atteint, puis tenir compte des butées.',
+    steps: ['Ne libérez qu’un seul mouvement à la fois. Donnez dans chaque cas la nature exacte de la trajectoire de P.', 'Libérez deux mouvements : il y a trois combinaisons. Nommez la surface obtenue pour chacune.', 'Libérez les trois mouvements. Comment le volume se déduit-il de la zone plane du bras 2R ?', 'En vue de dessus, réduisez les butées de θ<sub>1</sub> à 90°, puis celles de θ<sub>2</sub>. Quels arcs forment le contour de la zone ? Lequel dépend de chaque butée ?', 'Réglez l<sub>1</sub> = l<sub>2</sub>. Avec quelle butée sur θ<sub>2</sub> le robot pourrait-il atteindre son propre axe ? Pourquoi est-ce impossible en pratique ?'],
+    defi: { q: 'On donne l<sub>1</sub> = 40 cm, l<sub>2</sub> = 30 cm, |θ<sub>2</sub>| ≤ 145°, une course verticale de 20 cm et θ<sub>1</sub> libre sur un tour complet. Calculez les rayons extrêmes et le volume atteignable.', a: 'r<sub>max</sub> = 70 cm. r<sub>min</sub>² = 40² + 30² + 2·40·30·cos 145° ≈ 534 cm², soit <b>r<sub>min</sub> ≈ 23,1 cm</b>. Le volume est un cylindre creux : π(70² − 534)·20 ≈ 274 000 cm³, soit <b>environ 274 dm³</b>.' },
+    qcm: [qa('Avec trois mouvements indépendants, l’ensemble atteint par P est en général :', ['une courbe', 'une surface', 'un volume', 'une sphère'], 2, 'Trois paramètres indépendants donnent un ensemble de dimension 3.'),
+      qa('Seules la rotation θ<sub>1</sub> et la translation verticale sont libres. P décrit :', ['une portion de cylindre d’axe (O, ' + vec('z', 0) + ')', 'une couronne', 'une portion de sphère', 'un tore'], 0, 'La distance de P à l’axe (O, ' + vec('z', 0) + ') est constante, puisque θ<sub>2</sub> est fixé.'),
+      qa('Seules θ<sub>1</sub> et θ<sub>2</sub> sont libres. P décrit :', ['un volume', 'un cylindre', 'un cercle', 'une portion de couronne horizontale'], 3, 'C’est l’espace de travail du bras plan 2R, à altitude constante.'),
+      qa('La butée |θ<sub>2</sub>| ≤ β<sub>2</sub> &lt; 180° a pour effet :', ['de réduire le rayon maximal', 'd’augmenter le rayon minimal', 'de réduire la course verticale', 'de n’avoir aucun effet'], 1, 'Le rayon minimal devient √(l<sub>1</sub>² + l<sub>2</sub>² + 2l<sub>1</sub>l<sub>2</sub> cos β<sub>2</sub>), supérieur à |l<sub>1</sub> − l<sub>2</sub>|.'),
+      qa('Les trois liaisons du SCARA ont leurs axes ou directions :', ['deux à deux perpendiculaires', 'tous parallèles', 'concourants en O', 'quelconques'], 1, 'Deux pivots d’axes verticaux et une glissière verticale : le poids de la charge n’agit pas sur les moteurs des deux rotations.')] }
 };
 const COURSE = [
   { id: 'mgd', t: 'Modèle géométrique direct', h: '<p>Le modèle géométrique direct (MGD) donne la position de l’effecteur en fonction des coordonnées articulaires :</p><div class="formula">x<sub>P</sub> = l<sub>1</sub> cos θ<sub>1</sub> + l<sub>2</sub> cos(θ<sub>1</sub> + θ<sub>2</sub>) &nbsp;&nbsp; y<sub>P</sub> = l<sub>1</sub> sin θ<sub>1</sub> + l<sub>2</sub> sin(θ<sub>1</sub> + θ<sub>2</sub>)</div><p>On l’obtient par la relation de Chasles : OP = OA + AP, avec OA = l<sub>1</sub>·x₁ et AP = l<sub>2</sub>·x₂, puis en projetant x₁ et x₂ dans la base 0 (figures de changement de base).</p>' },
@@ -525,7 +788,17 @@ const COURSE = [
     + '<h3>Les deux rotations : une surface</h3><p>Par la relation de Chasles, ' + vec('QP') + ' = d·' + vec('x', 1) + ' + R<sub>p</sub>·' + vec('y', 2) + '. Or ' + vec('x', 1) + ' = ' + vec('x', 2) + ' est perpendiculaire à ' + vec('y', 2) + ', donc, quels que soient ψ et α :</p><div class="formula">QP = √(d² + R<sub>p</sub>²) = constante</div><p>P reste sur la <b>sphère de centre Q et de rayon √(d² + R<sub>p</sub>²)</b>. En projection dans la base 0 :</p><div class="formula">x<sub>P</sub> = d cos ψ − R<sub>p</sub> cos α sin ψ<br>y<sub>P</sub> = d sin ψ + R<sub>p</sub> cos α cos ψ<br>z<sub>P</sub> = H + R<sub>p</sub> sin α</div><p>Comme −1 ≤ sin α ≤ 1, l’altitude de P est limitée : <b>H − R<sub>p</sub> ≤ z<sub>P</sub> ≤ H + R<sub>p</sub></b>. Réciproquement, tout point de la sphère situé entre ces deux altitudes est atteint : son altitude donne α, puis une rotation ψ de la nacelle amène P au bon endroit. Il y a en général deux solutions, α et 180° − α, comme le coude haut et le coude bas du bras plan.</p>'
     + figEol() + '<p class="small">Coupe par un plan contenant l’axe du mât, dessinée pour α = 90°. En trait épais, la surface atteignable ; en pointillés, les deux calottes inaccessibles.</p>'
     + '<p>L’ensemble cherché est donc une portion de sphère (une <b>zone sphérique</b>), privée de deux calottes bordées par des cercles de rayon d. Les trois pales balaient la même surface. Si d = 0, on retrouve la sphère complète.</p>'
-    + '<div class="retain">Pour deux pivots en série, l’orientation relative des axes fixe la nature de l’espace atteignable : une couronne plane si les axes sont parallèles (bras 2R), une portion de sphère s’ils sont concourants (éolienne).</div>' }
+    + '<div class="retain">Pour deux pivots en série, l’orientation relative des axes fixe la nature de l’espace atteignable : une couronne plane si les axes sont parallèles (bras 2R), une portion de sphère s’ils sont concourants (éolienne), un tore s’ils sont orthogonaux sans se couper (robot à épaule déportée).</div>' },
+  { id: 'tchebychev', t: 'Tchebychev : une courbe de bielle', h: '<p>Le mécanisme de Tchebychev est un quadrilatère articulé O, A, B, C. Il n’a qu’une mobilité : la position de P ne dépend que de θ, donc P décrit une <b>courbe</b>.</p><ul><li>A appartient à la manivelle 1 : cercle de centre O et de rayon r ;</li><li>B appartient au balancier 3 : arc de cercle de centre C ;</li><li>P appartient à la bielle 2, en mouvement plan quelconque : <b>courbe de bielle</b>, en général ni droite ni circulaire.</li></ul>'
+    + '<h3>Équation de la trajectoire</h3><p>Pour BA = BC = BP = L avec A, B et P alignés, le point C est sur le cercle de centre B et de diamètre [AP]. L’angle ACP est donc droit, et CP² = 4L² − CA². Avec OC = d :</p><div class="formula">CA² = r² + d² − 2rd cos θ<br>x<sub>P</sub> = d + r sin θ · √(4L²/CA² − 1)<br>y<sub>P</sub> = (d − r cos θ) · √(4L²/CA² − 1)</div>'
+    + '<h3>Une droite presque parfaite</h3><p>Avec les proportions r = 20, d = 40 et L = 50 mm, y<sub>P</sub> vaut exactement 80 mm pour θ = 90°, 180° et 270°. Entre ces positions, l’écart ne dépasse pas 0,2 mm, alors que P avance de 80 mm. Pendant l’autre demi-tour, P revient en s’écartant de 18 mm.</p><p>Ce cycle « avance rectiligne, retour dégagé » convient au transfert pas à pas de pièces. Tchebychev l’a aussi utilisé pour une machine marcheuse.</p><div class="retain">Un mécanisme à une mobilité fait décrire une courbe à chacun de ses points. Des liaisons pivots suffisent pour obtenir une trajectoire quasi rectiligne sur une partie du cycle.</div>' },
+  { id: 'tore', t: 'Robot à épaule déportée : un tore', h: '<p>Les deux pivots ont des axes orthogonaux : (O, ' + vec('z', 0) + ') vertical et (A, ' + vec('y', 1) + ') horizontal. Le déport a les empêche de se couper. On pose θ<sub>1</sub> = (' + vec('x', 0) + ', ' + vec('x', 1) + ') et θ<sub>2</sub> = (' + vec('x', 1) + ', ' + vec('x', 2) + ') autour de ' + vec('y', 1) + ' : une valeur négative de θ<sub>2</sub> lève le bras.</p><p>Par la relation de Chasles, ' + vec('OP') + ' = H·' + vec('z', 0) + ' + a·' + vec('x', 1) + ' + L·' + vec('x', 2) + ', avec ' + vec('x', 2) + ' = cos θ<sub>2</sub>·' + vec('x', 1) + ' − sin θ<sub>2</sub>·' + vec('z', 0) + ' :</p><div class="formula">x<sub>P</sub> = (a + L cos θ<sub>2</sub>) cos θ<sub>1</sub><br>y<sub>P</sub> = (a + L cos θ<sub>2</sub>) sin θ<sub>1</sub><br>z<sub>P</sub> = H − L sin θ<sub>2</sub></div>'
+    + '<h3>Nature de la surface</h3><p>À θ<sub>1</sub> fixé, P décrit un cercle vertical de centre A et de rayon L. La rotation de la colonne fait ensuite tourner ce cercle autour de l’axe vertical, situé dans son plan : la surface engendrée est un <b>tore</b>.</p>' + figTor() + '<p class="small">Coupe par un plan contenant l’axe vertical, pour L &lt; a.</p>'
+    + '<table class="ctable"><tr><th>Dimensions</th><th>Surface (sans butée)</th></tr><tr><td>0 &lt; L &lt; a</td><td>Tore ouvert, trou central de rayon a − L</td></tr><tr><td>L = a</td><td>Tore à collier nul, qui touche l’axe en un point</td></tr><tr><td>L &gt; a &gt; 0</td><td>Tore croisé, qui se recoupe en deux points de l’axe</td></tr><tr><td>a = 0</td><td>Sphère de centre A : les axes sont concourants</td></tr></table><p>Pour L ≤ a, l’aire de cette surface vaut 2πa·2πL (théorème de Guldin). Les butées du bras n’en conservent qu’une portion.</p><div class="retain">P reste sur la surface : ajouter une troisième rotation (le « coude ») est nécessaire pour atteindre un volume, comme sur les robots industriels à six axes.</div>' },
+  { id: 'scara', t: 'Robot SCARA : un volume limité', h: '<p>Le SCARA associe trois mouvements indépendants : θ<sub>1</sub>, θ<sub>2</sub> et la translation z. Ses axes sont tous verticaux, donc</p><div class="formula">x<sub>P</sub> = l<sub>1</sub> cos θ<sub>1</sub> + l<sub>2</sub> cos(θ<sub>1</sub> + θ<sub>2</sub>)<br>y<sub>P</sub> = l<sub>1</sub> sin θ<sub>1</sub> + l<sub>2</sub> sin(θ<sub>1</sub> + θ<sub>2</sub>)<br>z<sub>P</sub> = z</div><p>Le mouvement vertical est découplé du mouvement plan : le volume atteignable est la zone plane du bras 2R, <b>extrudée</b> sur la course verticale.</p>'
+    + '<h3>Effet des butées</h3><ul><li>Le rayon maximal l<sub>1</sub> + l<sub>2</sub> est atteint bras tendu (θ<sub>2</sub> = 0).</li><li>Avec |θ<sub>2</sub>| ≤ β<sub>2</sub>, le bras ne se replie pas complètement : r<sub>min</sub> = √(l<sub>1</sub>² + l<sub>2</sub>² + 2l<sub>1</sub>l<sub>2</sub> cos β<sub>2</sub>).</li><li>Avec |θ<sub>1</sub>| ≤ β<sub>1</sub>, le contour latéral est formé d’arcs de cercle de rayon l<sub>2</sub>, centrés sur les positions extrêmes de A.</li></ul><p>Si θ<sub>1</sub> fait un tour complet, le volume est un cylindre creux : V = π(r<sub>max</sub>² − r<sub>min</sub>²)·c, où c est la course verticale.</p><div class="retain">Le contour de la zone atteignable est toujours formé de positions particulières : bras tendu ou mouvement en butée.</div>' },
+  { id: 'synthese', t: 'Synthèse : courbe, surface ou volume ?', h: '<p>La dimension de l’ensemble des positions d’un point est, en général, égale au nombre de paramètres indépendants qui fixent sa position, sans pouvoir dépasser 3.</p><table class="ctable"><tr><th>Mécanisme</th><th>Paramètres</th><th>Ensemble atteint par P</th></tr><tr><td>Tchebychev</td><td>θ</td><td>Courbe plane fermée</td></tr><tr><td>Bras plan 2R (axes parallèles)</td><td>θ<sub>1</sub>, θ<sub>2</sub></td><td>Couronne plane</td></tr><tr><td>Éolienne (axes concourants)</td><td>ψ, α</td><td>Portion de sphère</td></tr><tr><td>Robot à épaule déportée (axes orthogonaux non concourants)</td><td>θ<sub>1</sub>, θ<sub>2</sub></td><td>Tore</td></tr><tr><td>SCARA</td><td>θ<sub>1</sub>, θ<sub>2</sub>, z</td><td>Volume : couronne extrudée</td></tr></table>'
+    + '<h3>Méthode</h3><ol><li>Compter les paramètres indépendants : on sait si l’on cherche une courbe, une surface ou un volume.</li><li>Bloquer tous les mouvements sauf un et reconnaître la trajectoire (cercle, segment…).</li><li>Déplacer cette trajectoire avec le deuxième mouvement, puis avec le troisième.</li><li>Chercher une grandeur constante (distance à un point, à un axe, à un plan) pour identifier la surface.</li><li>Tenir compte des butées et des obstacles.</li></ol><div class="retain">« En général » est important : si le point est sur l’axe d’une rotation, celle-ci ne le déplace pas et l’ensemble perd une dimension.</div>' }
 ];
 const QUIZ = [
   qa('l<sub>1</sub> = 300 mm et l<sub>2</sub> = 200 mm : le rayon extérieur de l’espace de travail vaut :', ['100 mm', '200 mm', '300 mm', '500 mm'], 3, 'l<sub>1</sub> + l<sub>2</sub> = 500 mm.'),
@@ -536,7 +809,14 @@ const QUIZ = [
   qa('On utilise atan2 plutôt qu’arctan pour θ<sub>1</sub> car :', ['il est plus rapide', 'il donne l’angle dans le bon quadrant', 'il évite les radians', 'il est plus précis près de 0'], 1, 'atan2(y, x) tient compte des signes de x et y et couvre ]−π ; π].'),
   qa('Une éolienne a une nacelle orientable (axe vertical passant par Q) et un rotor d’axe horizontal passant aussi par Q. L’extrémité d’une pale reste :', ['dans un plan', 'sur un cylindre d’axe vertical', 'sur une sphère de centre Q', 'sur un cône de sommet Q'], 2, 'Les deux rotations laissent Q fixe : la distance QP est constante.'),
   qa('Pour un déport d = 3 m et des pales de R<sub>p</sub> = 4 m (maquette), le rayon de cette sphère vaut :', ['1 m', '4 m', '5 m', '7 m'], 2, 'QP = √(3² + 4²) = 5 m, car QC est perpendiculaire à CP.'),
-  qa('Les positions atteignables par P sont limitées en altitude par :', ['H − R<sub>p</sub> et H + R<sub>p</sub>', 'H − d et H + d', '0 et H', 'H − QP et H + QP'], 0, 'z<sub>P</sub> = H + R<sub>p</sub> sin α, avec sin α compris entre −1 et 1.')
+  qa('Les positions atteignables par P sont limitées en altitude par :', ['H − R<sub>p</sub> et H + R<sub>p</sub>', 'H − d et H + d', '0 et H', 'H − QP et H + QP'], 0, 'z<sub>P</sub> = H + R<sub>p</sub> sin α, avec sin α compris entre −1 et 1.'),
+  qa('Un point de la bielle d’un quadrilatère articulé à une mobilité décrit :', ['toujours un cercle', 'toujours une droite', 'une courbe plane, en général ni droite ni circulaire', 'une surface plane'], 2, 'Un seul paramètre donne une courbe ; seuls les points A et B restent sur des cercles.'),
+  qa('Dans le mécanisme de Tchebychev, BA = BC = BP = 50 mm et CA = 60 mm. CP vaut :', ['40 mm', '60 mm', '80 mm', '100 mm'], 2, 'L’angle ACP est droit et AP = 100 mm : CP = √(100² − 60²) = 80 mm.'),
+  qa('Deux pivots en série ont des axes orthogonaux distants de a. L’extrémité du bras, de longueur L &lt; a et perpendiculaire au second axe dans le plan passant par A, décrit :', ['une sphère', 'un tore', 'un cylindre', 'un cône'], 1, 'Un cercle de rayon L tourne autour d’un axe de son plan, distant de a de son centre.'),
+  qa('Pour a = 30 cm et L = 20 cm, les distances extrêmes de P à l’axe vertical sont :', ['0 et 50 cm', '10 et 50 cm', '20 et 30 cm', '10 et 30 cm'], 1, 'a − L = 10 cm et a + L = 50 cm.'),
+  qa('Sur un SCARA, seules θ<sub>2</sub> et la translation verticale sont libres. L’outil décrit :', ['une portion de cylindre d’axe (O, ' + vec('z', 0) + ')', 'une portion de cylindre d’axe (A, ' + vec('z', 0) + ') et de rayon l<sub>2</sub>', 'une couronne', 'un volume'], 1, 'A est fixe et AP, mesuré horizontalement, reste égal à l<sub>2</sub>.'),
+  qa('Un SCARA a l<sub>1</sub> = l<sub>2</sub> = 30 cm et |θ<sub>2</sub>| ≤ 120°. Son rayon minimal vaut :', ['0', '15 cm', '30 cm', '60 cm'], 2, 'r<sub>min</sub>² = 900 + 900 + 1 800·cos 120° = 900 cm².'),
+  qa('La position d’un point dépend de deux paramètres indépendants. L’ensemble de ses positions est en général :', ['un point', 'une courbe', 'une surface', 'un volume'], 2, 'La dimension de l’ensemble est celle du nombre de paramètres indépendants.')
 ];
 
 /* ===================== CHARTE COMMUNE SII — moteur des pages =====================
