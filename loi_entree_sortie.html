@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Atelier Loi entrée-sortie — Mécanique · CPGE 1re année</title>
-<meta name="description" content="Six ateliers sur les lois entrée-sortie : quatre mécanismes animés (bielle-manivelle, vérin et bras, quadrilatère articulé avec Freudenstein, Grashof et l’Hémomixeur en 3D, coulisse), la fermeture cinématique par torseurs, un atelier…">
+<meta name="description" content="Sept ateliers sur les lois entrée-sortie : cinq mécanismes animés (bielle-manivelle, vérin et bras, quadrilatère articulé avec Freudenstein, Grashof et l’Hémomixeur en 3D, coulisse, benne basculante), la fermeture cinématique par torseurs, un atelier…">
 <script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -483,16 +483,26 @@ const dCl = (S, t) => { const g = clGeo(S, t); return S.r * (S.r - S.d * sn(t)) 
 function Mech(host, o) {
   const cv = h('canvas', { role: 'img', 'aria-label': o.label || 'Schéma du mécanisme' }); host.append(cv);
   const ctx = cv.getContext('2d');
-  const M = { cv, ctx, W: 300, H: o.h || 270, s: 50, ox: 0, oy: 0, draw: null, drag: null, down: false };
-  M.view = (x0, x1, y0, y1) => { const sx = (M.W - 24) / (x1 - x0), sy = (M.H - 24) / (y1 - y0); M.s = Math.min(sx, sy); M.ox = M.W / 2 - M.s * (x0 + x1) / 2; M.oy = M.H / 2 + M.s * (y0 + y1) / 2; };
+  const M = { cv, ctx, W: 300, H: o.h || 270, s: 50, k: 1, ox: 0, oy: 0, draw: null, drag: null, down: false };
+  M.view = (x0, x1, y0, y1) => { M.k = clamp(M.W / 480, .72, 1); const sx = (M.W - 24) / (x1 - x0), sy = (M.H - 24) / (y1 - y0); M.s = Math.min(sx, sy); M.ox = M.W / 2 - M.s * (x0 + x1) / 2; M.oy = M.H / 2 + M.s * (y0 + y1) / 2; };
   M.X = x => M.ox + x * M.s; M.Y = y => M.oy - y * M.s;
   M.resize = () => { const w = Math.max(220, host.clientWidth - 2), hh = o.h || 270, d = Math.min(2, window.devicePixelRatio || 1); if (cv.width === Math.round(w * d) && M.H === hh) return; cv.width = Math.round(w * d); cv.height = Math.round(hh * d); cv.style.height = hh + 'px'; M.W = w; M.H = hh; M.redraw(); };
   M.redraw = () => { ctx.save(); const d = cv.width / M.W; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, M.W, M.H); if (M.draw) M.draw(M); ctx.restore(); };
   M.line = (p, q, c, w, dash) => { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = w || 2; ctx.lineCap = 'round'; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(M.X(p[0]), M.Y(p[1])); ctx.lineTo(M.X(q[0]), M.Y(q[1])); ctx.stroke(); ctx.restore(); };
-  M.bar = (p, q, c) => { M.line(p, q, c, 10); M.line(p, q, '#ffffff', 3); };
+  /* symboles normalisés, repris de schema_cinematique.html : un trait et une couleur par solide ; cercle = pivot d'axe perpendiculaire à la feuille,
+     rectangle traversé par la tige = pivot glissant, rectangle non traversé = glissière. Cotes des symboles en pixels (coefficient M.k sur petit écran). */
+  const SW = 2.8;
+  M.u = px => px * M.k / M.s;
+  M.bar = (p, q, c) => M.link([p, q], c);
+  M.link = (pts, c) => { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = SW; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((p, i) => { i ? ctx.lineTo(M.X(p[0]), M.Y(p[1])) : ctx.moveTo(M.X(p[0]), M.Y(p[1])); }); ctx.stroke(); ctx.restore(); };
+  /* type 'pg' ou 'gl', centre c, axe d'angle ang ; ca : pièce enveloppe, cb : tige */
+  M.slide = (type, c, ang, ca, cb) => { ctx.save(); ctx.translate(M.X(c[0]), M.Y(c[1])); ctx.rotate(-ang); ctx.scale(M.k, M.k); ctx.lineWidth = SW / M.k; ctx.fillStyle = '#fff'; ctx.strokeStyle = ca; ctx.beginPath(); ctx.rect(-22, -10, 44, 20); ctx.fill(); ctx.stroke(); if (type === 'pg') { ctx.strokeStyle = cb; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(22, 0); ctx.stroke(); } ctx.restore(); };
+  /* raccord coudé du point p au corps du symbole centré en c, en contournant la tige (côté sd = 1 ou −1) */
+  M.elbow = (p, c, sd, e) => { const d = vsub(c, p), n = vnrm(d) || 1, u = vmul(1 / n, d), w = vmul(sd * M.u(24), Jv(u)), a = vadd(p, vmul(M.u(e || 16), u)); return [p, a, vadd(a, w), vadd(c, w), vadd(c, vmul(sd * M.u(10), Jv(u)))]; };
   M.circle = (c, r, col, dash) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.setLineDash(dash || [4, 4]); ctx.beginPath(); ctx.arc(M.X(c[0]), M.Y(c[1]), r * M.s, 0, 2 * PI); ctx.stroke(); ctx.restore(); };
-  M.ground = p => { ctx.save(); ctx.strokeStyle = COL.axis; ctx.lineWidth = 1.5; const x = M.X(p[0]), y = M.Y(p[1]) + 6; ctx.beginPath(); ctx.moveTo(x - 14, y); ctx.lineTo(x + 14, y); ctx.stroke(); for (let k = -12; k <= 12; k += 6) { ctx.beginPath(); ctx.moveTo(x + k, y); ctx.lineTo(x + k - 5, y + 7); ctx.stroke(); } ctx.restore(); };
-  M.pivot = (p, fixed) => { if (fixed) M.ground(p); ctx.save(); ctx.beginPath(); ctx.arc(M.X(p[0]), M.Y(p[1]), 6, 0, 2 * PI); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COL.ink; ctx.stroke(); ctx.restore(); };
+  /* bâti : trait depuis la liaison (vers le bas, ou vers le haut si up) puis hachures */
+  M.ground = (p, up, len) => { ctx.save(); ctx.translate(M.X(p[0]), M.Y(p[1])); ctx.scale(M.k, up ? -M.k : M.k); ctx.strokeStyle = COL.slate; ctx.lineCap = 'round'; ctx.lineWidth = SW / M.k; const y = len || 28; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, y); ctx.moveTo(-16, y); ctx.lineTo(16, y); ctx.stroke(); ctx.lineWidth = 1.6; for (let k = -12; k <= 16; k += 7) { ctx.beginPath(); ctx.moveTo(k, y); ctx.lineTo(k - 7, y + 8); ctx.stroke(); } ctx.restore(); };
+  M.pivot = (p, c) => { ctx.save(); ctx.beginPath(); ctx.arc(M.X(p[0]), M.Y(p[1]), 9.5 * M.k, 0, 2 * PI); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = SW; ctx.strokeStyle = c || COL.slate; ctx.stroke(); ctx.restore(); };
   M.arrow = (p, q, c, lw) => { const x1 = M.X(p[0]), y1 = M.Y(p[1]), x2 = M.X(q[0]), y2 = M.Y(q[1]), a = Math.atan2(y2 - y1, x2 - x1); ctx.save(); ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = lw || 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); if (Math.hypot(x2 - x1, y2 - y1) > 4) { ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 9 * Math.cos(a - .4), y2 - 9 * Math.sin(a - .4)); ctx.lineTo(x2 - 9 * Math.cos(a + .4), y2 - 9 * Math.sin(a + .4)); ctx.closePath(); ctx.fill(); } ctx.restore(); };
   M.varrow = (p, q, c, label, off) => { const d = vsub(q, p), n = vnrm(d) || 1, nv = vmul((off || .17) / n, Jv(d)), p2 = vadd(p, nv), q2 = vadd(q, nv); M.arrow(p2, q2, c, 2.2); if (label) M.text(label, vadd(vmul(.5, vadd(p2, q2)), vmul(1.5, nv)), c, 0, 0, 12, 'center'); };
   M.text = (s, p, c, dx, dy, size, al) => { ctx.save(); ctx.fillStyle = c || COL.ink; ctx.font = (size || 12.5) + 'px IBM Plex Sans, system-ui, sans-serif'; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, M.X(p[0]) + (dx || 0), M.Y(p[1]) + (dy || 0)); ctx.restore(); };
@@ -588,29 +598,30 @@ function makeExample(cfg) {
 const lab = (s, sub) => s + (sub || '');
 function drawBM(M, S) {
   const r = S.r, L = S.L, t = S.v * DEG, g = bmGeo(S, t);
-  M.view(-r - .7, r + L + 1.1, -r - .85, r + .85);
-  M.line([-.2, -.24], [r + L + .95, -.24], '#9aa3ad', 3); M.line([-.2, .24], [r + L + .95, .24], '#9aa3ad', 3);
+  /* glissière piston/bâti placée au-delà de la course de B ; la tige du piston garde une longueur constante */
+  const k = clamp(M.W / 480, .72, 1), px = 78 * k, s0 = Math.min((M.W - 24 - px) / (4 * r + L + .5), (M.H - 24) / (2 * r + 1.7)), G = [r + L + 40 * k / s0, 0], lt = 2 * r + 76 * k / s0;
+  M.view(-r - .5, 3 * r + L + px / s0, -r - .85, r + .85);
   M.circle([0, 0], r, '#c3cad3');
-  M.rect([g.x, 0], .3, .17, 0, '#dde4ec', COL.slate);
-  M.bar([0, 0], g.A, COL.blue); M.bar(g.A, g.B, COL.orange);
+  M.ground([0, 0]); M.ground(G, false, 38);
+  M.bar([0, 0], g.A, COL.blue); M.bar(g.A, g.B, COL.orange); M.bar(g.B, [g.x + lt, 0], COL.green); M.slide('gl', G, 0, COL.slate, COL.green);
   if (S.vec) { M.varrow([0, 0], g.A, COL.blue, 'OA', .24); M.varrow(g.A, g.B, COL.orange, 'AB', .24); M.varrow(g.B, [0, 0], COL.green, 'BO', .5); }
-  M.pivot([0, 0], true); M.pivot(g.A); M.pivot(g.B);
+  M.pivot([0, 0]); M.pivot(g.A, COL.blue); M.pivot(g.B, COL.green);
   const a0 = t % (2 * PI); if (a0 > .02) M.arc([0, 0], 24, 0, a0, COL.red); M.text('θ', [0, 0], COL.red, 30, -6, 13);
-  M.text('O', [0, 0], COL.ink, -16, 16); M.text('A', g.A, COL.ink, 8, -12); M.text('B', g.B, COL.ink, 4, -26);
-  M.text('x = ' + nfx(g.x, 2), [g.x / 2, -.5], COL.slate, 0, 0, 12, 'center');
+  M.text('O', [0, 0], COL.ink, -22, 12); M.text('A', g.A, COL.ink, 10, -14); M.text('B', g.B, COL.ink, 6, -18);
+  M.text('x = ' + nfx(g.x, 2), [g.x / 2, -.5], COL.slate, 0, 11, 12, 'center');
 }
 function drawVB(M, S) {
   const a = S.a, c = S.c, g = vbGeo(S, S.v), t = g.t, D = [1.9 * a * cs(t), 1.9 * a * sn(t)];
   M.view(-.9, c + .9, -.55, 1.9 * a + .35);
-  M.line([-.8, 0], [c + .8, 0], '#9aa3ad', 2); M.ground([0, 0]); M.ground([c, 0]);
-  const mid = vadd(g.C, vmul(.5, vsub(g.A, g.C)));
-  M.line(g.C, mid, '#8a94a0', 14); M.line(mid, g.A, COL.green, 4);
+  M.ground([0, 0]); M.ground([c, 0]);
+  const u = vmul(1 / g.lam, vsub(g.A, g.C)), P = vadd(g.C, vmul(Math.max(M.u(56), .5 * (c - a)), u));
+  M.link(M.elbow(g.C, P, -1), COL.orange); M.bar(vsub(P, vmul(M.u(32), u)), g.A, COL.green); M.slide('pg', P, Math.atan2(u[1], u[0]), COL.orange, COL.green);
   M.bar([0, 0], D, COL.blue); M.dotpt(D, COL.slate, 9); M.text('charge', D, COL.slate, 12, -10, 12);
   if (S.vec) { M.varrow([0, 0], g.A, COL.blue, 'OA', -.2); M.varrow(g.A, g.C, COL.orange, 'AC', -.2); M.varrow(g.C, [0, 0], COL.green, 'CO', -.25); }
-  M.pivot([0, 0]); M.pivot(g.C); M.pivot(g.A);
+  M.pivot([0, 0]); M.pivot(g.C); M.pivot(g.A, COL.blue);
   M.arc([0, 0], 26, 0, t, COL.red); M.text('θ', [0, 0], COL.red, 36, -8, 13);
-  M.text('O', [0, 0], COL.ink, -14, 16); M.text('C', g.C, COL.ink, 10, 16); M.text('A', g.A, COL.ink, -14, -6);
-  M.text('λ = ' + nfx(g.lam, 2), vadd(g.C, vmul(.62, vsub(g.A, g.C))), COL.slate, 12, 14, 12);
+  M.text('O', [0, 0], COL.ink, -22, 8); M.text('C', g.C, COL.ink, 14, 8); M.text('A', g.A, COL.ink, -20, -8);
+  M.text('λ = ' + nfx(g.lam, 2), vadd(vadd(g.C, vmul(.8, vsub(g.A, g.C))), vmul(-M.u(16), Jv(u))), COL.slate, 0, -4, 12);
 }
 const QBX = {};
 function quadBox(S) { const k = [S.a, S.b, S.c, S.d, S.br].join(); if (QBX[k]) return QBX[k]; let x0 = Math.min(0, -S.a), x1 = S.d, y0 = -S.a, y1 = S.a; for (let i = 0; i < 360; i += 4) { const g = quadGeo(S, i * DEG); if (g) { [g.A, g.B].forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); } } return (QBX[k] = [x0 - .6, x1 + .6, y0 - .6, y1 + .6]); }
@@ -618,25 +629,29 @@ function drawQuad(M, S) {
   const a = S.a, b = S.b, c = S.c, d = S.d, t = S.v * DEG, g = quadGeo(S, t), m = Math.max(a, c) + .8;
   const bx = quadBox(S); M.view(bx[0], bx[1], bx[2], bx[3]);
   M.line([0, 0], [d, 0], '#c3cad3', 2, [4, 4]); M.circle([0, 0], a, '#d5dae1');
-  if (!g) { const A = [a * cs(t), a * sn(t)]; M.bar([0, 0], A, COL.blue); M.pivot([0, 0], true); M.pivot([d, 0], true); M.pivot(A); M.text('Position impossible : la bielle ne peut pas fermer la boucle', [d / 2, bx[3] - .3], COL.red, 0, 0, 13, 'center'); return; }
+  if (!g) { const A = [a * cs(t), a * sn(t)]; M.ground([0, 0]); M.ground([d, 0]); M.bar([0, 0], A, COL.blue); M.pivot([0, 0]); M.pivot([d, 0]); M.pivot(A, COL.blue); M.text('Position impossible : la bielle ne peut pas fermer la boucle', [d / 2, bx[3] - .3], COL.red, 0, 0, 13, 'center'); return; }
+  M.ground([0, 0]); M.ground(g.O2);
   M.bar([0, 0], g.A, COL.blue); M.bar(g.A, g.B, COL.orange); M.bar(g.O2, g.B, COL.green);
   if (S.vec) { M.varrow([0, 0], g.A, COL.blue, 'O₁A', .22); M.varrow(g.A, g.B, COL.orange, 'AB', .22); M.varrow(g.B, g.O2, COL.green, 'BO₂', .22); M.varrow(g.O2, [0, 0], COL.slate, 'O₂O₁', .3); }
-  M.pivot([0, 0], true); M.pivot(g.O2, true); M.pivot(g.A); M.pivot(g.B);
+  M.pivot([0, 0]); M.pivot(g.O2); M.pivot(g.A, COL.blue); M.pivot(g.B, COL.orange);
   const a0 = ((t % (2 * PI)) + 2 * PI) % (2 * PI); if (a0 > .02) M.arc([0, 0], 22, 0, a0, COL.red); M.text('θ', [0, 0], COL.red, 28, -7, 13);
   const p0 = Math.min(0, g.ph), p1 = Math.max(0, g.ph); if (p1 - p0 > .02) M.arc(g.O2, 22, p0, p1, COL.violet); M.text('φ', g.O2, COL.violet, 30, -7, 13);
-  M.text('O₁', [0, 0], COL.ink, -18, 16); M.text('O₂', g.O2, COL.ink, 10, 16); M.text('A', g.A, COL.ink, 8, -12); M.text('B', g.B, COL.ink, 8, -12);
+  M.text('O₁', [0, 0], COL.ink, -28, 8); M.text('O₂', g.O2, COL.ink, 14, 10); M.text('A', g.A, COL.ink, 8, -12); M.text('B', g.B, COL.ink, 8, -12);
 }
 function drawCl(M, S) {
-  const r = S.r, d = S.d, t = S.v * DEG, g = clGeo(S, t), ph = g.ph, Lp = d + .7, ul = [sn(ph), -cs(ph)], E = vadd([0, d], vmul(Lp, ul)), xw = Math.max(r + .5, Lp * r / d + .5);
-  M.view(-xw, xw, -.9, d + .65);
+  const r = S.r, d = S.d, t = S.v * DEG, g = clGeo(S, t), ph = g.ph, Lp = d + Math.max(.7, r + .45), ul = [sn(ph), -cs(ph)], E = vadd([0, d], vmul(Lp, ul)), xw = Math.max(r + .5, Lp * r / d + .8);
+  M.view(-xw, xw, d - Lp - .25, d + .65);
   M.circle([0, 0], r, '#c3cad3');
-  M.bar([0, d], E, COL.green); M.rect(g.A, .14, .1, Math.atan2(ul[1], ul[0]), '#fff3d6', COL.orange);
-  M.bar([0, 0], g.A, COL.blue); M.dotpt(E, COL.slate, 6); M.text('outil', E, COL.slate, 10, 0, 12);
+  /* pivot en A et glissière séparés : la glissière n'a qu'une direction, le levier est décalé parallèlement à O₂A par un raccord coudé */
+  const w = vmul(M.u(30), Jv(ul)), Aw = vadd(g.A, w), Ew = vadd(E, w);
+  M.ground([0, 0]); M.ground([0, d], true); M.line([0, d], g.A, '#9aa3ad', 1.2, [4, 4]);
+  M.link([[0, d], vadd([0, d], w), Ew], COL.green); M.bar(g.A, Aw, COL.orange); M.slide('gl', Aw, Math.atan2(ul[1], ul[0]), COL.orange, COL.green);
+  M.bar([0, 0], g.A, COL.blue); M.dotpt(Ew, COL.slate, 6); M.text('outil', Ew, COL.slate, 10, 0, 12);
   if (S.vec) { M.varrow([0, d], [0, 0], COL.slate, 'O₂O₁', -.22); M.varrow([0, 0], g.A, COL.blue, 'O₁A', .2); M.varrow(g.A, [0, d], COL.green, 'AO₂', -.22); }
-  M.pivot([0, 0], true); M.pivot([0, d], true); M.pivot(g.A);
+  M.pivot([0, 0]); M.pivot([0, d]); M.pivot(g.A, COL.blue);
   const p0 = Math.min(0, ph) - PI / 2, p1 = Math.max(0, ph) - PI / 2; M.arc([0, d], 30, p0, p1, COL.violet); M.line([0, d], [0, d - .9], '#c3cad3', 1.2, [3, 3]); M.text('φ', [0, d], COL.violet, 10, 44, 13);
   M.arc([0, 0], 22, 0, ((t % (2 * PI)) + 2 * PI) % (2 * PI), COL.red); M.text('θ', [0, 0], COL.red, 28, -10, 13);
-  M.text('O₁', [0, 0], COL.ink, -20, 14); M.text('O₂', [0, d], COL.ink, 12, -10); M.text('A', g.A, COL.ink, 10, -12);
+  M.text('O₁', [0, 0], COL.ink, -28, 8); M.text('O₂', [0, d], COL.ink, -28, -8); M.text('A', g.A, COL.ink, -6, -18);
 }
 const angDrag = (S, p) => { let a = Math.atan2(p.y, p.x) / DEG; if (a < 0) a += 360; return a; };
 const nfd = (v, d) => nfx(v, d == null ? 2 : d);
@@ -719,7 +734,7 @@ const EX_VB = makeExample({
 const EX_CL = makeExample({
   init: () => ({ r: 1, d: 2.2, v: 40, vec: true, tab: true, der: false }),
   title: 'Mécanisme à coulisse : le système d’équations',
-  intro: 'La manivelle <i>O</i><sub>1</sub><i>A</i> (rayon <i>r</i>) entraîne un coulisseau qui glisse dans la rainure d’un levier pivotant en <i>O</i><sub>2</sub> (<i>O</i><sub>1</sub><i>O</i><sub>2</sub> = <i>d</i>, avec <i>d</i> &gt; <i>r</i>). Entrée : l’angle <i>θ</i> de la manivelle ; sortie : l’angle <i>φ</i> du levier, mesuré depuis la verticale. Ce mécanisme (limeur, étau) se traite très bien en <b>divisant membre à membre</b> deux équations. Notez la vitesse non uniforme du levier : retour rapide.',
+  intro: 'La manivelle <i>O</i><sub>1</sub><i>A</i> (rayon <i>r</i>) entraîne un coulisseau qui glisse dans la rainure d’un levier pivotant en <i>O</i><sub>2</sub> (<i>O</i><sub>1</sub><i>O</i><sub>2</sub> = <i>d</i>, avec <i>d</i> &gt; <i>r</i>). Entrée : l’angle <i>θ</i> de la manivelle ; sortie : l’angle <i>φ</i> du levier, mesuré depuis la verticale. Ce mécanisme (limeur, étau) se traite très bien en <b>divisant membre à membre</b> deux équations. Notez la vitesse non uniforme du levier : retour rapide. Sur le schéma, la glissière est décalée parallèlement à <i>O</i><sub>2</sub><i>A</i> pour rester distincte du pivot en <i>A</i> : seule sa direction compte.',
   mtitle: 'Mécanisme (saisissez la manivelle)', ptitle: 'Loi entrée-sortie φ(θ) en degrés', dtitle: 'Dérivée dφ/dθ : rapport de transmission', xl: 'θ (°)', yl: 'φ (°)', dyl: 'dφ/dθ',
   params: [{ k: 'r', label: 'r', min: .4, max: 1.4, step: .05, d: 2 }, { k: 'd', label: 'd', min: 1.8, max: 3.2, step: .1, d: 1 }],
   inLabel: 'θ', inUnit: '°', step: 1, range: () => [0, 360], xt: () => 60,
@@ -1184,15 +1199,16 @@ function mountL7(root) {
     ctx.restore();
     /* trajectoire de B (montage courant, et autre branche si on y passe) */
     if (S.trace) { ctx.save(); ctx.strokeStyle = 'rgba(46,139,58,.45)'; ctx.lineWidth = 4; [S.br, -S.br].forEach((br, j) => { if (j && !(rg.none === false && !rg.full)) return; ctx.beginPath(); let pen = false; for (let i = 0; i <= 720; i++) { const gg = frGeo(S, i * .5 * DEG, br); if (!gg) { pen = false; continue; } const x = Mm.X(gg.B[0]), y = Mm.Y(gg.B[1]); if (pen) ctx.lineTo(x, y); else ctx.moveTo(x, y); pen = true; } ctx.stroke(); }); ctx.restore(); }
-    if (!g) { Mm.text('Aucune position possible avec ces longueurs', [(bx[0] + bx[1]) / 2, bx[3] - .06 * (bx[3] - bx[2])], COL.red, 0, 0, 13, 'center'); Mm.pivot([0, 0], true); Mm.pivot([S.d, 0], true); return; }
+    if (!g) { Mm.text('Aucune position possible avec ces longueurs', [(bx[0] + bx[1]) / 2, bx[3] - .06 * (bx[3] - bx[2])], COL.red, 0, 0, 13, 'center'); Mm.ground([0, 0]); Mm.ground([S.d, 0]); Mm.pivot([0, 0]); Mm.pivot([S.d, 0]); return; }
+    Mm.ground([0, 0]); Mm.ground(g.C);
     Mm.bar([0, 0], g.A, COL.blue); Mm.bar(g.A, g.B, COL.orange); Mm.bar(g.C, g.B, COL.green);
     if (S.vec) { Mm.varrow([0, 0], g.A, COL.blue, 'a x₁', .06 * S.d); Mm.varrow(g.A, g.B, COL.orange, 'b x₂', .06 * S.d); Mm.varrow(g.B, g.C, COL.green, '−c x₃', .06 * S.d); Mm.varrow(g.C, [0, 0], COL.slate, '−d x₀', .1 * S.d); }
-    Mm.pivot([0, 0], true); Mm.pivot(g.C, true); Mm.pivot(g.A); Mm.pivot(g.B);
+    Mm.pivot([0, 0]); Mm.pivot(g.C); Mm.pivot(g.A, COL.blue); Mm.pivot(g.B, COL.orange);
     const a1 = ((g.t1 % (2 * PI)) + 2 * PI) % (2 * PI); if (a1 > .02) Mm.arc([0, 0], 22, 0, a1, COL.red); Mm.text('θ₁', [0, 0], COL.red, 34 * cs(a1 / 2), -34 * sn(a1 / 2), 13, 'center');
     const t3 = Math.atan2(sn(g.t3), cs(g.t3)), p0 = Math.min(0, t3), p1 = Math.max(0, t3); if (p1 - p0 > .02) Mm.arc(g.C, 24, p0, p1, COL.violet); Mm.text('θ₃', g.C, COL.violet, 36 * cs(t3 / 2), -36 * sn(t3 / 2), 13, 'center');
     const lbl = (P, Q, t, off) => { const m = vmul(.5, vadd(P, Q)), n = Jv(vsub(Q, P)), l = vnrm(n) || 1; Mm.text(t, m, COL.ink, -n[0] / l * (off || 14), n[1] / l * (off || 14), 13, 'center'); };
     lbl([0, 0], g.A, '1'); lbl(g.A, g.B, '2'); lbl(g.C, g.B, '3', -14);
-    Mm.text('O', [0, 0], COL.ink, -14, 16); Mm.text('C', g.C, COL.ink, 12, 16); Mm.text('A', g.A, COL.ink, -8, -14); Mm.text('B', g.B, COL.ink, 10, -12); Mm.text('0', [0, 0], COL.slate, 18, 18, 12);
+    Mm.text('O', [0, 0], COL.ink, -22, 8); Mm.text('C', g.C, COL.ink, 14, 10); Mm.text('A', g.A, COL.ink, -8, -14); Mm.text('B', g.B, COL.ink, 10, -12); Mm.text('0', [0, 0], COL.slate, 18, 18, 12);
     Mm.text('x₀', [S.d + S.c * .9, 0], COL.slate, 8, -8, 12);
   };
   M.drag = p => { const a = Math.atan2(p.y, p.x) / DEG; setT1(a < 0 ? a + 360 : a, false); };
@@ -1317,6 +1333,72 @@ function mountL7(root) {
 }
 WORKSHOPS.splice(2, 0, { id: 'quad', title: 'Quadrilatère articulé', hint: 'Deux angles inconnus : carré scalaire, relation de Freudenstein, condition de Grashof et plateau de l’Hémomixeur en 3D. Saisissez la manivelle, changez les longueurs, lancez l’animation.', mount: mountL7, leave: stopAll, reset: () => { F7 = F7init(); } });
 
+/* ---------- atelier 8 : benne basculante (géométrie de l'exercice « benne » de schema_cinematique.html, en mm) ---------- */
+const BN = { A: [-50, -58], B: [-70, 10], smax: 35.5 };
+BN.a = vnrm(BN.A); BN.b = vnrm(BN.B); BN.l0 = vnrm(vsub(BN.B, BN.A)); BN.al0 = Math.acos(dotp(BN.A, BN.B) / (BN.a * BN.b));
+const bnRot = (p, t) => [p[0] * cs(t) + p[1] * sn(t), -p[0] * sn(t) + p[1] * cs(t)]; /* rotation de −θ autour de z0 */
+/* entrée : sortie s du vérin ; sortie : inclinaison θ de la benne */
+function bnGeo(s) { const lam = BN.l0 + s, al = Math.acos(clamp((BN.a * BN.a + BN.b * BN.b - lam * lam) / (2 * BN.a * BN.b), -1, 1)), t = al - BN.al0; return { lam, al, t, B: bnRot(BN.B, t) }; }
+const dBN = s => { const g = bnGeo(s); return g.lam / (BN.a * BN.b * sn(g.al)) / DEG; };
+function drawBN(M, S) {
+  const g = bnGeo(S.v), t = g.t, A = BN.A, B = g.B, u = vmul(1 / g.lam, vsub(B, A)), at = k => vadd(A, vmul(k, u));
+  const q = (x, y) => bnRot([x, y], t), P = at(44);
+  M.view(-150, 70, -92, 122);
+  M.ground([0, 0]); M.ground(A);
+  /* benne 1 : fond, ridelles, attaches en O et en B */
+  M.link([q(-117, 60), q(-117, 27), q(11, 27), q(11, 56)], COL.blue); M.bar([0, 0], q(0, 27), COL.blue); M.bar(B, q(-70, 27), COL.blue);
+  /* vérin : corps 2 (raccord coudé), tige 3, pivot glissant */
+  M.link(M.elbow(A, P, -1), COL.orange); M.bar(vsub(P, vmul(M.u(32), u)), B, COL.green); M.slide('pg', P, Math.atan2(u[1], u[0]), COL.orange, COL.green);
+  if (S.vec) { M.varrow([0, 0], A, COL.slate, 'OA', 16); M.varrow(A, B, COL.orange, 'AB', 12); M.varrow(B, [0, 0], COL.blue, '', 9); M.text('BO', vadd(vmul(.5, B), vmul(3.5 / BN.b, Jv(vmul(-1, B)))), COL.blue, 0, 0, 12, 'center'); }
+  /* angle θ entre −x0 et −x1 */
+  M.line([0, 0], [-140, 0], '#9aa3ad', 1.2, [4, 4]); M.line([0, 0], bnRot([-140, 0], t), COL.red, 1.2, [4, 4]);
+  if (t > .02) M.arc([0, 0], 116 * M.s, PI - t, PI, COL.red);
+  M.text('θ', [-126 * cs(t / 2), 126 * sn(t / 2)], COL.red, 0, t > .15 ? 0 : -12, 13, 'center');
+  M.pivot([0, 0]); M.pivot(A); M.pivot(B, COL.blue);
+  M.text('O', [0, 0], COL.ink, 10, -10); M.text('A', A, COL.ink, -18, 10); M.text('B', B, COL.ink, -19, -11);
+  M.text('châssis', [14, -15], COL.axis, 8, 0, 12); M.text('benne', bnRot([-40, 44], t), COL.blue, 0, 0, 12, 'center');
+  M.text('λ = ' + nfx(g.lam, 1) + ' mm', A, COL.slate, 0, 46, 12, 'center');
+}
+const EX_BN = makeExample({
+  init: () => ({ v: 15, vec: true, tab: true, der: false }),
+  title: 'Benne basculante : l’inclinaison en fonction de la sortie du vérin',
+  intro: 'La benne 1 d’un camion pivote en <i>O</i> par rapport au châssis 0. Un vérin la soulève : son corps 2 est articulé en <i>A</i> sur le châssis, sa tige 3 est articulée en <i>B</i> sur la benne. L’entrée est la <b>sortie <i>s</i> du vérin</b>, comptée depuis la benne baissée ; la sortie du mécanisme est l’<b>inclinaison <i>θ</i></b> de la benne. La fermeture <i>OA</i> + <i>AB</i> + <i>BO</i> = 0 donne la longueur <i>λ</i> = <i>AB</i> du vérin en fonction de <i>θ</i>, puis on <b>inverse</b> pour obtenir <i>θ</i>(<i>s</i>). Réglez <i>s</i>, saisissez la benne ou lancez l’animation.',
+  mtitle: 'Mécanisme (saisissez la benne ou réglez s)', ptitle: 'Loi entrée-sortie θ(s) en degrés', dtitle: 'Dérivée dθ/ds (degrés par millimètre)', xl: 's (mm), sortie du vérin', yl: 'θ (°)', dyl: 'dθ/ds (°/mm)', mh: 340,
+  params: [],
+  inLabel: 's', inUnit: 'mm', step: .1, vd: 1, range: () => [0, BN.smax], xt: () => 5,
+  fix: () => {},
+  draw: drawBN,
+  drag: (S, p) => { let a = Math.atan2(p.y, p.x); if (a < 0) a += 2 * PI; const t = clamp(Math.atan2(24, -120) - a, 0, 40 * DEG); return vnrm(vsub(bnRot(BN.B, t), BN.A)) - BN.l0; },
+  series: () => [{ f: v => Math.max(1e-6, bnGeo(v).t / DEG) }], plotY: (S, v) => bnGeo(v).t / DEG, plotD: (S, v) => dBN(v),
+  stats: S => { const g = bnGeo(S.v); return [['s', nfd(S.v, 1) + ' mm'], ['λ = AB', nfd(g.lam, 1) + ' mm'], ['θ', nfd(g.t / DEG, 1) + ' °'], ['dθ/ds', nfd(dBN(S.v), 2) + ' °/mm'], ['λ recalculé par la loi λ(θ)', nfd(SQ(10864 - 5840 * cs(g.t) + 9120 * sn(g.t)), 1) + ' mm']]; },
+  message: S => S.v < .05 ? { t: '<b>Benne baissée.</b> <i>θ</i> = 0 et le vérin mesure déjà <i>λ</i><sub>0</sub> = √5024 ≈ 70,9 mm : la sortie <i>s</i> se compte à partir de cette longueur.' } : S.v > BN.smax - .05 ? { t: '<b>Benne levée.</b> Une course d’environ 35,5 mm (<i>λ</i> ≈ 106,4 mm) suffit pour incliner la benne de 35°.' } : null,
+  loop: S => { const g = bnGeo(S.v), oa = BN.A, ab = vsub(g.B, BN.A), bo = vmul(-1, g.B), sm = vadd(vadd(oa, ab), bo); const f = v => [nfd(rd(v[0], 1) + 0, 1), nfd(rd(v[1], 1) + 0, 1)]; return [{ c: ['OA = −50·x₀ − 58·y₀ (mm)', ...f(oa)] }, { c: ['AB = λ·x₂ (mm)', ...f(ab)] }, { c: ['BO = 70·x₁ − 10·y₁ (mm)', ...f(bo)] }, { hl: true, c: ['Somme (mm)', ...f(sm)] }]; },
+  leg: [[COL.blue, 'θ(s)'], [COL.violet, 'dθ/ds'], [COL.red, 'position courante', 'o']],
+  methods: (() => {
+    const X = i => V('x') + '<sub>' + i + '</sub>', Y = i => V('y') + '<sub>' + i + '</sub>', th = '<i>θ</i>', la = '<i>λ</i>';
+    const law = la + '² = 10864 − 5840 cos' + th + ' + 9120 sin' + th;
+    return [
+      { name: 'Carré scalaire', steps: [
+        { t: 'Fermeture : ' + V('OA') + ' + ' + V('AB') + ' + ' + V('BO') + ' = ' + V('0') + ', avec ' + V('OA') + ' = − 50 ' + X(0) + ' − 58 ' + Y(0) + ', ' + V('OB') + ' = − 70 ' + X(1) + ' + 10 ' + Y(1) + ' et ' + V('AB') + ' = ' + la + ' ' + X(2), n: 'Longueurs en mm. La base 0 est liée au châssis, la base 1 à la benne et ' + X(2) + ' donne la direction du vérin.' },
+        { t: 'On isole le vecteur du vérin, de direction inconnue : ' + la + ' ' + X(2) + ' = ' + V('OB') + ' − ' + V('OA') },
+        { t: 'Carré scalaire : ' + la + '² = <i>OA</i>² + <i>OB</i>² − 2 ' + V('OA') + '·' + V('OB'), n: '<i>OA</i>² = 50² + 58² = 5864 et <i>OB</i>² = 70² + 10² = 5000. L’angle de direction du vérin a disparu.' },
+        { t: 'La benne tourne de − ' + th + ' autour de ' + V('z') + '<sub>0</sub> : ' + X(1) + ' = cos' + th + ' ' + X(0) + ' − sin' + th + ' ' + Y(0) + ' et ' + Y(1) + ' = sin' + th + ' ' + X(0) + ' + cos' + th + ' ' + Y(0), n: 'D’où ' + V('OB') + ' = (− 70 cos' + th + ' + 10 sin' + th + ') ' + X(0) + ' + (70 sin' + th + ' + 10 cos' + th + ') ' + Y(0) + '.' },
+        { t: V('OA') + '·' + V('OB') + ' = − 50 (− 70 cos' + th + ' + 10 sin' + th + ') − 58 (70 sin' + th + ' + 10 cos' + th + ') = 2920 cos' + th + ' − 4560 sin' + th },
+        { t: '<b>' + law + '</b>', n: 'C’est la loi « sortie → entrée ». Benne baissée (' + th + ' = 0) : ' + la + '<sub>0</sub>² = 5024, soit ' + la + '<sub>0</sub> ≈ 70,9 mm, et <i>s</i> = ' + la + '(' + th + ') − ' + la + '<sub>0</sub>.' }] },
+      { name: 'Inverser : θ(s)', steps: [
+        { t: 'Le vérin pilote la benne : on cherche ' + th + ' connaissant ' + la + ' = ' + la + '<sub>0</sub> + <i>s</i>. La loi s’écrit 9120 sin' + th + ' − 5840 cos' + th + ' = ' + la + '² − 10864' },
+        { t: 'Angle auxiliaire : <i>ρ</i> = √(9120² + 5840²) ≈ 10830, cos<i>ψ</i> = ' + fr('9120', '<i>ρ</i>') + ', sin<i>ψ</i> = ' + fr('5840', '<i>ρ</i>') + ', soit <i>ψ</i> ≈ 32,6°', n: 'On remarque que <i>ρ</i> = 2 <i>OA</i>·<i>OB</i> (produit des longueurs).' },
+        { t: 'Alors <i>ρ</i> sin(' + th + ' − <i>ψ</i>) = ' + la + '² − 10864' },
+        { t: '<b>' + th + ' = <i>ψ</i> + arcsin ' + fr('(' + la + '<sub>0</sub> + <i>s</i>)² − 10864', '<i>ρ</i>') + '</b>', n: 'Pour 0 ≤ ' + th + ' ≤ 35°, ' + th + ' − <i>ψ</i> reste entre − 90° et 90° : l’arcsinus donne la bonne solution. Contrôle : <i>s</i> = 0 donne bien ' + th + ' = 0.' }] },
+      { name: 'Dériver (relation cinématique)', steps: [
+        { t: 'On dérive ' + law + ' par rapport au temps : 2' + la + ' <i>λ̇</i> = (5840 sin' + th + ' + 9120 cos' + th + ') <i>θ̇</i>' },
+        { t: 'Comme <i>s</i> = ' + la + ' − ' + la + '<sub>0</sub> avec ' + la + '<sub>0</sub> constante : <i>ṡ</i> = <i>λ̇</i>' },
+        { t: '<b><i>θ̇</i> = ' + fr('2' + la, '5840 sin' + th + ' + 9120 cos' + th) + ' <i>ṡ</i></b>', n: 'Avec <i>ṡ</i> en mm/s, <i>θ̇</i> est en rad/s ; la courbe dθ/ds est convertie en degrés par millimètre.' }] }];
+  })(),
+  bilan: '<b>À retenir.</b> Quand les articulations ne sont pas alignées avec les axes, on garde les <b>coordonnées</b> de <i>A</i> et de <i>B</i>, chacune dans la base de son solide, et le carré scalaire élimine toujours la direction du vérin. La sortie du vérin est une <b>différence de longueurs</b>, <i>s</i> = <i>λ</i>(<i>θ</i>) − <i>λ</i>(0) : il ne faut pas la confondre avec la longueur <i>λ</i>. Ici la courbe <i>θ</i>(<i>s</i>) est presque droite : le vérin incline la benne d’environ 1° par millimètre.'
+});
+WORKSHOPS.push({ id: 'benne', title: 'Benne basculante', hint: 'Sortez la tige du vérin et observez l’inclinaison de la benne. La sortie se compte depuis la benne baissée.', mount: EX_BN.mount, leave: stopAll, reset: EX_BN.reset });
+
 /* ---------- activités ---------- */
 const ACT = {
   l1: { title: 'Bielle-manivelle', level: 'Niveau 1 · Découvrir', time: '25 min', course: 'geo',
@@ -1376,7 +1458,17 @@ const ACT = {
       { q: 'Quelle identité simplifie a² cos²θ + a² sin²θ ?', o: ['cos² + sin² = 1', 'cos 2θ = cos² − sin²', 'tan = sin/cos', 'sin 2θ = 2 sin cos'], a: 0, w: 'On factorise a² puis on applique cos² + sin² = 1.' },
       { q: 'Que vaut le carré scalaire d’un vecteur unitaire ?', o: ['1', '0', 'Son angle', 'Sa norme au carré divisée par 2'], a: 0, w: 'u·u = |u|² = 1. Le carré scalaire élimine donc les angles de direction des vecteurs unitaires.' },
       { q: 'Dans λ sinφ = A et λ cosφ = B, quelle opération permet de trouver λ ?', o: ['Élever au carré et additionner : λ² = A² + B²', 'Diviser', 'Soustraire', 'Dériver'], a: 0, w: 'λ² (sin² + cos²) = A² + B².' },
-      { q: 'Quelle précaution prendre avant de diviser deux équations ?', o: ['Vérifier que le diviseur ne s’annule pas', 'Aucune', 'Vérifier que A = B', 'Vérifier que φ = 0'], a: 0, w: 'Une division par zéro fait perdre des solutions (ou en invente).' }] }
+      { q: 'Quelle précaution prendre avant de diviser deux équations ?', o: ['Vérifier que le diviseur ne s’annule pas', 'Aucune', 'Vérifier que A = B', 'Vérifier que φ = 0'], a: 0, w: 'Une division par zéro fait perdre des solutions (ou en invente).' }] },
+  benne: { title: 'Benne basculante', level: 'Niveau 2 · Comprendre', time: '25 min', course: 'geo',
+    goal: 'Établir la loi entre la sortie du vérin et l’inclinaison de la benne à partir des coordonnées des articulations.',
+    steps: ['Placez s = 0 : quelle est la longueur λ du vérin ? Retrouvez-la avec les coordonnées de A et de B.', 'Sortez la tige : dans le tableau, vérifiez que la somme OA + AB + BO reste nulle. Quel vecteur ne change jamais ? Lequel garde une longueur constante ?', 'Déroulez la méthode « Carré scalaire » : pourquoi projette-t-on x₁ et y₁ dans la base du châssis ?', 'Relevez la sortie s qui donne θ = 20°, puis vérifiez avec la loi λ(θ).', 'Activez la courbe dérivée : à vitesse de tige constante, la benne tourne-t-elle plus vite au début ou à la fin de la levée ?'],
+    defi: { q: 'Calculez la course du vérin nécessaire pour incliner la benne de 35°.', a: 'λ(0) = √(10864 − 5840) = √5024 ≈ 70,9 mm et λ(35°) = √(10864 − 5840 cos 35° + 9120 sin 35°) ≈ 106,4 mm. La course vaut <b>s ≈ 35,5 mm</b>.' },
+    qcm: [
+      { q: 'Comment la sortie s du vérin de la benne est-elle définie ?', o: ['s = λ(θ) − λ(0)', 's = λ(θ)', 's = λ(θ) + λ(0)', 's = OB − OA'], a: 0, w: 'On compte la sortie depuis la position benne baissée, où le vérin mesure déjà λ(0) ≈ 70,9 mm.' },
+      { q: 'Pourquoi isole-t-on le vecteur AB avant le carré scalaire ?', o: ['Pour éliminer la direction inconnue du vérin', 'Pour éliminer l’angle θ', 'Parce que AB est constant', 'Pour obtenir une équation linéaire'], a: 0, w: 'AB = λ x₂ : son carré scalaire vaut λ², la direction x₂ disparaît.' },
+      { q: 'Quelle distance reste constante pendant la levée de la benne ?', o: ['OB', 'AB', 'La hauteur de B', 'La sortie s'], a: 0, w: 'O et B appartiennent tous deux à la benne : OB = √5000 ≈ 70,7 mm.' },
+      { q: 'La benne tourne de −θ autour de z₀. Que vaut x₁ ?', o: ['cosθ x₀ − sinθ y₀', 'cosθ x₀ + sinθ y₀', 'sinθ x₀ + cosθ y₀', '−cosθ x₀ − sinθ y₀'], a: 0, w: 'Une rotation de −θ change le signe du sinus : x₁ = cosθ x₀ − sinθ y₀.' },
+      { q: 'La vitesse de sortie de la tige est constante. La vitesse de rotation de la benne :', o: ['Augmente légèrement pendant la levée', 'Reste rigoureusement constante', 'Diminue pendant la levée', 'S’annule à mi-course'], a: 0, w: 'dθ/ds passe d’environ 0,89 °/mm benne baissée à environ 1,13 °/mm à 35°.' }] }
 };
 
 /* ---------- cours ---------- */
@@ -1573,7 +1665,7 @@ function openDlg(title, body) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
 $('#bHelp').addEventListener('click', () => {
-  openDlg('Aide', h('div', { html: '<p>Six ateliers sur les lois entrée-sortie : quatre mécanismes animés (bielle-manivelle, vérin et bras, quadrilatère articulé, coulisse), la fermeture cinématique par torseurs et un atelier d’entraînement aux simplifications (identités trigonométriques, carré scalaire, manipulation de système). L’atelier « Quadrilatère articulé » traite aussi la relation de Freudenstein et la condition de Grashof, avec la maquette 3D du plateau de l’Hémomixeur (glissez sur la maquette pour la faire tourner).</p>' +
+  openDlg('Aide', h('div', { html: '<p>Sept ateliers sur les lois entrée-sortie : cinq mécanismes animés (bielle-manivelle, vérin et bras, quadrilatère articulé, coulisse, benne basculante), la fermeture cinématique par torseurs et un atelier d’entraînement aux simplifications (identités trigonométriques, carré scalaire, manipulation de système). L’atelier « Quadrilatère articulé » traite aussi la relation de Freudenstein et la condition de Grashof, avec la maquette 3D du plateau de l’Hémomixeur (glissez sur la maquette pour la faire tourner).</p>' +
     '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre du haut.</li><li>Faites glisser les <b>curseurs</b> pour changer le système, et les <b>points rouges ou bleus</b> sur les graphiques pour déplacer P, les curseurs de mesure ou le temps.</li><li>Dans les modes « système mystère », mesurez sur la courbe, entrez vos valeurs puis révélez le système réel.</li><li>Le bouton <b>Activité</b> affiche les consignes, un défi et un QCM avec correction.</li><li>Le bouton <b>Cours</b> rappelle les méthodes.</li></ul>' +
     '<h3>Vos données</h3><p>Les réponses au QCM sont mémorisées dans ce navigateur uniquement.</p><p class="small">Les démonstrations et exercices sont rédigés pour cet atelier.</p>' }));
 });
