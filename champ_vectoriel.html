@@ -774,7 +774,7 @@ const ACT = { champ: {
   qcm: [qa('Un glisseur a un moment nul :', ['en un seul point', 'en tout point de son axe central', 'nulle part', 'partout'], 1, 'Pour un glisseur, R ≠ 0 et R · M = 0 : le moment est nul sur l’axe central.'), qa('Pour un couple (R = 0) :', ['le moment est nul partout', 'le moment est le même en tout point', 'le moment est proportionnel à la distance', 'il existe un axe central'], 1, 'M(B) = M(A) + BA ∧ 0 = M(A).')] } };
 const COURSE = [
   { id: 'definition', t: 'Torseur et changement de point', h: '<p>Un torseur est défini par sa <b>résultante</b> R (identique en tout point) et son <b>moment</b> en un point A, M(A). Le moment en tout autre point se déduit par la relation de changement de point :</p>'
-    + '<div class="formula">M(B) = M(A) + BA ∧ R</div><p>Le champ des moments est donc un champ <b>équiprojectif</b> : pour tous points A et B, M(A) · AB = M(B) · AB.</p>' },
+    + '<div class="formula">M(B) = M(A) + BA ∧ R</div><p>Le champ des moments est donc un champ <b>équiprojectif</b> : pour tous points A et B, M(A) · AB = M(B) · AB.</p><p>Application aux vitesses d’un solide, à manipuler : <a href="https://siicpgeamansur.github.io/mecanique/vitesse_point.html#varignon">Vitesse d’un point, atelier Varignon</a>.</p>' },
   { id: 'invariants', t: 'Invariants', h: '<ul><li>La résultante R (invariant vectoriel).</li><li>Le produit scalaire R · M(A), indépendant de A (invariant scalaire), car (BA ∧ R) · R = 0.</li></ul>'
     + '<p>Si R ≠ 0, on définit le <b>pas</b> du torseur : p = R · M(A) / ‖R‖².</p>' },
   { id: 'particuliers', t: 'Torseurs particuliers', h: '<table class="ctable"><thead><tr><th>Torseur</th><th>Condition</th><th>Propriété</th></tr></thead><tbody>'

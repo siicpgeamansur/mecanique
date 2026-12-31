@@ -41,6 +41,7 @@ Aucune installation : chaque outil s'ouvre directement dans le navigateur.
 | Outil | Description |
 |---|---|
 | [Trajectoires et surfaces atteignables par un point](https://siicpgeamansur.github.io/mecanique/animation_2R.html) | Quelles positions un point d'un mécanisme peut-il atteindre ? Cinq mécanismes animés : bras plan 2R (modèles géométriques direct et inverse), éolienne (portion de sphère), mécanisme de Tchebychev (courbe de bielle quasi droite), robot à épaule déportée (tore) et robot SCARA avec butées (volume). |
+| [Vitesse d'un point](https://siicpgeamansur.github.io/mecanique/vitesse_point.html) | Calculer la vitesse d'un point : dériver un vecteur unitaire tournant, formule de Bour, dérivation du vecteur position, relation de Varignon, composition des vitesses. Schémas à manipuler, 14 mécanismes plans et 3D, dont 8 exercices où l'élève construit l'expression de la vitesse. |
 | [Roulement sans glissement](https://siicpgeamansur.github.io/mecanique/rsg.html) | Comprendre le glissement et la condition de roulement sans glissement d'une roue sur le sol. |
 | [Réducteurs](https://siicpgeamansur.github.io/mecanique/reducteurs.html) | Visualiser des réducteurs à train d'engrenages simple ou à train épicycloïdal. |
 | [Théorie des mécanismes](https://siicpgeamansur.github.io/mecanique/TdM.html) | Déterminer le degré de mobilité, l'hyperstatisme et la liaison équivalente d'un mécanisme. |

@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier Vitesse d’un point — Mécanique · CPGE 1re année</title>
+<meta name="description" content="Calculer la vitesse d’un point : dérivation vectorielle, formule de Bour, relation de Varignon et composition des vitesses, avec schémas à manipuler, exercices, cours et quiz corrigé.">
+<script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+
+/* Mise en page : barre d'outils en haut, onglets d'ateliers, zone de travail blanche, panneau Activité à droite (feuille basse sur téléphone), vue Cours avec sommaire. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--line:#b9bfc7;
+  --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;--run:#2e8b3a;
+  --node-stroke:#33475b;
+  --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;--violet:#7b4fc2;
+  --s1:#005ac8;--s2:#009141;--pt:#c2185b;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;display:flex;flex-direction:column;min-height:0}
+.band{background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sm{padding:3px 8px;font-size:12px}
+:is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;padding:7px 14px;font-weight:500;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.work{flex:1;min-height:0;display:flex;gap:10px;padding-block:10px}
+#stage{flex:1;min-width:0;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#hint{flex:none;padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}
+#scroller{flex:1;min-height:0;overflow:auto}
+.phead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+.phead b{font-size:15px}
+.phead .sub{color:var(--muted);font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pbody{overflow:auto;padding:12px;flex:1;min-height:0}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--fg)}
+input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.small{font-size:12px;color:var(--muted);margin:0 0 9px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:60;max-width:90vw}
+#dlg{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlgbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:88%;display:flex;flex-direction:column}
+.dlgbox header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dlgbox header b{font-size:16px}
+.dlgbox .dbody{padding:14px 16px;overflow:auto}
+.dlgbox h3{margin:14px 0 4px;font-size:14px}.dlgbox p,.dlgbox li{margin:4px 0;font-size:13.5px}
+#act{flex:none;width:clamp(280px,24vw,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0;max-height:100%}
+#act .pbody{font-size:13.5px}
+.goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}
+.defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi p{margin:6px 0}
+.defi summary{cursor:pointer;font-weight:500;color:var(--accent-ink)}
+fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.opt input{margin-top:3px;width:auto;flex:none}
+.opt.good{background:rgba(30,122,46,.15)}.opt.bad{background:rgba(192,40,31,.15)}
+.why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+.score{font-weight:600;font-size:15px;margin:4px 0 8px}
+/* cours */
+#course{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.ctop,.cwrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--line);background:var(--bar)}
+.cwrap{flex:1;min-height:0;display:flex;gap:28px;padding-block:14px}
+.ctoc{flex:none;width:250px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.ctoc button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-left:3px solid transparent;background:transparent;cursor:pointer;font-size:13.5px}
+.ctoc button:hover{background:var(--panel2)}
+.ctoc button.on{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.ctoc-sel{display:none;margin:8px max(16px,env(safe-area-inset-left,0px)) 0;width:auto}
+.cbody{flex:1;min-width:0;overflow:auto;max-width:860px;padding-right:6px}
+.ckick{color:var(--muted);font-size:12.5px;margin:0}
+.cbody h2{font-size:26px;margin:2px 0 12px;text-wrap:balance}
+.cbody h3{font-size:16.5px;margin:22px 0 6px}
+.cbody p,.cbody li{font-size:14.5px;line-height:1.6}
+.cbody ul,.cbody ol{padding-left:22px}.cbody li{margin-bottom:4px}
+.cbody table{display:block;overflow-x:auto;max-width:100%}
+.ctable{border-collapse:collapse;font-size:13.5px;margin:8px 0 12px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.ctable th{background:var(--panel2);font-weight:600}
+.retain{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:9px 12px;margin:16px 0 6px;font-size:14px}
+.formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}
+pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;font-size:14px}.gloss dt{font-weight:600}.gloss dd{margin:0}
+.cpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 32px}
+/* ateliers */
+#ws{padding:16px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:980px}
+#ws h2{font-size:24px;margin:0 0 8px;text-wrap:balance}
+#ws h3{font-size:16.5px;margin:24px 0 6px}
+#ws p,#ws li{font-size:14.5px;line-height:1.55}
+#ws .small{font-size:12.5px}
+.opts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.opts .fld{margin:0}
+.opts input[type=range]{width:200px;max-width:100%}
+.opts input[type=text]{font-family:var(--font-mono);min-width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:14px;font-family:var(--font-mono);overflow-wrap:anywhere}
+.verdict{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:14px;background:var(--panel2);border:1px solid var(--line)}
+.verdict.yes{background:rgba(30,122,46,.15);border-color:var(--ok)}.verdict.no{background:rgba(192,40,31,.13);border-color:var(--bad)}.verdict.warn{background:rgba(154,91,0,.13);border-color:var(--warn)}
+.dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.dt{border-collapse:collapse;width:100%;font-size:13.5px}
+.dt th,.dt td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.dt thead th{background:var(--panel2);font-weight:600}
+.dt td.m{font-family:var(--font-mono);font-size:12.5px}
+.dt tr:last-child td{border-bottom:0}
+@media (max-width:820px){
+  .ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}
+  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:70%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .work{flex-direction:column;gap:8px}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s,background .12s}}
+/* --- charte commune SII : thème sombre, lien catalogue, vue Quiz, tracés --- */
+[data-theme="dark"]{
+  --bg:#14181d;--bar:#1d232a;--panel:#1a2026;--panel2:#232a32;--field:#11161b;--line:#3a434d;
+  --fg:#e8ebee;--muted:#9aa4ae;--accent:#5b9bd5;--accent-fg:#0d1620;--accent-soft:#1f3347;--accent-ink:#a9cdf0;--run:#5fbf6a;
+  --node-stroke:#a9b6c4;
+  --ok:#5fbf6a;--warn:#e0a040;--bad:#ef6b61;--violet:#b08cf0;
+  --s1:#5a9cff;--s2:#3ec27a;--pt:#f0609a;
+  color-scheme:dark;
+}
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.qtag{font:500 11.5px var(--font-mono);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.plot{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px;margin:8px 0}
+.plot canvas{display:block;width:100%;height:320px}
+.leg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:2px 2px 6px}
+.leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.leg i.dash{border-top-style:dashed}
+.leg i.dot{width:8px;height:8px;border:0;border-radius:50%;vertical-align:0}
+.twocol{display:grid;grid-template-columns:minmax(250px,320px) 1fr;gap:16px;align-items:start}
+.twocol>.panelbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.panelbox h3{margin:2px 0 8px!important;font-size:14.5px!important}
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:13px;margin:5px 0;cursor:pointer}
+.chk input{margin-top:3px}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}.plot canvas{height:260px}.files .btn{padding:5px 8px}.brand small{display:block}}
+
+:root{--rel:#c25e00;--ent:#7b4fc2;--spd:#c0281f}
+[data-theme="dark"]{--rel:#ffa24a;--ent:#b08cf0;--spd:#ff7a70}
+#ws{max-width:1180px}
+.twocol>div{min-width:0}
+.scn{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;user-select:none;-webkit-user-select:none}
+.scn svg{display:block;width:100%;height:auto}
+.scn.d3{cursor:grab;touch-action:pan-y}.scn.d3:active{cursor:grabbing}
+.scn text{font:600 14px var(--font-ui);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.scn .hd{fill:var(--accent);fill-opacity:.16;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:3 3;cursor:grab;touch-action:none}
+.scn .hd:hover{fill-opacity:.32}
+.vec{position:relative;display:inline-block;font-style:italic;line-height:1.15}
+.vec::before{content:'';position:absolute;left:0;right:0;top:-.02em;height:0;border-top:1px solid currentColor}
+.vec::after{content:'';position:absolute;right:0;top:calc(-.02em - 1.5px);width:4px;height:4px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg);box-sizing:border-box}
+.dv{display:inline-flex;align-items:center;vertical-align:middle;margin:0 2px;white-space:nowrap}
+.dv .fr{display:inline-flex;flex-direction:column;text-align:center;font-size:.86em;line-height:1.25;padding:0 3px;border:solid currentColor;border-width:0 1px;border-radius:5px}
+.dv .fr>span:first-child{border-bottom:1px solid currentColor;padding:2px 2px 1px}
+.dv>sub{align-self:flex-end;font-size:.72em;line-height:1}
+.nb{white-space:nowrap}
+.formula{line-height:2.1}
+.cr{color:var(--rel);font-weight:600}.ce{color:var(--ent);font-weight:600}.ct{color:var(--spd);font-weight:600}
+.leg i.vr{border-color:var(--rel)}.leg i.ve{border-color:var(--ent)}.leg i.vt{border-color:var(--spd)}.leg i.tj{border-color:var(--muted);border-top-style:dashed;border-top-width:2px}
+.prow{border-top:1px solid var(--line);padding-top:7px;margin-top:7px}.prow:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.prow .fld{margin-bottom:4px}
+.fld b{color:var(--fg);font-family:var(--font-mono);font-weight:500}
+.tcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--panel)}
+.tcard.ok{border-color:var(--ok)}
+.tcard h4{margin:0 0 6px;font-size:15px}
+.tcard .qr{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;margin:6px 0;font-size:13.5px}
+.tcard .qr>span:first-child{color:var(--muted);min-width:160px}
+.chip.good{background:var(--ok);color:var(--accent-fg);border-color:var(--ok)}.chip.bad{background:var(--bad);color:var(--accent-fg);border-color:var(--bad)}
+.chip:disabled{cursor:default}
+.gdef{border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:14px}
+.gdef.ok{border-style:solid;border-color:var(--ok);background:rgba(30,122,46,.1)}
+.gdef ul{margin:4px 0;padding-left:20px}.gdef li.ok{color:var(--ok);font-weight:600}
+.build{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:8px 10px;margin:8px 0;font-size:16px}
+.build .term{border:1px solid var(--accent);border-radius:7px;background:var(--panel);padding:4px 9px;cursor:pointer;font-size:15px}
+.build .term:hover{border-color:var(--bad)}
+.tiles{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;margin:8px 0}
+.tiles .chips{margin:2px 0}.tiles .chip{font-size:15px;padding:5px 12px;border-radius:8px}
+.tiles>span{font-size:12.5px;color:var(--muted)}
+.calc{margin:0;padding:0;list-style:none}.calc li{border-left:3px solid var(--line);padding:5px 10px;margin:6px 0!important;line-height:2!important}
+.calc li.new{border-color:var(--accent);background:var(--panel2)}
+.dt select{width:auto;min-width:130px}.dt select.good{border-color:var(--ok);background:rgba(30,122,46,.12)}.dt select.bad{border-color:var(--bad);background:rgba(192,40,31,.12)}
+.lvl{font-size:11px;opacity:.75;margin-left:5px}
+.fig{margin:14px 0;max-width:560px}.fig figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.cbody .retain p{margin:4px 0}
+@media (pointer:coarse){select,.dt select{font-size:16px}}
+@media (max-width:820px){.tiles{grid-template-columns:1fr}.tcard .qr>span:first-child{min-width:100%}.scn text{font-size:21px}}
+.pt1,.pt2{position:relative;display:inline-block;line-height:1.15}.pt1::before,.pt2::before{content:'';position:absolute;left:50%;top:.02em;width:.17em;height:.17em;margin-left:-.06em;border-radius:50%;background:currentColor}.pt2::before{margin-left:-.2em;box-shadow:.27em 0 0 currentColor}
+.cbody a,#act .steps a{color:var(--accent-ink)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="band"><div class="inner row">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 21A17 17 0 0 0 20 6" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 2.4"/><path d="M4 6L15 15" stroke="var(--s1)" stroke-width="2.6" stroke-linecap="round"/><path d="M15 15L22 6.5M22 6.5l-.6 4.6M22 6.5l-4.4 1.4" stroke="var(--spd)" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="4" cy="6" r="2.4" fill="var(--panel)" stroke="var(--s1)" stroke-width="1.6"/><circle cx="15" cy="15" r="2.1" fill="var(--pt)"/></svg><span>Atelier Vitesse d’un point <small>Mécanique · CPGE</small></span></div>
+    <span class="spacer"></span>
+    <div class="files">
+      <a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a>
+      <button class="btn" id="bAct" type="button" aria-pressed="false">Activité</button>
+      <button class="btn" id="bCourse" type="button" aria-pressed="false">Cours</button>
+      <button class="btn" id="bQuiz" type="button" aria-pressed="false">Quiz</button>
+      <button class="btn" id="bHelp" type="button">Aide</button>
+      <button class="btn icon" id="bTheme" type="button" aria-pressed="false" aria-label="Thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </div></header>
+  <div class="band" id="modes"><div class="inner row"><div class="seg" id="wsSeg" role="tablist" aria-label="Ateliers"></div></div></div>
+  <main class="inner work" id="work">
+    <section id="stage"><div id="hint"></div><div id="scroller"><div id="ws"></div></div></section>
+    <aside id="act" hidden aria-label="Activité"></aside>
+  </main>
+  <section id="course" hidden aria-label="Cours"></section>
+  <section id="quiz" hidden aria-label="Quiz"></section>
+</div>
+<div id="dlg" hidden></div>
+<div id="toast" hidden></div>
+<div id="hold" hidden></div>
+
+<script>
+const PAGE = {
+  key: 'atelier-vitesse-point-v1',
+  courseTitle: 'Cours : calculer la vitesse d’un point',
+  quizTitle: 'Calculer la vitesse d’un point',
+  quizIntro: 'Vingt-deux questions sur la dérivation des vecteurs, la formule de Bour, la relation de Varignon, la composition des vitesses et le choix de la méthode.',
+  help: '<p>Six ateliers pour apprendre à calculer la vitesse d’un point d’un mécanisme : dérivée d’un vecteur unitaire, formule de Bour, dérivation du vecteur position, relation de Varignon, comparaison des méthodes, puis huit exercices corrigés.</p><h3>Manipuler les schémas</h3><ul><li>Les ronds en pointillés se saisissent à la souris ou au doigt.</li><li>Les schémas en 3D tournent quand on les fait glisser.</li><li>Le bouton « Animer » fait évoluer les paramètres avec les vitesses réglées ; « Bloquer ou libérer » fige un mouvement.</li></ul><h3>Conventions</h3><ul><li>V(P∈2/0) est la vitesse du point P, lié au solide 2, par rapport à 0. Ω(2/0) est le taux de rotation de 2 par rapport à 0.</li><li>Les angles sont en degrés, les taux de rotation en rad/s, les vitesses en m/s.</li><li>Toutes les bases sont orthonormées directes.</li></ul>'
+};
+const D = Math.PI / 180;
+const fx = (v, d = 2) => { let s = (+v).toFixed(d); if (+s === 0) s = (0).toFixed(d); return s.replace('.', ',').replace('-', '−'); };
+/* ---- écritures ---- */
+const vec = (s, i) => '<span class="nb"><span class="vec">' + s + '</span>' + (i == null || i === '' ? '' : '<sub>' + i + '</sub>') + '</span>';
+const dv = (u, b) => '<span class="dv"><span class="fr"><span>d ' + u + '</span><span>dt</span></span><sub>' + b + '</sub></span>';
+const VV = (p, a, b) => '<span class="nb"><span class="vec">V</span>(' + p + '∈' + a + '/' + b + ')</span>';
+const OM = (a, b) => '<span class="nb"><span class="vec">Ω</span>(' + a + '/' + b + ')</span>';
+const X = i => vec('x', i), Yv = i => vec('y', i), Zv = i => vec('z', i), O0 = vec('0');
+/* ---- vecteurs ---- */
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const dotp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nrm = a => Math.hypot(a[0], a[1], a[2]);
+const sumv = l => l.reduce(add, [0, 0, 0]);
+const B0 = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+const rz = (b, t) => ({ x: add(mul(b.x, Math.cos(t)), mul(b.y, Math.sin(t))), y: add(mul(b.x, -Math.sin(t)), mul(b.y, Math.cos(t))), z: b.z });
+const rx = (b, t) => ({ x: b.x, y: add(mul(b.y, Math.cos(t)), mul(b.z, Math.sin(t))), z: add(mul(b.y, -Math.sin(t)), mul(b.z, Math.cos(t))) });
+
+/* ---- scène SVG : plane (x à droite, y en haut) ou 3D orthogonale (cam = {az, el}) ---- */
+const SVGN = 'http://www.w3.org/2000/svg';
+const C = { b0: 'var(--muted)', s1: 'var(--s1)', s2: 'var(--s2)', s3: 'var(--violet)', pt: 'var(--pt)', rel: 'var(--rel)', ent: 'var(--ent)', tot: 'var(--spd)', fg: 'var(--fg)', mu: 'var(--muted)' };
+const SC_ = [C.b0, C.s1, C.s2, C.s3];
+const SCENES = new Set();
+function scene(o) {
+  const W = o.w || 640, H = o.h || 400, k = o.k, wrap = h('div', { class: 'scn' + (o.cam ? ' d3' : '') });
+  const svg = document.createElementNS(SVGN, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', o.label || 'Schéma');
+  const g = document.createElementNS(SVGN, 'g'), hs = {}; svg.append(g); wrap.append(svg);
+  let buf = '';
+  const n1 = v => v.toFixed(1);
+  const S = { el: wrap, W, H, k };
+  S.pr = p => { if (!o.cam) return [o.ox + k * p[0], o.oy - k * p[1]];
+    const ca = Math.cos(o.cam.az * D), sa = Math.sin(o.cam.az * D), ce = Math.cos(o.cam.el * D), se = Math.sin(o.cam.el * D);
+    return [o.ox + (-sa * p[0] + ca * p[1]) * k, o.oy - (-se * ca * p[0] - se * sa * p[1] + ce * p[2]) * k]; };
+  S.raw = s => { buf += s; };
+  S.line = (pts, c, w = 2, dash, op) => { buf += '<polyline fill="none" stroke-linecap="round" stroke-linejoin="round" points="' + pts.map(p => S.pr(p).map(n1).join(',')).join(' ') + '" style="stroke:' + c + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + (op ? ' opacity="' + op + '"' : '') + '/>'; };
+  S.poly = (pts, c, fill, w = 1.6, op = .12) => { buf += '<polygon points="' + pts.map(p => S.pr(p).map(n1).join(',')).join(' ') + '" style="stroke:' + c + ';fill:' + fill + '" fill-opacity="' + op + '" stroke-width="' + w + '"/>'; };
+  S.dot = (p, c, r = 4.5) => { const q = S.pr(p); buf += '<circle cx="' + n1(q[0]) + '" cy="' + n1(q[1]) + '" r="' + r + '" style="fill:' + c + '"/>'; };
+  S.pivot = (p, c, r = 8) => { const q = S.pr(p); buf += '<circle cx="' + n1(q[0]) + '" cy="' + n1(q[1]) + '" r="' + r + '" style="fill:var(--panel);stroke:' + c + '" stroke-width="2.6"/>'; };
+  /* manchon (glissière, ou pivot vu de côté) : rectangle d'axe u centré en p */
+  S.sleeve = (p, u, L, c, w = 17) => { const a = S.pr(add(p, mul(u, -L / 2))), b = S.pr(add(p, mul(u, L / 2))), n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / n * w / 2, y = (b[0] - a[0]) / n * w / 2;
+    buf += '<polygon points="' + [[a[0] + x, a[1] + y], [b[0] + x, b[1] + y], [b[0] - x, b[1] - y], [a[0] - x, a[1] - y]].map(q => q.map(n1).join(',')).join(' ') + '" style="fill:var(--panel);stroke:' + c + '" stroke-width="2.6" stroke-linejoin="round"/>'; };
+  S.ground = (p, w = 34, up) => { const q = S.pr(p), s = up ? -1 : 1; let t = ''; for (let i = 0; i < 5; i++) t += 'M' + n1(q[0] - w / 2 + 3 + i * (w - 4) / 4) + ' ' + n1(q[1]) + 'l-7 ' + 8 * s; buf += '<path d="M' + n1(q[0] - w / 2) + ' ' + n1(q[1]) + 'h' + w + t + '" style="stroke:var(--node-stroke)" stroke-width="1.8" fill="none"/>'; };
+  S.text = (x, y, l, c) => { if (typeof l === 'string') l = { s: l }; const z = isSmall() ? 1.5 : 1, cw = ch => z * (/[MWΩ]/.test(ch) ? 11.5 : /[A-ZΔ]/.test(ch) ? 9.6 : /[∧=+−]/.test(ch) ? 9 : /[ (),/.]/.test(ch) ? 4.6 : 7.9), wd = s => [...s].reduce((a, ch) => a + cw(ch), 0);
+    const w = wd(l.s) + (l.i ? 6 * z * String(l.i).length : 0) + (l.t ? wd(l.t) : 0), x0 = Math.max(4, Math.min(W - w - 4, x - w / 2)), y0 = Math.max(18, Math.min(H - 6, y));
+    buf += '<text x="' + n1(x0) + '" y="' + n1(y0) + '" style="fill:' + c + '">' + l.s + (l.i != null && l.i !== '' ? '<tspan dy="' + 4 * z + '" font-size="' + 10.5 * z + '">' + l.i + '</tspan>' : '') + (l.t ? '<tspan' + (l.i != null && l.i !== '' ? ' dy="' + -4 * z + '"' : '') + '>' + l.t + '</tspan>' : '') + '</text>';
+    if (l.v) { const a = x0, b = x0 + wd(l.s.slice(0, l.v === true ? l.s.length : l.v)), yy = y0 - z * (/[xyzu]/.test(l.s[0]) ? 11.5 : 14); buf += '<path d="M' + n1(a) + ' ' + n1(yy) + 'H' + n1(b) + 'm-3 -2.6l3 2.6l-3 2.6" fill="none" style="stroke:' + c + '" stroke-width="1.3"/>'; } };
+  S.label = (p, l, c, dx = 0, dy = 0) => { const q = S.pr(p); S.text(q[0] + dx, q[1] + dy + 5, l, c); };
+  S.arrow = (a, v, c, l, w = 2.6, dash, lo) => { const p = S.pr(a), q = S.pr(add(a, v)), n = Math.hypot(q[0] - p[0], q[1] - p[1]); if (n < 3) return;
+    const ux = (q[0] - p[0]) / n, uy = (q[1] - p[1]) / n, t = Math.min(6 + w * 2, n * .8), m = t * .42;
+    buf += '<line x1="' + n1(p[0]) + '" y1="' + n1(p[1]) + '" x2="' + n1(q[0] - ux * t * .8) + '" y2="' + n1(q[1] - uy * t * .8) + '" style="stroke:' + c + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/><polygon points="' + [[q[0], q[1]], [q[0] - ux * t - uy * m, q[1] - uy * t + ux * m], [q[0] - ux * t + uy * m, q[1] - uy * t - ux * m]].map(z => z.map(n1).join(',')).join(' ') + '" style="fill:' + c + '"/>';
+    if (l) { const e = typeof l === 'object' && l.s.length + (l.t || '').length > 4 ? 26 : 13; S.text(q[0] + ux * (e + 2) + (lo ? lo[0] : 0), q[1] + uy * 15 + 5 + (lo ? lo[1] : 0), l, c); } };
+  S.angle = (o_, u, v, t, r, c, l) => { if (Math.abs(t) < .07) return; const p = []; for (let i = 0; i <= 30; i++) { const a = t * i / 30; p.push(add(o_, add(mul(u, r * Math.cos(a)), mul(v, r * Math.sin(a))))); } S.line(p, c, 1.6);
+    const z = S.pr(p[30]), y = S.pr(p[27]), n = Math.hypot(z[0] - y[0], z[1] - y[1]) || 1, ux = (z[0] - y[0]) / n, uy = (z[1] - y[1]) / n; if (n > 1) buf += '<polygon points="' + [[z[0], z[1]], [z[0] - ux * 8 - uy * 3.4, z[1] - uy * 8 + ux * 3.4], [z[0] - ux * 8 + uy * 3.4, z[1] - uy * 8 - ux * 3.4]].map(q => q.map(n1).join(',')).join(' ') + '" style="fill:' + c + '"/>';
+    if (l) { const m = S.pr(p[15]), q = S.pr(o_), d = Math.hypot(m[0] - q[0], m[1] - q[1]) || 1; S.text(m[0] + (m[0] - q[0]) / d * 13, m[1] + (m[1] - q[1]) / d * 13 + 5, l, c); } };
+  S.base = (p, b, i, L = .5, ax = 'xy', c) => { [...ax].forEach(a => S.arrow(p, mul(b[a], L), c || SC_[i], { s: a, i, v: true }, 1.7)); };
+  S.begin = () => { buf = ''; };
+  S.end = () => { g.innerHTML = buf; for (const n in hs) { const q = S.pr(hs[n].get()); hs[n].e.setAttribute('cx', n1(q[0])); hs[n].e.setAttribute('cy', n1(q[1])); } };
+  /* poignée : point que l'on saisit à la souris ou au doigt */
+  S.handle = (name, get, set, r = 17) => { const e = document.createElementNS(SVGN, 'circle'); e.setAttribute('class', 'hd'); e.setAttribute('r', r); e.dataset.h = name; svg.append(e); hs[name] = { e, get, set }; };
+  let cur = null;
+  const world = ev => { const r = svg.getBoundingClientRect(); return [((ev.clientX - r.left) * W / r.width - o.ox) / k, (o.oy - (ev.clientY - r.top) * H / r.height) / k, 0]; };
+  wrap.addEventListener('pointerdown', ev => { const n = ev.target.dataset && ev.target.dataset.h; if (n) { cur = { n }; ev.preventDefault(); } else if (o.cam) cur = { x: ev.clientX, y: ev.clientY, az: o.cam.az, el: o.cam.el }; else return; wrap.setPointerCapture(ev.pointerId); });
+  wrap.addEventListener('pointermove', ev => { if (!cur) return; if (cur.n) hs[cur.n].set(world(ev)); else { o.cam.az = cur.az - (ev.clientX - cur.x) * .5; o.cam.el = Math.max(-5, Math.min(90, cur.el + (ev.clientY - cur.y) * .4)); } if (o.draw) o.draw(); });
+  ['pointerup', 'pointercancel'].forEach(n => wrap.addEventListener(n, () => { cur = null; }));
+  return S;
+}
+/* ---- commandes ---- */
+function sl(lab, get, set, min, max, step, fmt, onin) {
+  const out = h('b'), inp = h('input', { type: 'range', min, max, step }), e = h('label', { class: 'fld' }, h('span', null, h('span', { html: lab + ' = ' }), out), inp);
+  e.sync = () => { inp.value = get(); out.textContent = fmt(get()); };
+  inp.addEventListener('input', () => { set(+inp.value); e.sync(); onin(); }); e.sync(); return e;
+}
+function chipset(items, get, set) {   /* items : [valeur, html] ; un seul choix actif */
+  const box = h('div', { class: 'chips' });
+  box.sync = () => { box.innerHTML = ''; items.forEach(([v, t]) => { const on = get() === v; box.append(h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', html: t, onclick: () => { set(v); box.sync(); } })); }); };
+  box.sync(); return box;
+}
+const chk = (lab, get, set) => { const c = h('input', { type: 'checkbox', checked: get() }); c.addEventListener('change', () => set(c.checked)); return h('label', { class: 'chk' }, c, h('span', { html: lab })); };
+const stat = (l, b) => h('div', { class: 'stat' }, h('span', { html: l }), h('b', { html: b }));
+const RUN = { raf: 0, last: 0, on: false, b: null };
+function runStop() { cancelAnimationFrame(RUN.raf); RUN.on = false; if (RUN.b) { RUN.b.textContent = '▶ Animer'; RUN.b.classList.remove('pri'); } }
+function runBtn(step) {
+  const b = h('button', { type: 'button', class: 'btn', onclick: () => { if (RUN.on) { runStop(); return; } RUN.b = b; RUN.on = true; RUN.last = performance.now(); b.textContent = '❚❚ Arrêter'; b.classList.add('pri');
+    const tick = t => { if (!RUN.on || !b.isConnected) { RUN.on = false; return; } const dt = Math.max(0, Math.min(.05, (t - RUN.last) / 1000)); RUN.last = t; if (b.offsetParent) step(dt); RUN.raf = requestAnimationFrame(tick); }; RUN.raf = requestAnimationFrame(tick); } }, '▶ Animer');
+  return b;
+}
+
+/* ===================== MÉCANISMES =====================
+   q : paramètres (v valeur, min/max, r vitesse, u unité 'a' angle ou 'm' longueur), b(q) : bases [0, 1, 2…], om : taux de rotation,
+   op : termes du vecteur position ( t longueur, v vecteur, f valeur, dk paramètre de la longueur si elle varie, om taux de rotation du vecteur ) */
+const P_ = (s, d, u, v, min, max, r, n) => ({ s, d, u, v, min, max, r, n });
+const MECA = {
+  pale: { n: 'Pale de ventilateur', txt: 'La pale 1 est en liaison pivot d’axe (O, ' + Zv(0) + ') avec le bâti 0.', q: { th: P_('θ', '<span class="pt1">θ</span>', 'a', 35, -180, 180, 1.2, '(' + X(0) + ', ' + X(1) + ')') }, k: 105, ox: 300, oy: 235, last: 1,
+    b: q => [B0, rz(B0, q.th)], om: { '1/0': [w => w.th, 0, 'z'] },
+    op: [{ t: 'L', v: ['x', 1], f: () => 1.5, om: '1/0', cal: 'L ' + OM(1, 0) + ' ∧ ' + X(1) + ' = L <span class="pt1">θ</span> ' + Zv(0) + ' ∧ ' + X(1), res: 'L <span class="pt1">θ</span> ' + Yv(1) }],
+    opt: 'L ' + X(1), cst: 'L = 1,5 m',
+    d: (s, q, b, P) => { s.ground(add(P.O, [0, -.075, 0])); s.line([P.O, P.P], C.s1, 6); s.pivot(P.O, C.s1); s.angle(P.O, B0.x, B0.y, q.th, .62, C.mu, 'θ'); s.base(P.O, B0, 0, .85); s.base(P.P, b[1], 1, .45, 'x'); s.base(P.O, b[1], 1, .6, 'y'); } },
+  equerre: { n: 'Bras en équerre', txt: 'L’équerre 1 est en liaison pivot d’axe (O, ' + Zv(0) + ') avec le bâti 0. Le point P est décalé des deux côtés.', q: { th: P_('θ', '<span class="pt1">θ</span>', 'a', 20, -180, 180, 1, '(' + X(0) + ', ' + X(1) + ')') }, k: 100, ox: 300, oy: 245, last: 1,
+    b: q => [B0, rz(B0, q.th)], om: { '1/0': [w => w.th, 0, 'z'] },
+    op: [{ t: 'a', v: ['x', 1], f: () => 1.3, om: '1/0', cal: 'a <span class="pt1">θ</span> ' + Zv(0) + ' ∧ ' + X(1), res: 'a <span class="pt1">θ</span> ' + Yv(1) }, { t: 'b', v: ['y', 1], f: () => .8, om: '1/0', cal: 'b <span class="pt1">θ</span> ' + Zv(0) + ' ∧ ' + Yv(1), res: '− b <span class="pt1">θ</span> ' + X(1) }],
+    cst: 'a = 1,3 m ; b = 0,8 m',
+    d: (s, q, b, P) => { s.ground(add(P.O, [0, -.08, 0])); s.line([P.O, P.p1, P.P], C.s1, 6); s.pivot(P.O, C.s1); s.angle(P.O, B0.x, B0.y, q.th, .55, C.mu, 'θ'); s.base(P.O, B0, 0, .8); s.base(P.P, b[1], 1, .42); } },
+  polaire: { n: 'Robot polaire', txt: 'Le fourreau 1 tourne autour de l’axe (O, ' + Zv(0) + '). La tige 2 coulisse dans le fourreau suivant ' + X(1) + '.', q: { th: P_('θ', '<span class="pt1">θ</span>', 'a', 30, -180, 180, .8, '(' + X(0) + ', ' + X(1) + ')'), la: P_('λ', '<span class="pt1">λ</span>', 'm', 1.4, .8, 1.9, .5, 'OP') }, k: 95, ox: 300, oy: 235, last: 2,
+    b: q => [B0, rz(B0, q.th), rz(B0, q.th)], om: { '1/0': [w => w.th, 0, 'z'] }, same: 'La glissière impose ' + X(2) + ' = ' + X(1) + '.',
+    op: [{ t: 'λ', v: ['x', 1], f: q => q.la, dk: 'la', om: '1/0', cal: '<span class="pt1">λ</span> ' + X(1) + ' + λ <span class="pt1">θ</span> ' + Zv(0) + ' ∧ ' + X(1), res: '<span class="pt1">λ</span> ' + X(1) + ' + λ <span class="pt1">θ</span> ' + Yv(1) }],
+    cst: '',
+    d: (s, q, b, P) => { const u = b[1].x; s.ground(add(P.O, [0, -.085, 0])); s.line([mul(u, .3), P.P], C.s2, 5); s.line([P.O, mul(u, .32)], C.s1, 6); s.sleeve(mul(u, .5), u, .42, C.s1, 18); s.pivot(P.O, C.s1); s.angle(P.O, B0.x, B0.y, q.th, .75, C.mu, 'θ'); s.base(P.O, B0, 0, 1); s.base(P.P, b[1], 1, .42); } },
+  pendule: { n: 'Chariot et pendule', txt: 'Le chariot 1 se translate suivant ' + X(0) + '. Le pendule 2 est en liaison pivot d’axe (A, ' + Zv(0) + ') avec le chariot.', q: { la: P_('λ', '<span class="pt1">λ</span>', 'm', -1.1, -1.6, 1.6, .7, 'OA'), th: P_('θ', '<span class="pt1">θ</span>', 'a', 30, -80, 80, 1, '(' + X(0) + ', ' + X(2) + ')') }, k: 100, ox: 320, oy: 105, last: 2,
+    b: q => [B0, B0, rz(B0, q.th)], om: { '1/0': [() => 0, 0, 'z'], '2/0': [w => w.th, 0, 'z'], '2/1': [w => w.th, 0, 'z'] }, noOm: ['1/0'],
+    op: [{ t: 'λ', v: ['x', 0], f: q => q.la, dk: 'la', om: null, cal: '<span class="pt1">λ</span> ' + X(0) + ' + λ·' + O0, res: '<span class="pt1">λ</span> ' + X(0) }, { t: 'L', sg: -1, v: ['y', 2], f: () => 1.5, om: '2/0', alt: ['2/1'], altw: 'Ici ' + OM(2, 1) + ' = ' + OM(2, 0) + ' car le chariot est en translation. L’écriture à garder reste ' + OM(2, 0) + ', puisque l’on dérive par rapport à 0.', cal: '− L <span class="pt1">θ</span> ' + Zv(0) + ' ∧ ' + Yv(2) + ' = − L <span class="pt1">θ</span> (− ' + X(2) + ')', res: 'L <span class="pt1">θ</span> ' + X(2) }],
+    cst: 'L = 1,5 m',
+    d: (s, q, b, P) => { const a = P.p1; s.line([[-2.9, 0, 0], [2.9, 0, 0]], 'var(--node-stroke)', 2.4); s.ground([-2.7, 0, 0], 34, true); s.ground([2.7, 0, 0], 34, true); s.sleeve(a, B0.x, .5, C.s1, 22); s.line([a, P.P], C.s2, 5); s.pivot(a, C.s2, 7); s.line([a, add(a, [0, -.95, 0])], C.mu, 1, '4 4'); s.angle(a, [0, -1, 0], [1, 0, 0], q.th, .7, C.mu, 'θ'); s.base([0, 0, 0], B0, 0, .6); s.base(a, b[2], 2, .62); s.label(a, 'A', C.s1, -22, 20); } },
+  eol: { n: 'Éolienne (3D)', txt: 'La nacelle 1 tourne autour de l’axe (O, ' + Zv(0) + '), le rotor 2 autour de l’axe (C, ' + X(1) + '). P est l’extrémité d’une pale.', q: { ps: P_('ψ', '<span class="pt1">ψ</span>', 'a', 25, -180, 180, .6, '(' + X(0) + ', ' + X(1) + ')'), al: P_('α', '<span class="pt1">α</span>', 'a', 40, -180, 180, 1.2, '(' + Yv(1) + ', ' + Yv(2) + ')') }, k: 88, ox: 320, oy: 330, cam: { az: 35, el: 22 }, last: 2, h: 430, sv: .55,
+    b: q => { const b1 = rz(B0, q.ps); return [B0, b1, rx(b1, q.al)]; }, om: { '1/0': [w => w.ps, 0, 'z'], '2/1': [w => w.al, 1, 'x'], '2/0': [[w => w.ps, 0, 'z'], [w => w.al, 1, 'x']] },
+    op: [{ t: 'H', v: ['z', 0], f: () => 1.7, om: null, cal: 'H constante, ' + Zv(0) + ' fixe dans 0', res: O0 }, { t: 'd', v: ['x', 1], f: () => .7, om: '1/0', cal: 'd <span class="pt1">ψ</span> ' + Zv(0) + ' ∧ ' + X(1), res: 'd <span class="pt1">ψ</span> ' + Yv(1) },
+      { t: 'R', v: ['y', 2], f: () => 1.3, om: '2/0', cal: 'R (<span class="pt1">ψ</span> ' + Zv(0) + ' + <span class="pt1">α</span> ' + X(1) + ') ∧ ' + Yv(2) + ', avec ' + Yv(2) + ' = cos α ' + Yv(1) + ' + sin α ' + Zv(0), res: 'R <span class="pt1">α</span> ' + Zv(2) + ' − R <span class="pt1">ψ</span> cos α ' + X(1) }],
+    cst: 'H = 1,7 m ; d = 0,7 m ; R = 1,3 m',
+    d: (s, q, b, P) => { disc(s, .5); s.line([P.O, P.p1], C.b0, 6); s.line([P.p1, P.p2], C.s1, 6); s.sleeve(add(P.p1, [0, 0, -.16]), B0.z, .3, C.s1, 17); s.line([add(P.p2, mul(b[2].y, -1.3)), P.P], C.s2, 5); s.sleeve(P.p2, b[1].x, .26, C.s2, 16); s.base(P.O, B0, 0, .75, 'xy'); s.base(add(P.p1, [0, 0, .1]), B0, 0, .55, 'z'); s.base(P.p2, b[1], 1, .75, 'xy'); s.base(P.P, b[2], 2, .4, 'yz'); s.angle(P.O, B0.x, B0.y, q.ps, .55, C.mu, 'ψ'); s.line([P.O, mul(b[1].x, .75)], C.s1, 1, '4 4'); s.angle(P.p2, b[1].y, b[1].z, q.al, .5, C.mu, 'α'); s.label(P.p2, 'C', C.s1, -10, 20); } },
+  r2: { n: 'Bras à deux axes', txt: 'Le bras 1 tourne autour de l’axe (O, ' + Zv(0) + '), l’avant-bras 2 autour de l’axe (A, ' + Zv(0) + ').', q: { t1: P_('θ<sub>1</sub>', '<span class="pt1">θ</span><sub>1</sub>', 'a', 50, -180, 180, .6, '(' + X(0) + ', ' + X(1) + ')'), t2: P_('θ<sub>2</sub>', '<span class="pt1">θ</span><sub>2</sub>', 'a', -40, -180, 180, 1, '(' + X(1) + ', ' + X(2) + ')') }, k: 82, ox: 300, oy: 260, last: 2, h: 430,
+    b: q => [B0, rz(B0, q.t1), rz(B0, q.t1 + q.t2)], om: { '1/0': [w => w.t1, 0, 'z'], '2/1': [w => w.t2, 0, 'z'], '2/0': [w => w.t1 + w.t2, 0, 'z'] },
+    op: [{ t: 'L<sub>1</sub>', v: ['x', 1], f: () => 1.3, om: '1/0' }, { t: 'L<sub>2</sub>', v: ['x', 2], f: () => 1.1, om: '2/0' }], cst: 'L<sub>1</sub> = 1,3 m ; L<sub>2</sub> = 1,1 m',
+    d: (s, q, b, P) => { s.ground(add(P.O, [0, -.1, 0])); s.line([P.O, P.p1], C.s1, 6); s.line([P.p1, P.P], C.s2, 5); s.pivot(P.O, C.s1); s.pivot(P.p1, C.s2, 7); s.angle(P.O, B0.x, B0.y, q.t1, .55, C.mu, { s: 'θ', i: 1 }); s.line([P.p1, add(P.p1, mul(b[1].x, .75))], C.s1, 1, '4 4'); s.angle(P.p1, b[1].x, b[1].y, q.t2, .5, C.mu, { s: 'θ', i: 2 }); s.base(P.O, B0, 0, .85); s.base(P.p1, b[1], 1, .42, 'y'); s.base(P.P, b[2], 2, .4); s.label(P.p1, 'A', C.s1, 0, 22); } },
+  /* --- mécanismes de l'atelier d'entraînement --- */
+  table: { n: 'Table traçante', lv: 1, txt: 'Le portique 1 se translate suivant ' + X(0) + ' par rapport au bâti 0, le stylo 2 suivant ' + Yv(0) + ' par rapport au portique.', q: { x: P_('x', 'ẋ', 'm', 1.1, -1.6, 1.6, .8), y: P_('y', 'ẏ', 'm', .7, .3, 1.7, -.5) }, k: 100, ox: 320, oy: 285, last: 2,
+    b: () => [B0, B0, B0], om: {}, op: [{ t: 'x', v: ['x', 0], f: q => q.x, dk: 'x' }, { t: 'y', v: ['y', 0], f: q => q.y, dk: 'y' }], cst: '',
+    ve: [['x', 0], ['y', 0], ['z', 0]], co: [['ẋ', (q, w) => w.x], ['ẏ', (q, w) => w.y], ['x', q => q.x], ['y', q => q.y], ['x ẏ', (q, w) => q.x * w.y]], sol: [[1, 0, 0], [1, 1, 1]], hint: 'Les deux vecteurs ' + X(0) + ' et ' + Yv(0) + ' sont fixes dans 0 : seules les longueurs se dérivent.',
+    d: (s, q, b, P) => { s.line([[-2.4, 0, 0], [2.4, 0, 0]], 'var(--node-stroke)', 2.4); s.ground([-2.2, 0, 0]); s.ground([2.2, 0, 0]); s.line([P.p1, add(P.p1, [0, 2.1, 0])], C.s1, 5); s.sleeve(P.p1, B0.x, .5, C.s1, 22); s.sleeve(P.P, B0.y, .42, C.s2, 20); s.base([0, 0, 0], B0, 0, .6); } },
+  milieu: { n: 'Barrière de parking', lv: 1, txt: 'La lisse 1, de longueur L, est en liaison pivot d’axe (O, ' + Zv(0) + ') avec le bâti 0. On cherche la vitesse de son milieu P.', q: { th: P_('θ', '<span class="pt1">θ</span>', 'a', 35, 0, 90, .7, '(' + X(0) + ', ' + X(1) + ')') }, k: 125, ox: 150, oy: 330, last: 1, h: 380,
+    b: q => [B0, rz(B0, q.th)], om: { '1/0': [w => w.th, 0, 'z'] }, op: [{ t: '(L/2)', v: ['x', 1], f: () => 1.05, om: '1/0' }], cst: 'L = 2,1 m',
+    ve: [['x', 0], ['y', 0], ['x', 1], ['y', 1], ['z', 0]], co: [['(L/2) <span class="pt1">θ</span>', (q, w) => 1.05 * w.th], ['L <span class="pt1">θ</span>', (q, w) => 2.1 * w.th], ['<span class="pt1">θ</span>', (q, w) => w.th], ['L/2', () => 1.05]], sol: [[1, 0, 3]], hint: 'La longueur OP = L/2 est constante, et ' + X(1) + ' tourne avec la lisse.',
+    d: (s, q, b, P) => { s.ground(add(P.O, [0, -.065, 0])); s.line([P.O, mul(b[1].x, 2.1)], C.s1, 6); s.pivot(P.O, C.s1); s.angle(P.O, B0.x, B0.y, q.th, .55, C.mu, 'θ'); s.base(P.O, B0, 0, .75); s.base(mul(b[1].x, 2.1), b[1], 1, .4); } },
+  coude: { n: 'Levier coudé', lv: 1, txt: 'Le levier 1 est en liaison pivot d’axe (O, ' + Zv(0) + ') avec le bâti 0. Attention au sens de ' + Yv(1) + '.', q: { th: P_('θ', '<span class="pt1">θ</span>', 'a', 60, -180, 180, .9, '(' + X(0) + ', ' + X(1) + ')') }, k: 105, ox: 290, oy: 240, last: 1,
+    b: q => [B0, rz(B0, q.th)], om: { '1/0': [w => w.th, 0, 'z'] }, op: [{ t: 'a', v: ['x', 1], f: () => 1.4, om: '1/0' }, { t: 'b', sg: -1, v: ['y', 1], f: () => .7, om: '1/0' }], cst: 'a = 1,4 m ; b = 0,7 m',
+    ve: [['x', 0], ['y', 0], ['x', 1], ['y', 1]], co: [['a <span class="pt1">θ</span>', (q, w) => 1.4 * w.th], ['b <span class="pt1">θ</span>', (q, w) => .7 * w.th], ['(a + b) <span class="pt1">θ</span>', (q, w) => 2.1 * w.th], ['<span class="pt1">θ</span>', (q, w) => w.th]], sol: [[1, 0, 3], [1, 1, 2]], hint: Zv(0) + ' ∧ ' + X(1) + ' = ' + Yv(1) + ' et ' + Zv(0) + ' ∧ ' + Yv(1) + ' = − ' + X(1) + '. Le terme en b porte déjà un signe −.',
+    d: (s, q, b, P) => { s.ground(add(P.O, [0, -.075, 0])); s.line([P.O, P.p1, P.P], C.s1, 6); s.pivot(P.O, C.s1); s.angle(P.O, B0.x, B0.y, q.th, .55, C.mu, 'θ'); s.base(P.O, B0, 0, .8); s.base(P.p1, b[1], 1, .42); } },
+  tele: { n: 'Bras télescopique', lv: 2, txt: 'Le fourreau 1 tourne autour de l’axe (O, ' + Zv(0) + '). La tige 2 coulisse suivant ' + X(1) + ' et porte un outil déporté de b.', q: { th: P_('θ', '<span class="pt1">θ</span>', 'a', 25, -180, 180, .7, '(' + X(0) + ', ' + X(1) + ')'), la: P_('λ', '<span class="pt1">λ</span>', 'm', 1.3, .9, 1.6, .4) }, k: 95, ox: 290, oy: 245, last: 2,
+    b: q => [B0, rz(B0, q.th), rz(B0, q.th)], om: { '1/0': [w => w.th, 0, 'z'] }, op: [{ t: 'λ', v: ['x', 1], f: q => q.la, dk: 'la', om: '1/0' }, { t: 'b', v: ['y', 1], f: () => .6, om: '1/0' }], cst: 'b = 0,6 m',
+    ve: [['x', 0], ['y', 0], ['x', 1], ['y', 1]], co: [['<span class="pt1">λ</span>', (q, w) => w.la], ['λ <span class="pt1">θ</span>', (q, w) => q.la * w.th], ['b <span class="pt1">θ</span>', (q, w) => .6 * w.th], ['<span class="pt1">λ</span> <span class="pt1">θ</span>', (q, w) => w.la * w.th], ['<span class="pt1">θ</span>', (q, w) => w.th]], sol: [[1, 0, 2], [1, 1, 3], [-1, 2, 2]], hint: 'Seule λ varie, mais ' + X(1) + ' et ' + Yv(1) + ' tournent tous les deux : on attend trois termes.',
+    d: (s, q, b, P) => { const u = b[1].x; s.ground(add(P.O, [0, -.085, 0])); s.line([mul(u, .3), P.p1, P.P], C.s2, 5); s.line([P.O, mul(u, .32)], C.s1, 6); s.sleeve(mul(u, .5), u, .42, C.s1, 18); s.pivot(P.O, C.s1); s.angle(P.O, B0.x, B0.y, q.th, .78, C.mu, 'θ'); s.base(P.O, B0, 0, 1); s.base(P.p1, b[1], 1, .4, 'x'); s.base(P.O, b[1], 1, .6, 'y'); } },
+  pont: { n: 'Pont roulant', lv: 2, txt: 'Le chariot 1 se translate suivant ' + X(0) + '. Le câble 2, de longueur ℓ variable, oscille autour de l’axe (A, ' + Zv(0) + ') et porte la charge P.', q: { la: P_('λ', '<span class="pt1">λ</span>', 'm', -1.1, -1.5, 1.5, .6), l: P_('ℓ', '<span class="pt1">ℓ</span>', 'm', 1.4, .9, 1.9, -.4), th: P_('θ', '<span class="pt1">θ</span>', 'a', 25, -60, 60, .8, '(' + X(0) + ', ' + X(2) + ')') }, k: 100, ox: 320, oy: 80, last: 2,
+    b: q => [B0, B0, rz(B0, q.th)], om: { '2/0': [w => w.th, 0, 'z'] }, op: [{ t: 'λ', v: ['x', 0], f: q => q.la, dk: 'la' }, { t: 'ℓ', sg: -1, v: ['y', 2], f: q => q.l, dk: 'l', om: '2/0' }], cst: '',
+    ve: [['x', 0], ['y', 0], ['x', 2], ['y', 2]], co: [['<span class="pt1">λ</span>', (q, w) => w.la], ['<span class="pt1">ℓ</span>', (q, w) => w.l], ['ℓ <span class="pt1">θ</span>', (q, w) => q.l * w.th], ['λ <span class="pt1">θ</span>', (q, w) => q.la * w.th], ['<span class="pt1">ℓ</span> <span class="pt1">θ</span>', (q, w) => w.l * w.th]], sol: [[1, 0, 0], [-1, 1, 3], [1, 2, 2]], hint: 'Le terme − ℓ ' + Yv(2) + ' est un produit : longueur variable et vecteur tournant. ' + Zv(0) + ' ∧ ' + Yv(2) + ' = − ' + X(2) + '.',
+    d: (s, q, b, P) => { const a = P.p1; s.line([[-2.9, 0, 0], [2.9, 0, 0]], 'var(--node-stroke)', 2.4); s.ground([-2.7, 0, 0], 34, true); s.ground([2.7, 0, 0], 34, true); s.sleeve(a, B0.x, .5, C.s1, 22); s.line([a, P.P], C.s2, 2.6); s.dot(P.P, C.s2, 11); s.pivot(a, C.s2, 7); s.line([a, add(a, [0, -.95, 0])], C.mu, 1, '4 4'); s.angle(a, [0, -1, 0], [1, 0, 0], q.th, .65, C.mu, 'θ'); s.base([0, 0, 0], B0, 0, .6, 'x'); s.base(a, b[2], 2, .55); s.label(a, 'A', C.s1, -22, 20); } },
+  r3: { n: 'Bras à trois axes', lv: 3, txt: 'Trois pivots d’axes parallèles à ' + Zv(0) + ', en O, A et B, comme sur un bras de pelleteuse. Les angles sont relatifs.', q: { t1: P_('θ<sub>1</sub>', '<span class="pt1">θ</span><sub>1</sub>', 'a', 70, -180, 180, .4, '(' + X(0) + ', ' + X(1) + ')'), t2: P_('θ<sub>2</sub>', '<span class="pt1">θ</span><sub>2</sub>', 'a', -60, -180, 180, .5, '(' + X(1) + ', ' + X(2) + ')'), t3: P_('θ<sub>3</sub>', '<span class="pt1">θ</span><sub>3</sub>', 'a', -50, -180, 180, -.8, '(' + X(2) + ', ' + X(3) + ')') }, k: 78, ox: 270, oy: 260, last: 3, h: 430,
+    b: q => [B0, rz(B0, q.t1), rz(B0, q.t1 + q.t2), rz(B0, q.t1 + q.t2 + q.t3)], om: { '1/0': [w => w.t1, 0, 'z'], '2/0': [w => w.t1 + w.t2, 0, 'z'], '3/0': [w => w.t1 + w.t2 + w.t3, 0, 'z'] },
+    op: [{ t: 'L<sub>1</sub>', v: ['x', 1], f: () => 1.2, om: '1/0' }, { t: 'L<sub>2</sub>', v: ['x', 2], f: () => 1, om: '2/0' }, { t: 'L<sub>3</sub>', v: ['x', 3], f: () => .7, om: '3/0' }], cst: 'L<sub>1</sub> = 1,2 m ; L<sub>2</sub> = 1 m ; L<sub>3</sub> = 0,7 m',
+    ve: [['y', 0], ['y', 1], ['y', 2], ['y', 3], ['x', 3]], co: [['L<sub>1</sub> <span class="pt1">θ</span><sub>1</sub>', (q, w) => 1.2 * w.t1], ['L<sub>2</sub> <span class="pt1">θ</span><sub>2</sub>', (q, w) => w.t2], ['L<sub>2</sub> (<span class="pt1">θ</span><sub>1</sub> + <span class="pt1">θ</span><sub>2</sub>)', (q, w) => w.t1 + w.t2], ['L<sub>3</sub> <span class="pt1">θ</span><sub>3</sub>', (q, w) => .7 * w.t3], ['L<sub>3</sub> (<span class="pt1">θ</span><sub>1</sub> + <span class="pt1">θ</span><sub>2</sub> + <span class="pt1">θ</span><sub>3</sub>)', (q, w) => .7 * (w.t1 + w.t2 + w.t3)]], sol: [[1, 0, 1], [1, 2, 2], [1, 4, 3]], hint: 'On dérive par rapport à 0 : ' + X(3) + ' tourne avec ' + OM(3, 0) + ' = (<span class="pt1">θ</span><sub>1</sub> + <span class="pt1">θ</span><sub>2</sub> + <span class="pt1">θ</span><sub>3</sub>) ' + Zv(0) + '.',
+    d: (s, q, b, P) => { s.ground(add(P.O, [0, -.1, 0])); s.line([P.O, P.p1], C.s1, 6); s.line([P.p1, P.p2], C.s2, 5); s.line([P.p2, P.P], C.s3, 5); s.pivot(P.O, C.s1); s.pivot(P.p1, C.s2, 7); s.pivot(P.p2, C.s3, 7); s.angle(P.O, B0.x, B0.y, q.t1, .5, C.mu, { s: 'θ', i: 1 }); s.line([P.p1, add(P.p1, mul(b[1].x, .6))], C.s1, 1, '4 4'); s.angle(P.p1, b[1].x, b[1].y, q.t2, .42, C.mu, { s: 'θ', i: 2 }); s.line([P.p2, add(P.p2, mul(b[2].x, .6))], C.s2, 1, '4 4'); s.angle(P.p2, b[2].x, b[2].y, q.t3, .42, C.mu, { s: 'θ', i: 3 }); s.base(P.O, B0, 0, .8); s.base(P.P, b[3], 3, .4); s.label(P.p1, 'A', C.s1, -16, -8); s.label(P.p2, 'B', C.s2, -12, 18); } },
+  cyl: { n: 'Robot cylindrique (3D)', lv: 2, txt: 'La colonne 1 tourne autour de l’axe (O, ' + Zv(0) + '), le chariot 2 monte suivant ' + Zv(0) + ', le bras 3 sort suivant ' + X(1) + '.', q: { th: P_('θ', '<span class="pt1">θ</span>', 'a', 40, -180, 180, .7, '(' + X(0) + ', ' + X(1) + ')'), z: P_('z', 'ż', 'm', 1.2, .5, 2, .4), r: P_('r', 'ṙ', 'm', 1.3, .8, 1.8, -.4) }, k: 100, ox: 310, oy: 330, cam: { az: 25, el: 24 }, last: 3, h: 430,
+    b: q => { const b = rz(B0, q.th); return [B0, b, b, b]; }, om: { '1/0': [w => w.th, 0, 'z'] }, op: [{ t: 'z', v: ['z', 0], f: q => q.z, dk: 'z' }, { t: 'r', v: ['x', 1], f: q => q.r, dk: 'r', om: '1/0' }], cst: '',
+    ve: [['x', 0], ['z', 0], ['x', 1], ['y', 1]], co: [['ż', (q, w) => w.z], ['ṙ', (q, w) => w.r], ['r <span class="pt1">θ</span>', (q, w) => q.r * w.th], ['z <span class="pt1">θ</span>', (q, w) => q.z * w.th], ['ṙ <span class="pt1">θ</span>', (q, w) => w.r * w.th]], sol: [[1, 0, 1], [1, 1, 2], [1, 2, 3]], hint: Zv(0) + ' est fixe dans 0 ; ' + X(1) + ' tourne. On retrouve la vitesse en coordonnées cylindriques.',
+    d: (s, q, b, P) => { const u = b[1].x; disc(s, .5); s.line([P.O, [0, 0, 2.3]], C.s1, 6); s.sleeve([0, 0, .18], B0.z, .28, C.s1, 19); s.line([mul(add(P.p1, [0, 0, 0]), 1), P.P], C.s3, 5); s.sleeve(P.p1, B0.z, .32, C.s2, 19); s.sleeve(add(P.p1, mul(u, .32)), u, .3, C.s2, 17); s.base(P.O, B0, 0, .8, 'xy'); s.base([0, 0, 2.3], B0, 0, .35, 'z'); s.line([P.O, mul(u, .8)], C.s1, 1, '4 4'); s.angle(P.O, B0.x, B0.y, q.th, .62, C.mu, 'θ'); s.base(P.P, b[1], 1, .42, 'xy'); } },
+  grue: { n: 'Grue télescopique (3D)', lv: 3, txt: 'La tourelle 1 tourne autour de l’axe (O, ' + Zv(0) + '), la flèche 2 se lève autour de l’axe (A, ' + X(1) + ') et la tige 3 sort suivant ' + Yv(2) + '.', q: { ps: P_('ψ', '<span class="pt1">ψ</span>', 'a', 10, -180, 180, .5, '(' + X(0) + ', ' + X(1) + ')'), al: P_('α', '<span class="pt1">α</span>', 'a', 35, 0, 80, .4, '(' + Yv(1) + ', ' + Yv(2) + ')'), la: P_('λ', '<span class="pt1">λ</span>', 'm', 1.7, 1.2, 2.2, .4) }, k: 92, ox: 270, oy: 345, cam: { az: 20, el: 20 }, last: 3, h: 430,
+    b: q => { const b1 = rz(B0, q.ps), b2 = rx(b1, q.al); return [B0, b1, b2, b2]; }, om: { '1/0': [w => w.ps, 0, 'z'], '2/1': [w => w.al, 1, 'x'], '2/0': [[w => w.ps, 0, 'z'], [w => w.al, 1, 'x']] }, op: [{ t: 'H', v: ['z', 0], f: () => .9 }, { t: 'λ', v: ['y', 2], f: q => q.la, dk: 'la', om: '2/0' }], cst: 'H = 0,9 m',
+    ve: [['z', 0], ['x', 1], ['y', 1], ['y', 2], ['z', 2]], co: [['<span class="pt1">λ</span>', (q, w) => w.la], ['λ <span class="pt1">α</span>', (q, w) => q.la * w.al], ['λ <span class="pt1">ψ</span>', (q, w) => q.la * w.ps], ['λ <span class="pt1">ψ</span> cos α', (q, w) => q.la * w.ps * Math.cos(q.al)], ['λ <span class="pt1">ψ</span> sin α', (q, w) => q.la * w.ps * Math.sin(q.al)]], sol: [[1, 0, 3], [1, 1, 4], [-1, 3, 1]], hint: OM(2, 0) + ' = <span class="pt1">ψ</span> ' + Zv(0) + ' + <span class="pt1">α</span> ' + X(1) + '. Écrivez ' + Yv(2) + ' = cos α ' + Yv(1) + ' + sin α ' + Zv(0) + ' pour calculer ' + Zv(0) + ' ∧ ' + Yv(2) + '.',
+    d: (s, q, b, P) => { const u = b[2].y; disc(s, .5); s.line([P.O, P.p1], C.s1, 7); s.sleeve([0, 0, .2], B0.z, .28, C.s1, 19); s.line([add(P.p1, mul(u, .7)), P.P], C.s3, 4.5); s.line([P.p1, add(P.p1, mul(u, .75))], C.s2, 6); s.sleeve(add(P.p1, mul(u, .85)), u, .5, C.s2, 17); s.sleeve(P.p1, b[1].x, .28, C.s2, 16); s.base(P.O, B0, 0, .8, 'xy'); s.base(P.p1, b[1], 1, .62, 'xy'); s.base(P.p1, B0, 0, .55, 'z'); s.angle(P.p1, b[1].y, b[1].z, q.al, .5, C.mu, 'α'); s.line([P.O, mul(b[1].x, .8)], C.s1, 1, '4 4'); s.angle(P.O, B0.x, B0.y, q.ps, .6, C.mu, 'ψ'); s.base(P.P, b[2], 2, .42, 'yz'); s.label(P.p1, 'A', C.s1, -18, 14); } }
+};
+function disc(s, r) { const p = []; for (let i = 0; i <= 40; i++) p.push([r * Math.cos(i * Math.PI / 20), r * Math.sin(i * Math.PI / 20), 0]); s.poly(p, C.mu, 'var(--muted)', 1.2, .16); }
+/* géométrie et cinématique, communes à tous les mécanismes */
+const rad = (m, q) => { const o = {}; for (const k in m.q) o[k] = m.q[k].u === 'a' ? q[k] * D : q[k]; return o; };
+function ptsOf(m, q) { const b = m.b(q); let p = [0, 0, 0]; const P = { O: p }; m.op.forEach((t, i) => { p = add(p, mul(b[t.v[1]][t.v[0]], (t.sg || 1) * t.f(q))); P['p' + (i + 1)] = p; }); P.P = p; return P; }
+function omOf(m, key, b, w) { const o = m.om[key]; if (!o) return [0, 0, 0]; return sumv((Array.isArray(o[0]) ? o : [o]).map(([f, i, a]) => mul(b[i][a], f(w)))); }
+function termV(m, t, q, w) { const b = m.b(q), u = b[t.v[1]][t.v[0]], s = t.sg || 1; return { rel: mul(u, s * (t.dk ? w[t.dk] : 0)), ent: mul(cross(omOf(m, t.om, b, w), u), s * t.f(q)) }; }
+function speed(m, q, w) { return sumv(m.op.map(t => { const v = termV(m, t, q, w); return add(v.rel, v.ent); })); }
+const opHtml = m => vec('OP') + ' = ' + m.op.map((t, i) => (t.sg < 0 ? '− ' : i ? '+ ' : '') + t.t + ' ' + vec(t.v[0], t.v[1])).join(' ');
+
+/* vue d'un mécanisme : schéma, réglages, animation */
+function newState(m) { const s = { q: {}, w: {}, cam: m.cam ? { ...m.cam } : null }; for (const k in m.q) { s.q[k] = m.q[k].v; s.w[k] = m.q[k].r; } return s; }
+function mechView(m, st, over, onchange) {
+  const S = scene({ w: 640, h: m.h || 400, k: m.k, ox: m.ox, oy: m.oy, cam: st.cam, draw: () => draw(), label: 'Schéma cinématique : ' + m.n });
+  const ctl = h('div'), sls = [];
+  function draw() {
+    const q = rad(m, st.q), b = m.b(q), P = ptsOf(m, q), w = st.w; S.begin();
+    const tr = []; for (let i = -24; i <= 24; i++) { const t = i / 24 * 1.1, p = {}; for (const k in q) p[k] = q[k] + w[k] * t; tr.push(ptsOf(m, p).P); }
+    S.line(tr, C.mu, 1.6, '5 5');
+    m.d(S, q, b, P); if (over) over(S, q, w, b, P);
+    S.dot(P.P, C.pt, 5.5); S.label(P.P, 'P', C.pt, -15, 16); S.label(P.O, 'O', C.fg, -18, 14); S.end(); if (onchange) onchange(q, w, b, P);
+  }
+  for (const k in m.q) { const p = m.q[k], a = p.u === 'a';
+    const s1 = sl(p.s, () => st.q[k], v => { st.q[k] = v; }, p.min, p.max, a ? 1 : .05, v => a ? fx(v, 0) + '°' : fx(v, 2) + ' m', draw);
+    const s2 = sl(p.d, () => st.w[k], v => { st.w[k] = v; }, -1.5, 1.5, .1, v => fx(v, 1) + (a ? ' rad/s' : ' m/s'), draw); sls.push(s1, s2);
+    ctl.append(h('div', { class: 'prow' }, s1, s2, h('button', { type: 'button', class: 'btn sm', onclick: () => { st.w[k] = st.w[k] ? 0 : m.q[k].r; s2.sync(); draw(); } }, h('span', { html: 'Bloquer ou libérer ' + p.s }))));
+  }
+  const step = dt => { for (const k in m.q) { const p = m.q[k], a = p.u === 'a'; let v = st.q[k] + st.w[k] * dt * (a ? 1 / D : 1); if (a && p.max - p.min >= 360) { if (v > 180) v -= 360; if (v < -180) v += 360; } else if (v > p.max) { v = p.max; st.w[k] = -Math.abs(st.w[k]); } else if (v < p.min) { v = p.min; st.w[k] = Math.abs(st.w[k]); } st.q[k] = v; } sls.forEach(s => s.sync()); draw(); };
+  const box = h('div', { class: 'panelbox' }, h('h3', null, 'Réglages'), h('p', { class: 'small', html: m.txt }), ctl, m.cst ? h('p', { class: 'small', style: 'margin-top:8px', html: 'Constantes : ' + m.cst + '.' }) : null, h('div', { class: 'chips' }, runBtn(step)));
+  return { S, box, draw };
+}
+const sv = m => m.sv || .6;   /* échelle des vitesses : mètres de dessin pour 1 m/s */
+/* ===================== 1. VECTEUR TOURNANT ===================== */
+const T1_0 = { th: 30, w: 1, dt: .8, ax: 'x', obs: 0 }, T1 = { ...T1_0 }, T1C = { a: 'z', b: 'x' }, T1Q = {};
+const legend = l => h('div', { class: 'leg', html: l.map(([c, t]) => '<span><i class="' + c + '"></i>' + t + '</span>').join('') });
+function mountRot(root) {
+  root.innerHTML = '<h2>1. Dériver un vecteur unitaire qui tourne</h2><p>La base 1 tourne de l’angle θ autour de ' + Zv(0) + '. Le vecteur ' + X(1) + ' garde une longueur de 1, pourtant il change au cours du temps : sa direction varie. Réduisez l’intervalle Δt et regardez vers quoi tend le taux d’accroissement.</p>';
+  const S = scene({ w: 640, h: 430, k: 175, ox: 290, oy: 270, label: 'Vecteur unitaire à deux instants, variation et dérivée', draw: () => { s.forEach(e => e.sync()); draw(); } });
+  const st = h('div', { class: 'gstats' }), v = h('div', { class: 'verdict' });
+  const s = [sl('θ', () => T1.th, x => { T1.th = x; }, -180, 180, 1, x => fx(x, 0) + '°', () => draw()), sl('<span class="pt1">θ</span>', () => T1.w, x => { T1.w = x; }, -1.5, 1.5, .1, x => fx(x, 1) + ' rad/s', () => draw()),
+    sl('Δt', () => T1.dt, x => { T1.dt = x; }, .02, 1.2, .02, x => fx(x, 2) + ' s', () => draw())];
+  const tend = h('button', { type: 'button', class: 'btn', onclick: () => { runStop(); T1.dt = 1.2; const go = () => { if (!tend.isConnected || T1.dt <= .02) return; T1.dt = Math.max(.02, T1.dt - .015); s[2].sync(); draw(); requestAnimationFrame(go); }; go(); } }, 'Faire tendre Δt vers 0');
+  function draw() {
+    const th = T1.th * D, ph = th + T1.w * T1.dt, r = T1.obs ? -th : 0, r2 = T1.obs ? -ph : 0, b1 = rz(B0, th + r), b2 = rz(B0, ph + r2), O = [0, 0, 0], u1 = b1[T1.ax], u2 = b2[T1.ax], du = sub(u2, u1), lim = mul(T1.ax === 'x' ? b1.y : mul(b1.x, -1), T1.obs ? 0 : T1.w);
+    S.begin(); const c = []; for (let i = 0; i <= 72; i++) c.push([Math.cos(i * 5 * D), Math.sin(i * 5 * D), 0]); S.line(c, 'var(--line)', 1.2);
+    if (T1.obs) { S.base(O, rz(B0, r2), 0, .8, 'xy', 'var(--line)'); S.base(O, rz(B0, r), 0, .8, 'xy'); } else S.base(O, B0, 0, 1.12, 'xy');
+    S.angle(O, rz(B0, r).x, rz(B0, r).y, th, .33, C.mu, 'θ');
+    const oth = T1.ax === 'x' ? 'y' : 'x'; S.arrow(O, b1[oth], C.s1, { s: oth, i: 1, v: true }, 1.6);
+    if (!T1.obs && Math.abs(T1.w * T1.dt) > .1) S.arrow(O, u2, 'color-mix(in srgb, var(--s1) 55%, var(--panel))', { s: T1.ax, i: 1, t: '(t+Δt)', v: 1 }, 2.6, null, [16, 0]);
+    S.arrow(O, u1, C.s1, T1.obs ? { s: T1.ax, i: 1, v: true } : { s: T1.ax, i: 1, t: '(t)', v: 1 }, 3.6, null, T1.obs ? null : [30, 12]);
+    if (!T1.obs) { S.arrow(u1, mul(lim, .55), C.tot, null, 1.8, '5 4'); const q = mul(du, 1 / T1.dt); if (nrm(q) > .05) S.arrow(u1, mul(q, .55), C.ent, null, 3); if (nrm(du) > .04) { S.arrow(u1, du, C.mu, null, 1.6); } }
+    S.end();
+    const q = nrm(du) / T1.dt, ang = T1.obs || nrm(du) < 1e-9 ? null : Math.acos(Math.max(-1, Math.min(1, dotp(u1, du) / nrm(du)))) / D; st.innerHTML = '';
+    st.append(stat('Norme de Δ' + vec(T1.ax, 1) + '/Δt', fx(q, 3) + ' s⁻¹'), stat('Valeur limite |<span class="pt1">θ</span>|', fx(T1.obs ? 0 : Math.abs(T1.w), 3) + ' s⁻¹'), stat('Angle entre ' + vec(T1.ax, 1) + '(t) et Δ' + vec(T1.ax, 1), ang == null ? '–' : fx(ang, 1) + '°'));
+    v.innerHTML = T1.obs ? '<b>Vu de la base 1, rien ne bouge.</b> L’observateur tourne avec le vecteur : ' + dv(vec(T1.ax, 1), 1) + ' = ' + O0 + '. C’est la base 0 qui semble tourner en sens inverse.'
+      : Math.abs(T1.w) < .05 ? '<b><span class="pt1">θ</span> = 0 :</b> la base 1 ne tourne pas, la dérivée est nulle.'
+        : 'Quand Δt tend vers 0, l’accroissement devient <b>perpendiculaire</b> au vecteur, et sa norme par unité de temps tend vers <span class="nb">|<span class="pt1">θ</span>|</span> : ' + (T1.ax === 'x' ? dv(X(1), 0) + ' = <b class="ct"><span class="pt1">θ</span> ' + Yv(1) + '</b>' : dv(Yv(1), 0) + ' = <b class="ct">− <span class="pt1">θ</span> ' + X(1) + '</b>') + ' = ' + OM(1, 0) + ' ∧ ' + vec(T1.ax, 1) + '.';
+  }
+  S.handle('u', () => rz(B0, T1.obs ? 0 : T1.th * D).x, p => { if (!T1.obs) T1.th = Math.round(Math.atan2(p[1], p[0]) / D); }, 18);
+  const ctl = h('div', { class: 'panelbox' }, h('h3', null, 'Réglages'), h('p', { class: 'small', style: 'margin:0' }, 'Vecteur étudié'), chipset([['x', X(1)], ['y', Yv(1)]], () => T1.ax, x => { T1.ax = x; draw(); }),
+    h('p', { class: 'small', style: 'margin:6px 0 0' }, 'Observateur lié à'), chipset([[0, 'la base 0'], [1, 'la base 1']], () => T1.obs, x => { T1.obs = x; draw(); }), ...s,
+    h('div', { class: 'chips' }, tend, runBtn(dt => { T1.th += T1.w * dt / D; if (T1.th > 180) T1.th -= 360; if (T1.th < -180) T1.th += 360; s[0].sync(); draw(); })));
+  root.append(h('div', { class: 'twocol' }, ctl, h('div', null, S.el, legend([['ve', 'taux d’accroissement Δ/Δt'], ['vt', 'dérivée (limite)']]), v, st, h('p', { class: 'small' }, 'Vous pouvez aussi saisir l’extrémité de ' + 'x₁' + ' sur le schéma.'))));
+  /* roue des produits vectoriels */
+  root.append(h('h3', null, 'Le produit vectoriel, sans se tromper de signe'), h('p', { html: 'Dériver un vecteur unitaire revient à calculer ' + vec('Ω') + ' ∧ vecteur. Choisissez deux vecteurs d’une même base orthonormée directe.' }));
+  const R = scene({ w: 300, h: 230, k: 75, ox: 150, oy: 128, label: 'Roue x, y, z du produit vectoriel' }), out = h('div', { class: 'verdict' });
+  const PZ = { x: [Math.cos(90 * D), Math.sin(90 * D), 0], y: [Math.cos(-30 * D), Math.sin(-30 * D), 0], z: [Math.cos(210 * D), Math.sin(210 * D), 0] };
+  function wheel() { const o = 'xyz', i = o.indexOf(T1C.a), j = o.indexOf(T1C.b), dir = (j - i + 3) % 3, k = o[3 - i - j]; R.begin();
+    o.split('').forEach((c, n) => { const a0 = [90, -30, 210][n]; R.angle([0, 0, 0], [Math.cos((a0 - 18) * D), Math.sin((a0 - 18) * D), 0], [Math.sin((a0 - 18) * D), -Math.cos((a0 - 18) * D), 0], 84 * D, 1, C.mu); });
+    o.split('').forEach(c => { const on = c === T1C.a ? C.ent : c === T1C.b ? C.s1 : dir ? C.tot : C.mu; R.label(PZ[c], { s: c, v: true }, on); });
+    if (dir) R.text(150, 136, dir === 1 ? '+' : '−', dir === 1 ? 'var(--ok)' : 'var(--bad)'); R.end();
+    out.innerHTML = '<span style="font-size:18px">' + vec(T1C.a) + ' ∧ ' + vec(T1C.b) + ' = ' + (!dir ? O0 : (dir === 1 ? '' : '− ') + vec(k)) + '</span><br>' + (!dir ? 'Deux vecteurs colinéaires : le produit vectoriel est nul.' : dir === 1 ? 'On parcourt la roue dans le sens des flèches : le signe est +.' : 'On remonte la roue à contresens : le signe est −.'); }
+  const three = k => chipset(['x', 'y', 'z'].map(c => [c, vec(c)]), () => T1C[k], x => { T1C[k] = x; wheel(); });
+  root.append(h('div', { class: 'twocol' }, h('div', { class: 'panelbox' }, h('p', { class: 'small', style: 'margin:0' }, 'Premier vecteur'), three('a'), h('p', { class: 'small', style: 'margin:6px 0 0' }, 'Second vecteur'), three('b'), out), h('div', { style: 'max-width:340px' }, R.el)));
+  /* tableau à compléter */
+  const O = [['0', O0], ['px', X(1)], ['mx', '− ' + X(1)], ['py', Yv(1)], ['my', '− ' + Yv(1)]], txt = { '': 'Choisir…', 0: 'vecteur nul', px: 'θ̇ x₁', mx: '− θ̇ x₁', py: 'θ̇ y₁', my: '− θ̇ y₁' };
+  const Q = [[dv(X(1), 0), 'py', X(1) + ' tourne : ' + Zv(0) + ' ∧ ' + X(1) + ' = ' + Yv(1) + '.'], [dv(Yv(1), 0), 'mx', Zv(0) + ' ∧ ' + Yv(1) + ' = − ' + X(1) + '.'], [dv(Zv(1), 0), '0', Zv(1) + ' = ' + Zv(0) + ' est l’axe de rotation : il ne change pas.'], [dv(X(1), 1), '0', 'Un vecteur de la base 1 est fixe dans la base 1.'], [dv(X(0), 1), 'my*', '']];
+  const rows = Q.slice(0, 4).map(([l, a, w], i) => { const why = h('td', { html: '' }), sel = h('select', { 'aria-label': 'Réponse ' + (i + 1) }, Object.keys(txt).sort((x, y) => (x === '' ? -1 : y === '' ? 1 : 0)).map(k => h('option', { value: k, selected: (T1Q[i] || '') === k }, txt[k])));
+    const up = () => { const x = sel.value; T1Q[i] = x; sel.className = x === '' ? '' : x === a ? 'good' : 'bad'; why.innerHTML = x === '' ? '' : x === a ? '✓ ' + w : '✗ Reprenez la roue ci-dessus, et demandez-vous dans quelle base se trouve l’observateur.'; }; sel.addEventListener('change', up); up();
+    return h('tr', null, h('td', { html: l + ' =' }), h('td', null, sel), why); });
+  root.append(h('h3', null, 'À vous : complétez les quatre dérivées'), h('div', { class: 'dwrap' }, h('table', { class: 'dt' }, h('thead', null, h('tr', null, h('th', null, 'Dérivée'), h('th', null, 'Votre réponse'), h('th', null, 'Correction'))), h('tbody', null, rows))));
+  draw(); wheel();
+}
+
+/* ===================== 2. FORMULE DE BOUR ===================== */
+const T2_0 = { th: 10, a: 1.1, b: .5, da: .5, db: 0, w: .8, obs: 0 }, T2 = { ...T2_0 }, T2D = {};
+function mountBour(root) {
+  root.innerHTML = '<h2>2. Formule de Bour : changer de base de dérivation</h2><p>Un vecteur ' + vec('U') + ' = a ' + X(1) + ' + b ' + Yv(1) + ' est écrit dans la base 1, qui tourne par rapport à la base 0. Il change pour deux raisons : ses composantes varient, et la base qui le porte tourne. La formule de Bour additionne ces deux effets.</p><div class="formula">'
+    + dv(vec('U'), 0) + ' = <span class="cr">' + dv(vec('U'), 1) + '</span> + <span class="ce">' + OM(1, 0) + ' ∧ ' + vec('U') + '</span></div>';
+  const S = scene({ w: 640, h: 430, k: 125, ox: 290, oy: 250, label: 'Vecteur U et décomposition de sa dérivée', draw: () => { s.forEach(e => e.sync()); draw(); } });
+  const r1 = x => fx(x, 1) + ' m/s', r2 = x => fx(x, 2) + ' m';
+  const s = [sl('a', () => T2.a, x => { T2.a = x; }, -1.6, 1.6, .05, r2, () => draw()), sl('b', () => T2.b, x => { T2.b = x; }, -1.6, 1.6, .05, r2, () => draw()), sl('ȧ', () => T2.da, x => { T2.da = x; }, -1.2, 1.2, .1, r1, () => draw()), sl('ḃ', () => T2.db, x => { T2.db = x; }, -1.2, 1.2, .1, r1, () => draw()),
+    sl('<span class="pt1">θ</span>', () => T2.w, x => { T2.w = x; }, -1.2, 1.2, .1, x => fx(x, 1) + ' rad/s', () => draw()), sl('θ', () => T2.th, x => { T2.th = x; }, -180, 180, 1, x => fx(x, 0) + '°', () => draw())];
+  const calc = h('div', { class: 'verdict' }), def = h('div');
+  const rot = () => T2.obs ? 0 : T2.th * D;
+  function draw() {
+    const O = [0, 0, 0], b1 = rz(B0, rot()), b0 = T2.obs ? rz(B0, -T2.th * D) : B0, U = add(mul(b1.x, T2.a), mul(b1.y, T2.b)), rel = add(mul(b1.x, T2.da), mul(b1.y, T2.db)), ent = add(mul(b1.y, T2.w * T2.a), mul(b1.x, -T2.w * T2.b)), tot = add(rel, ent), f = .75;
+    S.begin(); const tr = []; for (let i = -20; i <= 20; i++) { const t = i / 20, bb = T2.obs ? b1 : rz(B0, rot() + T2.w * t); tr.push(add(mul(bb.x, T2.a + T2.da * t), mul(bb.y, T2.b + T2.db * t))); } S.line(tr, C.mu, 1.6, '5 5');
+    S.base(O, b0, 0, 1.45); S.base(O, b1, 1, 1.05); S.angle(O, b0.x, b0.y, T2.th * D, .42, C.mu, 'θ');
+    S.line([mul(b1.x, T2.a), U, mul(b1.y, T2.b)], C.s1, 1, '3 4'); S.arrow(O, U, C.fg, null, 3); S.label(mul(U, .55), { s: 'U', v: true }, C.fg, -14, -12);
+    if (!T2.obs) { S.line([add(U, mul(rel, f)), add(U, mul(tot, f)), add(U, mul(ent, f))], C.mu, 1, '2 4'); S.arrow(U, mul(ent, f), C.ent, { s: 'Ω', t: ' ∧ U', v: 1 }, 2.8); }
+    S.arrow(U, mul(rel, f), C.rel, 'dans 1', 2.8); if (!T2.obs) S.arrow(U, mul(tot, f), C.tot, 'dans 0', 3.4);
+    S.end();
+    const sg = (c, u, first) => (c < 0 ? '− ' : first ? '' : '+ ') + fx(Math.abs(c), 2) + ' ' + u, two = (p, q) => sg(p, X(1), true) + ' ' + sg(q, Yv(1));
+    calc.innerHTML = '<div><span class="cr">Composantes qui varient :</span> ' + dv(vec('U'), 1) + ' = ȧ ' + X(1) + ' + ḃ ' + Yv(1) + ' = ' + two(T2.da, T2.db) + '</div><div><span class="ce">Base qui tourne :</span> <span class="pt1">θ</span> ' + Zv(0) + ' ∧ (a ' + X(1) + ' + b ' + Yv(1) + ') = − b <span class="pt1">θ</span> ' + X(1) + ' + a <span class="pt1">θ</span> ' + Yv(1) + ' = ' + two(-T2.b * T2.w, T2.a * T2.w) + '</div><div><span class="ct">Somme :</span> ' + dv(vec('U'), 0) + ' = <b>' + two(T2.da - T2.b * T2.w, T2.db + T2.a * T2.w) + '</b> (m/s)</div>' + (T2.obs ? '<div>Vous êtes dans la base 1 : vous ne voyez que le premier terme.</div>' : '');
+    const cx = T2.da - T2.b * T2.w, cy = T2.db + T2.a * T2.w, eq = x => Math.abs(x) < .051, G = [['r', nrm(rel) < 1e-6 && nrm(ent) > .2, 'Une dérivée nulle dans 1, mais pas dans 0.'], ['e', nrm(ent) < 1e-6 && nrm(rel) > .2, 'Les deux dérivées égales et non nulles.'], ['z', eq(cx) && eq(cy) && nrm(ent) > .3, 'Une dérivée nulle dans 0 alors que la base 1 tourne et que ' + vec('U') + ' n’est pas nul.'], ['x', eq(cy) && Math.abs(cx) > .3 && Math.abs(T2.w) > .1 && Math.abs(T2.a) > .3, 'Une dérivée dans 0 portée par ' + X(1) + ' seul, avec <span class="pt1">θ</span> ≠ 0 et a ≠ 0.']];
+    G.forEach(g => { if (g[1]) T2D[g[0]] = true; }); const n = G.filter(g => T2D[g[0]]).length;
+    def.innerHTML = '<div class="gdef' + (n === 4 ? ' ok' : '') + '"><b>Quatre défis à réaliser avec les curseurs (' + n + '/4)</b><ul>' + G.map(g => '<li class="' + (T2D[g[0]] ? 'ok' : '') + '">' + g[2] + (T2D[g[0]] ? ' ✓' : '') + '</li>').join('') + '</ul></div>';
+  }
+  S.handle('U', () => { const b1 = rz(B0, rot()); return add(mul(b1.x, T2.a), mul(b1.y, T2.b)); }, p => { const b1 = rz(B0, rot()), c = v => Math.max(-1.6, Math.min(1.6, Math.round(v * 20) / 20)); T2.a = c(dotp(p, b1.x)); T2.b = c(dotp(p, b1.y)); }, 18);
+  const ctl = h('div', { class: 'panelbox' }, h('h3', null, 'Réglages'), h('p', { class: 'small', style: 'margin:0' }, 'Observateur lié à'), chipset([[0, 'la base 0'], [1, 'la base 1']], () => T2.obs, x => { T2.obs = x; draw(); }), ...s,
+    h('div', { class: 'chips' }, runBtn(dt => { T2.th += T2.w * dt / D; if (T2.th > 180) T2.th -= 360; if (T2.th < -180) T2.th += 360; ['a', 'b'].forEach(k => { const d = 'd' + k; T2[k] += T2[d] * dt; if (T2[k] > 1.6) { T2[k] = 1.6; T2[d] = -Math.abs(T2[d]); } if (T2[k] < -1.6) { T2[k] = -1.6; T2[d] = Math.abs(T2[d]); } }); s.forEach(e => e.sync()); draw(); })));
+  root.append(h('div', { class: 'twocol' }, ctl, h('div', null, S.el, legend([['vr', 'dérivée dans 1 (composantes)'], ['ve', 'terme de rotation'], ['vt', 'dérivée dans 0'], ['tj', 'chemin de l’extrémité de U pour l’observateur choisi']]), h('p', { class: 'small' }, 'Saisissez l’extrémité de U pour la déplacer. La dérivée est toujours tangente au chemin vu par l’observateur.'), calc, def)));
+  draw();
+}
+
+/* ===================== 3. DÉRIVER LE VECTEUR POSITION ===================== */
+const T3 = { id: 'pale', st: {}, an: {} }, T3L = ['pale', 'equerre', 'polaire', 'pendule', 'eol'];
+const mst = (T, id) => T.st[id] || (T.st[id] = newState(MECA[id]));
+const mechChips = (T, L) => h('div', { class: 'chips', role: 'group', 'aria-label': 'Choix du mécanisme' }, L.map(id => h('button', { type: 'button', class: 'chip' + (T.id === id ? ' on' : ''), 'aria-pressed': T.id === id ? 'true' : 'false', onclick: () => { runStop(); T.id = id; const y = $('#scroller').scrollTop; mountWs(); $('#scroller').scrollTop = y; } }, MECA[id].n)));
+function mountDer(root) {
+  const m = MECA[T3.id], st = mst(T3, T3.id), an = T3.an[T3.id] || (T3.an[T3.id] = m.op.map(() => ({})));
+  root.innerHTML = '<h2>3. Calculer une vitesse en dérivant le vecteur position</h2><p>Par définition, ' + VV('P', m.last, 0) + ' = ' + dv(vec('OP'), 0) + ', avec O fixe dans 0 et P lié au solide ' + m.last + '. Pour chaque terme de ' + vec('OP') + ', posez-vous toujours les deux mêmes questions : <b>la longueur varie-t-elle ?</b> <b>le vecteur tourne-t-il par rapport à 0 ?</b></p>';
+  root.append(mechChips(T3, T3L));
+  const done = a => a.l && a.v, over = (s, q, w, b, P) => { const V = m.op.map((t, i) => done(an[i]) ? termV(m, t, q, w) : null); if (V.every(Boolean)) { let p = P.P; const all = []; V.forEach(v => { ['rel', 'ent'].forEach(k => { if (nrm(v[k]) > .01) all.push([k, v[k]]); }); }); if (all.length > 1) all.forEach(([k, v]) => { s.arrow(p, mul(v, sv(m)), C[k], null, 2.2); p = add(p, mul(v, sv(m))); }); s.arrow(P.P, mul(speed(m, q, w), sv(m)), C.tot, { s: 'V', t: '(P∈' + m.last + '/0)', v: 1 }, 3.4); }
+    else { let p = P.P; V.forEach(v => { if (v) ['rel', 'ent'].forEach(k => { s.arrow(p, mul(v[k], sv(m)), C[k], null, 2.8); p = add(p, mul(v[k], sv(m))); }); }); } };
+  const vw = mechView(m, st, over, (q, w) => { const v = speed(m, q, w); num.textContent = fx(nrm(v), 2) + ' m/s'; }), num = h('b'), cards = h('div');
+  const oms = Object.keys(m.om).filter(k => !(m.noOm || []).includes(k)), ch = (t, ok, st_, on) => h('button', { type: 'button', class: 'chip' + (st_ ? (ok ? ' good' : ' bad') : ''), html: t, onclick: on });
+  function render() {
+    cards.innerHTML = ''; cards.append(h('div', { class: 'formula', html: opHtml(m) }));
+    m.op.forEach((t, i) => { const a = an[i], ok = done(a), name = (t.sg < 0 ? '− ' : '') + t.t + ' ' + vec(t.v[0], t.v[1]);
+      const right = k => k === t.om || (t.alt || []).includes(k);
+      const c = h('div', { class: 'tcard' + (ok ? ' ok' : '') }, h('h4', { html: 'Terme ' + (i + 1) + ' : ' + name + (ok ? ' ✓' : '') }),
+        h('div', { class: 'qr' }, h('span', { html: 'La longueur ' + t.t + ' est' }), ch('constante', !t.dk, a.lp === 0, () => { a.lp = 0; a.l = !t.dk; upd(); }), ch('variable', !!t.dk, a.lp === 1, () => { a.lp = 1; a.l = !!t.dk; upd(); })),
+        h('div', { class: 'qr' }, h('span', { html: 'Par rapport à 0, ' + vec(t.v[0], t.v[1]) }), ch('est fixe', !t.om, a.vp === 'f', () => { a.vp = 'f'; a.v = !t.om; upd(); }), oms.map(k => ch('tourne avec ' + OM(...k.split('/')), right(k), a.vp === k, () => { a.vp = k; a.v = right(k); upd(); }))));
+      if (a.lp != null && !a.l) c.append(h('p', { class: 'why', html: t.dk ? 'Animez le mécanisme : ' + t.t + ' dépend du temps.' : t.t + ' est une dimension du solide, elle ne change pas pendant le mouvement.' }));
+      if (a.vp != null && !a.v) c.append(h('p', { class: 'why', html: !t.om ? 'Regardez l’animation : ' + vec(...t.v) + ' garde une direction fixe dans la base 0.' : a.vp === 'f' ? 'Le vecteur ' + vec(...t.v) + ' suit la rotation du solide : sa direction change dans la base 0.' : 'On dérive par rapport à 0 : il faut le taux de rotation de la base qui porte ' + vec(...t.v) + ' par rapport à 0.' }));
+      if (a.v && a.vp !== t.om && t.altw && (t.alt || []).includes(a.vp)) c.append(h('p', { class: 'why', html: t.altw }));
+      if (ok) c.append(h('div', { class: 'formula', html: dv(name.replace('− ', ''), 0).replace('d ', t.sg < 0 ? 'd(− ' : 'd(').replace('</span><span>dt', ')</span><span>dt') + ' = ' + (t.res === O0 ? '<b>' + O0 + '</b> &nbsp;(' + t.cal + ')' : t.cal + ' = <b>' + t.res + '</b>') }));
+      cards.append(c); });
+    const all = an.every(done);
+    if (all) cards.append(h('div', { class: 'verdict yes', html: '<b>Résultat :</b> ' + VV('P', m.last, 0) + ' = <b class="ct">' + m.op.map(t => t.res).filter(r => r !== O0).map((r, i) => i && !r.startsWith('− ') ? '+ ' + r : r).join(' ') + '</b><br>Sur le schéma, la vitesse est tangente à la trajectoire (tirets). Changez les réglages pour le vérifier.' }));
+    else cards.append(h('p', null, h('button', { type: 'button', class: 'btn', onclick: () => { m.op.forEach((t, i) => { an[i] = { l: true, lp: t.dk ? 1 : 0, v: true, vp: t.om || 'f' }; }); T3.an[T3.id] = an; upd(); } }, 'Afficher la correction')));
+    if (an.some(a => a.lp != null || a.vp != null)) cards.append(h('p', null, h('button', { type: 'button', class: 'btn sm', onclick: () => { m.op.forEach((t, i) => { an[i] = {}; }); upd(); } }, 'Recommencer ce mécanisme')));
+  }
+  const upd = () => { render(); vw.draw(); };
+  root.append(h('div', { class: 'twocol' }, vw.box, h('div', null, vw.S.el, legend([['vr', 'longueur qui varie'], ['ve', 'vecteur qui tourne'], ['vt', 'vitesse de P'], ['tj', 'trajectoire de P']]), m.cam ? h('p', { class: 'small' }, 'Faites glisser le schéma pour tourner autour du mécanisme.') : null, m.same ? h('p', { class: 'small', html: m.same }) : null, h('p', { class: 'small' }, 'Norme de la vitesse de P : ', num), cards)));
+  render(); vw.draw();
+}
+
+/* ===================== 4. VARIGNON ===================== */
+const T4_0 = { m: 'plan', vc: [.7, .3, 0], w: .8, A: [-1, -.4, 0], M: [1.1, .6, 0], field: true, cir: false, proj: false, err: false }, T4 = JSON.parse(JSON.stringify(T4_0)), T4D = {};
+const T4M = { plan: ['Mouvement plan quelconque', [.7, .3, 0], .8], rot: ['Rotation autour de A', null, .9], tra: ['Translation', [.9, .4, 0], 0], roue: ['Roue qui roule sans glisser', [.9, 0, 0], -.75] };
+const T4R = 1.2;
+const vAt = (p, o = T4) => add(o.vc, mul([-p[1], p[0], 0], o.w));   /* C est à l'origine du dessin */
+function mountVar(root) {
+  root.innerHTML = '<h2>4. Relation de Varignon : passer d’un point à un autre</h2><p>Sur un même solide 1, la vitesse d’un point A et le vecteur taux de rotation suffisent pour connaître la vitesse de <b>tous</b> les autres points. Déplacez A et M, puis modifiez la vitesse de A en tirant sur sa flèche.</p><div class="formula">' + VV('M', 1, 0) + ' = <span class="cr">' + VV('A', 1, 0) + '</span> + <span class="ce">' + vec('MA') + ' ∧ ' + OM(1, 0) + '</span></div><p class="small">Moyen mnémotechnique « BABAR » : <b>B</b> = <b>A</b> + <b>BA</b> ∧ <b>R</b>, où R désigne la résultante du torseur, ici ' + OM(1, 0) + '. Le bras de levier part du point que l’on cherche.</p>';
+  const S = scene({ w: 640, h: 440, k: 105, ox: 300, oy: 225, label: 'Solide en mouvement plan et vitesses de ses points', draw: () => { sw.sync(); draw(); } }), sf = .8;
+  const inS = p => { const n = nrm(p); return n > T4R * 1.5 ? mul(p, T4R * 1.5 / n) : p; }, isR = () => T4.m === 'roue';
+  const keepIn = p => { const L = isR() ? T4R : 1.62, n = nrm(p); return n > L ? mul(p, L / n) : p; };
+  const calc = h('div', { class: 'verdict' }), def = h('div'), seg = h('div'), free = () => { if (T4.m !== 'plan') { T4.m = 'plan'; seg.firstChild.sync(); } };
+  const sw = sl('<span class="pt1">θ</span>', () => T4.w, x => { const a = vAt(T4.A); T4.w = x; if (T4.m === 'roue') { T4.vc = [-x * T4R, 0, 0]; } else { if (T4.m === 'tra' && x) free(); const c = vAt(T4.A); T4.vc = add(T4.vc, sub(a, c)); } }, -1.2, 1.2, .05, x => fx(x, 2) + ' rad/s', () => draw());
+  function draw() {
+    const { A, M, w } = T4, va = vAt(A), vm = vAt(M), MA = sub(A, M), e = cross(MA, [0, 0, w]), O = [0, 0, 0]; S.begin();
+    if (isR()) { S.line([[-3, -T4R, 0], [3.2, -T4R, 0]], 'var(--node-stroke)', 2); const c = []; for (let i = 0; i < 60; i++) c.push([T4R * Math.cos(i * 6 * D), T4R * Math.sin(i * 6 * D), 0]); S.poly(c, C.s1, 'var(--s1)', 2.4, .08); S.dot(O, C.s1, 3); S.label(O, 'C', C.s1, -12, 12); S.label([0, -T4R, 0], 'I', C.fg, -12, 14); }
+    else S.poly([[-1.75, -.9, 0], [-.6, -1.25, 0], [1.3, -.85, 0], [1.75, .5, 0], [.7, 1.2, 0], [-1.2, .9, 0]], C.s1, 'var(--s1)', 2.4, .08);
+    if (T4.field) for (let i = -3; i <= 3; i++) for (let j = -2; j <= 2; j++) { const p = [i * .48, j * .48, 0]; if (isR() && nrm(p) > T4R) continue; S.arrow(p, mul(vAt(p), .32), 'color-mix(in srgb, var(--spd) 45%, var(--panel))', null, 1.3); }
+    if (T4.cir) { if (Math.abs(w) > .03) { const I = [-T4.vc[1] / w, T4.vc[0] / w, 0]; if (Math.abs(I[0]) < 2.8 && Math.abs(I[1]) < 2) { S.line([A, I, M], C.mu, 1, '4 4'); S.dot(I, C.fg, 5); S.label(I, 'I₁₀', C.fg, 16, -10); } } }
+    S.line([M, A], C.fg, 1.4, '6 4');
+    if (T4.proj) { const L = nrm(MA); if (L > .1) { const u = mul(MA, 1 / L); [[A, va], [M, vm]].forEach(([p, v]) => { const d = mul(u, dotp(v, u) * sf); S.line([add(p, mul(v, sf)), add(p, d)], C.mu, 1, '2 3'); S.arrow(p, d, C.s2, null, 5); }); } }
+    if (nrm(va) > .02 && nrm(MA) > .05) { S.arrow(M, mul(va, sf), C.rel, null, 2.4); S.arrow(add(M, mul(va, sf)), mul(e, sf), C.ent, null, 2.6); } else S.arrow(M, mul(e, sf), C.ent, null, 5);
+    if (T4.err) S.arrow(M, mul(sub(va, e), sf), C.fg, 'faux', 2, '4 4');
+    S.arrow(A, mul(va, sf), C.rel, { s: 'V', t: '(A)', v: 1 }, 3, null, [12, 12]); S.arrow(M, mul(vm, sf), C.tot, { s: 'V', t: '(M)', v: 1 }, 3.4);
+    S.dot(A, C.rel, 5); S.label(A, 'A', C.rel, -16, 14); S.dot(M, C.pt, 5); S.label(M, 'M', C.pt, 16, 14); S.end();
+    const cp = v => '(' + fx(v[0], 2) + ' ; ' + fx(v[1], 2) + ')';
+    calc.innerHTML = '<div>Composantes sur (' + X(0) + ', ' + Yv(0) + '), en m/s :</div><div class="mono">V(M) = <span class="cr">' + cp(va) + '</span> + <span class="ce">' + cp(e) + '</span> = <span class="ct">' + cp(vm) + '</span></div>' + (T4.err ? '<div>Avec ' + vec('AM') + ' à la place de ' + vec('MA') + ', le terme violet change de signe : on trouverait ' + cp(sub(va, e)) + '.</div>' : '')
+      + (T4.proj ? '<div>Équiprojectivité : ' + VV('A', 1, 0) + ' · ' + vec('AM') + ' = ' + fx(-dotp(va, MA), 2) + ' et ' + VV('M', 1, 0) + ' · ' + vec('AM') + ' = ' + fx(-dotp(vm, MA), 2) + ' m²/s.</div>' : '') + (Math.abs(w) < .001 ? '<div><span class="pt1">θ</span> = 0 : le solide est en translation, tous ses points ont la même vitesse.</div>' : '');
+    const G = [['z', nrm(vm) < .09 && Math.abs(w) > .2, 'Placez M là où sa vitesse est nulle, avec <span class="pt1">θ</span> ≠ 0 (centre instantané de rotation).'], ['a', nrm(va) < .09 && Math.abs(w) > .2 && nrm(vm) > .4, 'Placez A là où sa vitesse est nulle : le calcul de V(M) se réduit à un seul terme.'], ['d', isR() && nrm(vm) > 1.93 * nrm(T4.vc) && nrm(T4.vc) > .3, 'Sur la roue, trouvez le point qui va deux fois plus vite que le centre C.']];
+    G.forEach(g => { if (g[1]) T4D[g[0]] = true; }); const n = G.filter(g => T4D[g[0]]).length;
+    def.innerHTML = '<div class="gdef' + (n === 3 ? ' ok' : '') + '"><b>Trois défis (' + n + '/3)</b><ul>' + G.map(g => '<li class="' + (T4D[g[0]] ? 'ok' : '') + '">' + g[2] + (T4D[g[0]] ? ' ✓' : '') + '</li>').join('') + '</ul></div>';
+  }
+  S.handle('V', () => add(T4.A, mul(vAt(T4.A), sf)), p => { const v = mul(sub(p, T4.A), 1 / sf), n = nrm(v), t = n > 1.8 ? mul(v, 1.8 / n) : v; free(); T4.vc = add(T4.vc, sub(t, vAt(T4.A))); }, 14);
+  S.handle('M', () => T4.M, p => { T4.M = keepIn(p); }); S.handle('A', () => T4.A, p => { T4.A = keepIn(p); if (T4.m === 'rot') T4.vc = add(T4.vc, mul(vAt(T4.A), -1)); });
+  seg.append(chipset(Object.keys(T4M).map(k => [k, T4M[k][0]]), () => T4.m, x => { T4.m = x; T4.w = T4M[x][2]; if (x === 'roue') { T4.vc = T4M.roue[1].slice(); T4.A = [0, 0, 0]; T4.M = [.8, .6, 0]; } else if (x === 'rot') { T4.vc = [0, 0, 0]; T4.vc = mul(vAt(T4.A), -1); } else T4.vc = T4M[x][1].slice(); sw.sync(); draw(); }));
+  const tg = (k, t) => chk(t, () => T4[k], v => { T4[k] = v; draw(); });
+  root.append(h('div', { class: 'twocol' }, h('div', { class: 'panelbox' }, h('h3', null, 'Réglages'), h('p', { class: 'small', style: 'margin:0' }, 'Mouvement de 1/0'), seg, sw, tg('field', 'Vitesses des autres points du solide'), tg('cir', 'Centre instantané de rotation I₁₀'), tg('proj', 'Projections sur (AM) : équiprojectivité'), tg('err', 'Erreur fréquente : ' + vec('AM') + ' au lieu de ' + vec('MA'))),
+    h('div', null, S.el, legend([['vr', 'V(A), reportée en M'], ['ve', 'MA ∧ Ω(1/0)'], ['vt', 'V(M)']]), calc, def)));
+  draw();
+}
+
+/* ===================== 5. TROIS MÉTHODES ===================== */
+const T5 = { id: 'r2', me: 'der', n: {}, st: {}, ch: {} }, T5L = ['r2', 'pendule', 'eol'], T5M = { der: 'Dérivation', var: 'Varignon', comp: 'Composition des vitesses' };
+/* chaque étape : texte et flèches [point, (q, w, b) => vecteur, couleur, étiquette] */
+const METH = {
+  r2: {
+    der: [[vec('OP') + ' = L<sub>1</sub> ' + X(1) + ' + L<sub>2</sub> ' + X(2) + ', longueurs constantes.'], [dv(X(1), 0) + ' = ' + OM(1, 0) + ' ∧ ' + X(1) + ' = <span class="pt1">θ</span><sub>1</sub> ' + Yv(1), (q, w, b) => mul(b[1].y, 1.3 * w.t1)], [dv(X(2), 0) + ' = ' + OM(2, 0) + ' ∧ ' + X(2) + ' = (<span class="pt1">θ</span><sub>1</sub> + <span class="pt1">θ</span><sub>2</sub>) ' + Yv(2), (q, w, b) => mul(b[2].y, 1.1 * (w.t1 + w.t2))]],
+    var: [['A est le centre de la pivot entre 1 et 2, donc ' + VV('A', 2, 0) + ' = ' + VV('A', 1, 0) + '. Et O est fixe : ' + VV('O', 1, 0) + ' = ' + O0 + '.'], [VV('A', 1, 0) + ' = ' + O0 + ' + ' + vec('AO') + ' ∧ ' + OM(1, 0) + ' = − L<sub>1</sub> ' + X(1) + ' ∧ <span class="pt1">θ</span><sub>1</sub> ' + Zv(0) + ' = L<sub>1</sub> <span class="pt1">θ</span><sub>1</sub> ' + Yv(1), (q, w, b) => mul(b[1].y, 1.3 * w.t1)], [vec('PA') + ' ∧ ' + OM(2, 0) + ' = − L<sub>2</sub> ' + X(2) + ' ∧ (<span class="pt1">θ</span><sub>1</sub> + <span class="pt1">θ</span><sub>2</sub>) ' + Zv(0) + ' = L<sub>2</sub> (<span class="pt1">θ</span><sub>1</sub> + <span class="pt1">θ</span><sub>2</sub>) ' + Yv(2), (q, w, b) => mul(b[2].y, 1.1 * (w.t1 + w.t2))]],
+    comp: [[VV('P', 2, 0) + ' = ' + VV('P', 2, 1) + ' + ' + VV('P', 1, 0) + ' : on additionne un mouvement par liaison.'], ['Mouvement de 2/1, seul θ<sub>2</sub> bouge : ' + VV('P', 2, 1) + ' = ' + vec('PA') + ' ∧ <span class="pt1">θ</span><sub>2</sub> ' + Zv(0) + ' = L<sub>2</sub> <span class="pt1">θ</span><sub>2</sub> ' + Yv(2), (q, w, b) => mul(b[2].y, 1.1 * w.t2), 'rel'], ['Mouvement de 1/0, bras figé, seul θ<sub>1</sub> bouge : ' + VV('P', 1, 0) + ' = ' + vec('PO') + ' ∧ <span class="pt1">θ</span><sub>1</sub> ' + Zv(0) + ' = L<sub>1</sub> <span class="pt1">θ</span><sub>1</sub> ' + Yv(1) + ' + L<sub>2</sub> <span class="pt1">θ</span><sub>1</sub> ' + Yv(2), (q, w, b) => add(mul(b[1].y, 1.3 * w.t1), mul(b[2].y, 1.1 * w.t1)), 'ent']],
+    fin: 'L<sub>1</sub> <span class="pt1">θ</span><sub>1</sub> ' + Yv(1) + ' + L<sub>2</sub> (<span class="pt1">θ</span><sub>1</sub> + <span class="pt1">θ</span><sub>2</sub>) ' + Yv(2) },
+  pendule: {
+    der: [[vec('OP') + ' = λ ' + X(0) + ' − L ' + Yv(2) + '.'], ['Longueur variable, vecteur fixe : ' + dv('(λ ' + X(0) + ')', 0) + ' = <span class="pt1">λ</span> ' + X(0), (q, w) => [w.la, 0, 0], 'rel'], ['Longueur constante, vecteur tournant : − L ' + dv(Yv(2), 0) + ' = − L <span class="pt1">θ</span> ' + Zv(0) + ' ∧ ' + Yv(2) + ' = L <span class="pt1">θ</span> ' + X(2), (q, w, b) => mul(b[2].x, 1.5 * w.th)]],
+    var: [['A est le centre de la pivot entre 1 et 2 : ' + VV('A', 2, 0) + ' = ' + VV('A', 1, 0) + '.'], ['Le chariot est en translation : ' + VV('A', 1, 0) + ' = <span class="pt1">λ</span> ' + X(0), (q, w) => [w.la, 0, 0], 'rel'], [vec('PA') + ' ∧ ' + OM(2, 0) + ' = L ' + Yv(2) + ' ∧ <span class="pt1">θ</span> ' + Zv(0) + ' = L <span class="pt1">θ</span> ' + X(2), (q, w, b) => mul(b[2].x, 1.5 * w.th)]],
+    comp: [[VV('P', 2, 0) + ' = ' + VV('P', 2, 1) + ' + ' + VV('P', 1, 0) + '.'], ['2/1 est une rotation d’axe (A, ' + Zv(0) + ') : ' + VV('P', 2, 1) + ' = L <span class="pt1">θ</span> ' + X(2), (q, w, b) => mul(b[2].x, 1.5 * w.th), 'rel'], ['1/0 est une translation, identique en tout point : ' + VV('P', 1, 0) + ' = <span class="pt1">λ</span> ' + X(0), (q, w) => [w.la, 0, 0], 'ent']],
+    fin: '<span class="pt1">λ</span> ' + X(0) + ' + L <span class="pt1">θ</span> ' + X(2) },
+  eol: {
+    der: [[vec('OP') + ' = H ' + Zv(0) + ' + d ' + X(1) + ' + R ' + Yv(2) + ' ; le premier terme est constant dans 0.'], ['d ' + dv(X(1), 0) + ' = d <span class="pt1">ψ</span> ' + Zv(0) + ' ∧ ' + X(1) + ' = d <span class="pt1">ψ</span> ' + Yv(1), (q, w, b) => mul(b[1].y, .7 * w.ps)], ['R ' + dv(Yv(2), 0) + ' = R (<span class="pt1">ψ</span> ' + Zv(0) + ' + <span class="pt1">α</span> ' + X(1) + ') ∧ ' + Yv(2) + ' = − R <span class="pt1">ψ</span> cos α ' + X(1) + ' + R <span class="pt1">α</span> ' + Zv(2), (q, w, b) => add(mul(b[1].x, -1.3 * w.ps * Math.cos(q.al)), mul(b[2].z, 1.3 * w.al))]],
+    var: [['C est sur l’axe de la pivot entre 1 et 2 : ' + VV('C', 2, 0) + ' = ' + VV('C', 1, 0) + '. Tous les points de l’axe (O, ' + Zv(0) + ') ont une vitesse nulle dans 1/0.'], [VV('C', 1, 0) + ' = ' + vec('CO') + ' ∧ <span class="pt1">ψ</span> ' + Zv(0) + ' = d <span class="pt1">ψ</span> ' + Yv(1), (q, w, b) => mul(b[1].y, .7 * w.ps)], [vec('PC') + ' ∧ ' + OM(2, 0) + ' = − R ' + Yv(2) + ' ∧ (<span class="pt1">ψ</span> ' + Zv(0) + ' + <span class="pt1">α</span> ' + X(1) + ') = − R <span class="pt1">ψ</span> cos α ' + X(1) + ' + R <span class="pt1">α</span> ' + Zv(2), (q, w, b) => add(mul(b[1].x, -1.3 * w.ps * Math.cos(q.al)), mul(b[2].z, 1.3 * w.al))]],
+    comp: [[VV('P', 2, 0) + ' = ' + VV('P', 2, 1) + ' + ' + VV('P', 1, 0) + '.'], ['Rotor seul : ' + VV('P', 2, 1) + ' = ' + vec('PC') + ' ∧ <span class="pt1">α</span> ' + X(1) + ' = R <span class="pt1">α</span> ' + Zv(2), (q, w, b) => mul(b[2].z, 1.3 * w.al), 'rel'], ['Nacelle seule, rotor figé : ' + VV('P', 1, 0) + ' = ' + vec('PO') + ' ∧ <span class="pt1">ψ</span> ' + Zv(0) + ' = d <span class="pt1">ψ</span> ' + Yv(1) + ' − R <span class="pt1">ψ</span> cos α ' + X(1), (q, w, b) => add(mul(b[1].y, .7 * w.ps), mul(b[1].x, -1.3 * w.ps * Math.cos(q.al))), 'ent']],
+    fin: 'd <span class="pt1">ψ</span> ' + Yv(1) + ' − R <span class="pt1">ψ</span> cos α ' + X(1) + ' + R <span class="pt1">α</span> ' + Zv(2) }
+};
+const CHOIX = [
+  ['Le vecteur position s’écrit simplement et P est lié au dernier solide.', ['der'], 'C’est le cas le plus direct : une dérivation, terme par terme.'],
+  ['Un solide tourne autour d’un axe fixe (O, ' + Zv(0) + ') et vous cherchez la vitesse d’un de ses points.', ['var', 'der'], 'Varignon depuis O, dont la vitesse est nulle, donne le résultat en une ligne. La dérivation convient aussi.'],
+  ['Vous cherchez la vitesse, dans le mouvement 1/0, du point de contact I entre deux solides.', ['var'], 'I n’est pas toujours lié au solide 1 : dériver ' + vec('OI') + ' ne donne pas ' + VV('I', 1, 0) + ' en général. Varignon s’applique au champ des vitesses du solide.'],
+  ['Vous connaissez ' + VV('P', 2, 1) + ' et ' + VV('P', 1, 0) + ', données par deux liaisons.', ['comp'], 'Il suffit d’additionner.'],
+  ['Vous cherchez une vitesse de glissement entre deux solides 1 et 2 mobiles par rapport au bâti 0.', ['comp'], VV('I', 1, 2) + ' = ' + VV('I', 1, 0) + ' − ' + VV('I', 2, 0) + ', chaque terme venant ensuite de Varignon.'],
+  ['Vous connaissez déjà la vitesse d’un point A du solide et ' + OM(2, 0) + '.', ['var'], 'C’est exactement ce que demande la relation de Varignon.']
+];
+function mountMet(root) {
+  const m = MECA[T5.id], st = mst(T5, T5.id), L = METH[T5.id][T5.me], key = T5.id + T5.me; if (T5.n[key] == null) T5.n[key] = 1;
+  root.innerHTML = '<h2>5. Trois méthodes, un seul résultat</h2><p>La même vitesse ' + VV('P', 2, 0) + ' peut se calculer de trois façons. Déroulez chaque méthode étape par étape : les flèches s’ajoutent sur le schéma et s’enchaînent jusqu’à la même vitesse finale. Bloquez un mouvement pour voir ce qu’apporte chaque liaison.</p>';
+  root.append(mechChips(T5, T5L), h('div', { class: 'chips' }, Object.keys(T5M).map(k => h('button', { type: 'button', class: 'chip' + (T5.me === k ? ' on' : ''), 'aria-pressed': T5.me === k ? 'true' : 'false', onclick: () => { runStop(); T5.me = k; const y = $('#scroller').scrollTop; mountWs(); $('#scroller').scrollTop = y; } }, T5M[k]))));
+  const end = () => T5.n[key] > L.length, list = h('ol', { class: 'calc' }), nav = h('div', { class: 'chips' }), nu = h('div', { class: 'gstats' });
+  const vw = mechView(m, st, (s, q, w, b, P) => { if (end()) s.arrow(P.P, mul(speed(m, q, w), sv(m)), C.tot, { s: 'V', t: '(P∈2/0)', v: 1 }, 5); let p = P.P; L.slice(0, T5.n[key]).forEach(l => { if (!l[1]) return; const v = mul(l[1](q, w, b), sv(m)); s.arrow(p, v, C[l[2] || 'ent'], null, 2.6); p = add(p, v); }); },
+    (q, w, b) => { nu.innerHTML = ''; const a = sumv(L.filter(l => l[1]).map(l => l[1](q, w, b))); nu.append(stat('Norme par cette méthode', end() ? fx(nrm(a), 3) + ' m/s' : 'à calculer'), stat('Norme mesurée sur la trajectoire', fx(nrm(speed(m, q, w)), 3) + ' m/s')); });
+  function render() {
+    const n = T5.n[key]; list.innerHTML = ''; L.slice(0, n).forEach((l, i) => list.append(h('li', { class: i === n - 1 ? 'new' : '', html: (i + 1) + '. ' + l[0] }))); if (end()) list.append(h('li', { class: 'new', html: '<b>Bilan :</b> ' + VV('P', 2, 0) + ' = <b class="ct">' + METH[T5.id].fin + '</b>' }));
+    nav.innerHTML = ''; nav.append(h('button', { type: 'button', class: 'btn pri', disabled: end(), onclick: () => { T5.n[key]++; upd(); } }, 'Étape suivante'), h('button', { type: 'button', class: 'btn', disabled: n === 1, onclick: () => { T5.n[key] = 1; upd(); } }, 'Revenir au début'));
+  }
+  const upd = () => { render(); vw.draw(); };
+  root.append(h('div', { class: 'twocol' }, vw.box, h('div', null, vw.S.el, legend(T5.me === 'comp' ? [['vr', 'V(P∈2/1)'], ['ve', 'V(P∈1/0)'], ['vt', 'V(P∈2/0)']] : [['vr', 'terme de translation'], ['ve', 'termes de rotation'], ['vt', 'V(P∈2/0)']]), list, nav, nu)));
+  root.append(h('h3', null, 'Quelle méthode choisir ?'), h('p', null, 'Pour chaque situation, choisissez la méthode la mieux adaptée.'));
+  CHOIX.forEach(([t, ok, w], i) => { const why = h('p', { class: 'why' }), box = h('div', { class: 'tcard' }, h('p', { style: 'margin:0', html: (i + 1) + '. ' + t }));
+    const r = h('div', { class: 'chips' }), up = () => { r.innerHTML = ''; Object.keys(T5M).forEach(k => r.append(h('button', { type: 'button', class: 'chip' + (T5.ch[i] === k ? (ok.includes(k) ? ' good' : ' bad') : ''), onclick: () => { T5.ch[i] = k; up(); } }, T5M[k]))); const c = T5.ch[i]; box.classList.toggle('ok', ok.includes(c)); why.innerHTML = c == null ? '' : (ok.includes(c) ? 'Oui. ' : 'Ce n’est pas le plus adapté. ') + w; }; box.append(r, why); up(); root.append(box); });
+  render(); vw.draw();
+}
+
+/* ===================== 6. ENTRAÎNEMENT ===================== */
+const T6L = ['table', 'milieu', 'coude', 'tele', 'pont', 'cyl', 'r3', 'grue'], T6 = { id: 'table', st: {}, a: {}, ok: lsGet(PAGE.key + '-train', {}) };
+const ansVec = (m, l, q, w, b) => sumv(l.map(([s, c, v]) => mul(b[m.ve[v][1]][m.ve[v][0]], s * m.co[c][1](q, w))));
+function sameExpr(m, l) {   /* l'expression est jugée sur des configurations variées : toute écriture équivalente est acceptée */
+  for (let i = 0; i < 6; i++) { const q = {}, w = {}; Object.keys(m.q).forEach((k, j) => { const p = m.q[k], f = .13 + ((i * .37 + j * .29) % .8), x = p.min + (p.max - p.min) * f; q[k] = p.u === 'a' ? x * D : x; w[k] = (((i * 5 + j * 3) % 7) - 3.3) * .4; }); if (nrm(sub(ansVec(m, l, q, w, m.b(q)), speed(m, q, w))) > 1e-6) return false; }
+  return true;
+}
+function diagnose(m, l) {
+  const out = [], used = new Set(), T = m.sol.map(s => { const f = (g) => l.findIndex((a, i) => !used.has(i) && g(a)); let i = f(a => a[0] === s[0] && a[1] === s[1] && a[2] === s[2]); if (i >= 0) { used.add(i); return 'ok'; } i = f(a => a[1] === s[1] && a[2] === s[2]); if (i >= 0) { used.add(i); out.push('Un terme a la bonne longueur et la bonne direction, mais <b>pas le bon signe</b>. Refaites le produit vectoriel.'); return 's'; } i = f(a => a[1] === s[1]); if (i >= 0) { used.add(i); out.push('Un coefficient est juste, mais il n’est <b>pas porté par le bon vecteur</b>.'); return 'v'; } i = f(a => a[2] === s[2]); if (i >= 0) { used.add(i); out.push('Un vecteur est bien choisi, mais <b>son coefficient est faux</b>.'); return 'c'; } return 'm'; });
+  const ok = T.filter(x => x === 'ok').length, mi = T.filter(x => x === 'm').length; if (ok) out.unshift(ok + ' terme' + (ok > 1 ? 's' : '') + ' juste' + (ok > 1 ? 's' : '') + '.'); if (mi) out.push('Il manque ' + mi + ' terme' + (mi > 1 ? 's' : '') + '.'); if (l.length > used.size) out.push('Il y a au moins un terme de trop.'); return out;
+}
+const termHtml = (m, [s, c, v], i) => (s < 0 ? '− ' : i ? '+ ' : '') + m.co[c][0] + ' ' + vec(...m.ve[v]);
+function mountTrain(root) {
+  const m = MECA[T6.id], st = mst(T6, T6.id), A = T6.a[T6.id] || (T6.a[T6.id] = { l: [], s: 1, c: null, v: null, chk: 0, hint: 0 });
+  root.innerHTML = '<h2>6. À vous de calculer</h2><p>Établissez ' + VV('P', m.last, 0) + ' sur une feuille, puis construisez votre réponse avec les étiquettes : un signe, un coefficient, un vecteur. Toute écriture équivalente est acceptée.</p>';
+  root.append(h('div', { class: 'chips', role: 'group', 'aria-label': 'Choix de l’exercice' }, T6L.map(id => h('button', { type: 'button', class: 'chip' + (T6.id === id ? ' on' : ''), 'aria-pressed': T6.id === id ? 'true' : 'false', onclick: () => { runStop(); T6.id = id; mountWs(); } }, (T6.ok[id] ? '✓ ' : '') + MECA[id].n, h('span', { class: 'lvl' }, '●'.repeat(MECA[id].lv))))), h('p', { class: 'small' }, 'Réussis : ' + T6L.filter(i => T6.ok[i]).length + ' sur ' + T6L.length + '. Les points indiquent la difficulté.'));
+  const vw = mechView(m, st, (s, q, w, b, P) => { if (!A.chk) return; const v = speed(m, q, w); s.arrow(P.P, mul(v, sv(m)), C.tot, { s: 'V', t: '(P)', v: 1 }, 3.4); if (A.chk === 2) s.arrow(P.P, mul(ansVec(m, A.l, q, w, b), sv(m)), C.fg, 'votre réponse', 2.2, '5 4'); });
+  const box = h('div');
+  function render() {
+    box.innerHTML = ''; const upd = () => { render(); vw.draw(); }, edit = () => { A.chk = 0; upd(); };
+    box.append(h('div', { class: 'formula', html: opHtml(m) }));
+    const bl = h('div', { class: 'build' }, h('span', { html: VV('P', m.last, 0) + ' =' })); if (!A.l.length) bl.append(h('span', { class: 'small', style: 'margin:0' }, 'ajoutez vos termes ci-dessous')); A.l.forEach((t, i) => bl.append(h('button', { type: 'button', class: 'term', title: 'Retirer ce terme', 'aria-label': 'Retirer le terme ' + (i + 1), html: termHtml(m, t, i) + ' <span style="color:var(--muted)">×</span>', onclick: () => { A.l.splice(i, 1); edit(); } })));
+    const row = (k, L) => h('div', { class: 'chips' }, L.map(([v, t]) => h('button', { type: 'button', class: 'chip' + (A[k] === v ? ' on' : ''), 'aria-pressed': A[k] === v ? 'true' : 'false', html: t, onclick: () => { A[k] = v; render(); } })));
+    box.append(bl, h('div', { class: 'tiles' }, h('span', null, 'Signe'), row('s', [[1, '+'], [-1, '−']]), h('span', null, 'Coefficient'), row('c', m.co.map((c, i) => [i, c[0]])), h('span', null, 'Vecteur'), row('v', m.ve.map((v, i) => [i, vec(...v)]))));
+    box.append(h('div', { class: 'chips' }, h('button', { type: 'button', class: 'btn', disabled: A.c == null || A.v == null, onclick: () => { A.l.push([A.s, A.c, A.v]); A.s = 1; A.c = A.v = null; edit(); } }, 'Ajouter ce terme'), h('button', { type: 'button', class: 'btn pri', disabled: !A.l.length, onclick: () => { A.chk = sameExpr(m, A.l) ? 1 : 2; if (A.chk === 1) { T6.ok[T6.id] = 1; lsSet(PAGE.key + '-train', T6.ok); } upd(); } }, 'Vérifier'), h('button', { type: 'button', class: 'btn', onclick: () => { A.hint = Math.min(2, A.hint + 1); render(); } }, A.hint ? 'Voir la réponse' : 'Un indice'), A.l.length ? h('button', { type: 'button', class: 'btn', onclick: () => { A.l = []; edit(); } }, 'Tout effacer') : null));
+    if (A.chk === 1) box.append(h('div', { class: 'verdict yes', html: '<b>Exact.</b> Animez le mécanisme : la vitesse reste tangente à la trajectoire.' }));
+    if (A.chk === 2) box.append(h('div', { class: 'verdict no' }, h('b', null, 'Pas encore. '), h('span', { html: diagnose(m, A.l).join(' ') }), h('div', null, 'Sur le schéma, la flèche en tirets est votre réponse ; la flèche pleine est la vraie vitesse.')));
+    if (A.hint) box.append(h('div', { class: 'verdict', html: '<b>Indice.</b> ' + m.hint })); if (A.hint > 1) box.append(h('div', { class: 'verdict', html: '<b>Réponse.</b> ' + VV('P', m.last, 0) + ' = ' + m.sol.map((t, i) => termHtml(m, t, i)).join(' ') }));
+    const nx = T6L[T6L.indexOf(T6.id) + 1]; if (A.chk === 1 && nx) box.append(h('p', null, h('button', { type: 'button', class: 'btn', onclick: () => { runStop(); T6.id = nx; mountWs(); } }, 'Exercice suivant : ' + MECA[nx].n + ' →')));
+  }
+  root.append(h('div', { class: 'twocol' }, vw.box, h('div', null, vw.S.el, m.cam ? h('p', { class: 'small' }, 'Faites glisser le schéma pour tourner autour du mécanisme.') : null, box)));
+  render(); vw.draw();
+}
+const resetT = (T, o) => () => { runStop(); for (const k in T) if (!(k in o)) delete T[k]; Object.assign(T, JSON.parse(JSON.stringify(o))); };
+const wipe = o => { for (const k in o) delete o[k]; };
+const WORKSHOPS = [
+  { id: 'vecteur', title: 'Vecteur tournant', hint: 'Faire tendre Δt vers 0 : la dérivée d’un vecteur unitaire qui tourne lui est perpendiculaire.', mount: mountRot, leave: runStop, reset: () => { resetT(T1, T1_0)(); wipe(T1Q); } },
+  { id: 'bour', title: 'Formule de Bour', hint: 'Régler les composantes et la rotation : deux causes de variation qui s’additionnent.', mount: mountBour, leave: runStop, reset: () => { resetT(T2, T2_0)(); wipe(T2D); } },
+  { id: 'derivation', title: 'Dériver une position', hint: 'Terme par terme : la longueur varie-t-elle ? le vecteur tourne-t-il ?', mount: mountDer, leave: runStop, reset: () => { runStop(); T3.st = {}; T3.an = {}; } },
+  { id: 'varignon', title: 'Varignon', hint: 'Déplacer A et M sur le solide : la vitesse d’un point donne celle de tous les autres.', mount: mountVar, leave: runStop, reset: () => { resetT(T4, T4_0)(); wipe(T4D); } },
+  { id: 'methodes', title: 'Trois méthodes', hint: 'Dérivation, Varignon, composition : comparer les calculs et choisir le plus court.', mount: mountMet, leave: runStop, reset: () => { runStop(); T5.n = {}; T5.st = {}; T5.ch = {}; } },
+  { id: 'entrainement', title: 'S’entraîner', hint: 'Huit mécanismes : construire l’expression de la vitesse et la faire vérifier.', mount: mountTrain, leave: runStop, reset: () => { runStop(); T6.st = {}; T6.a = {}; T6.ok = {}; lsSet(PAGE.key + '-train', {}); } }
+];
+const qa = (q, o, a, w, c) => ({ q, o, a, w, c });
+const ACT = {
+  vecteur: { title: 'Dériver un vecteur unitaire', level: 'Niveau 1 · Découvrir', time: '20 min', course: 'unitaire',
+    goal: 'Comprendre pourquoi un vecteur de norme constante peut avoir une dérivée non nulle, et savoir l’écrire sans hésiter.',
+    steps: ['Avec <span class="pt1">θ</span> = 1 rad/s, réglez Δt = 1,2 s. Relevez l’angle entre ' + X(1) + '(t) et sa variation Δ' + X(1) + '.', 'Faites tendre Δt vers 0. Vers quelles valeurs tendent cet angle et la norme du taux d’accroissement ?', 'Inversez le signe de <span class="pt1">θ</span>. Que devient la dérivée ? Le vecteur ' + Yv(1) + ' a-t-il changé ?', 'Étudiez maintenant ' + Yv(1) + '. D’où vient le signe − ?', 'Placez l’observateur sur la base 1. Que vaut alors la dérivée ? Expliquez la phrase « dériver un vecteur n’a de sens que par rapport à une base ».', 'Complétez les quatre dérivées en bas de l’atelier.'],
+    defi: { q: 'Démontrez, sans utiliser θ, que la dérivée d’un vecteur ' + vec('u') + ' de norme constante lui est toujours perpendiculaire.', a: vec('u') + ' · ' + vec('u') + ' est constant. En dérivant par rapport au temps dans la base 0 : 2 ' + vec('u') + ' · ' + dv(vec('u'), 0) + ' = 0. Le produit scalaire est nul, donc les deux vecteurs sont perpendiculaires (ou la dérivée est nulle).' },
+    qcm: [qa('Avec ' + OM(1, 0) + ' = <span class="pt1">θ</span> ' + Zv(0) + ', la dérivée de ' + X(1) + ' par rapport à la base 0 vaut :', [O0, '<span class="pt1">θ</span> ' + X(1), '<span class="pt1">θ</span> ' + Yv(1), '− <span class="pt1">θ</span> ' + Yv(1)], 2, Zv(0) + ' ∧ ' + X(1) + ' = ' + Yv(1) + '.'),
+      qa('Et celle de ' + Yv(1) + ' par rapport à la base 0 :', ['− <span class="pt1">θ</span> ' + X(1), '<span class="pt1">θ</span> ' + X(1), '<span class="pt1">θ</span> ' + Zv(0), O0], 0, Zv(0) + ' ∧ ' + Yv(1) + ' = − ' + X(1) + '.'),
+      qa('La dérivée de ' + X(1) + ' par rapport à la base 1 vaut :', ['<span class="pt1">θ</span> ' + Yv(1), O0, 'elle n’existe pas', X(1)], 1, 'Pour un observateur lié à la base 1, ' + X(1) + ' est immobile.'),
+      qa('Un vecteur unitaire a une dérivée nulle dans 0 :', ['toujours, puisque sa norme est constante', 'jamais', 'seulement s’il vaut ' + X(0), 'seulement si sa direction est fixe dans 0'], 3, 'La norme est constante ; il reste à savoir si la direction change.')] },
+  bour: { title: 'Formule de Bour', level: 'Niveau 2 · Comprendre', time: '25 min', course: 'bour',
+    goal: 'Séparer les deux causes de variation d’un vecteur : ses composantes et la base qui le porte.',
+    steps: ['Réglez <span class="pt1">θ</span> = 0. Que remarquez-vous sur les deux dérivées ?', 'Réglez ȧ = ḃ = 0 et <span class="pt1">θ</span> = 0,8 rad/s. Quelle est la direction de la dérivée dans 0 par rapport à ' + vec('U') + ' ?', 'Remettez les trois vitesses. Lisez les deux composantes de chaque terme, puis vérifiez la somme à la main.', 'Passez à l’observateur 1 : quel chemin suit l’extrémité de ' + vec('U') + ' ? Et pour l’observateur 0 ?', 'Réalisez les quatre défis. Pour le troisième, pensez à une personne qui marche à contresens sur un tapis roulant.'],
+    defi: { q: 'Écrivez la formule de Bour en échangeant les rôles des bases 0 et 1. Est-elle cohérente avec la première ?', a: dv(vec('U'), 1) + ' = ' + dv(vec('U'), 0) + ' + ' + OM(0, 1) + ' ∧ ' + vec('U') + '. Comme ' + OM(0, 1) + ' = − ' + OM(1, 0) + ', on retrouve bien la première formule en changeant un terme de côté.' },
+    qcm: [qa('Dans ' + dv(vec('U'), 0) + ' = ' + dv(vec('U'), 1) + ' + … ∧ ' + vec('U') + ', le vecteur manquant est :', [OM(0, 1), OM(1, 0), VV('O', 1, 0), Zv(0)], 1, 'On dérive par rapport à 0 : il faut la rotation de 1 par rapport à 0.'),
+      qa('Les deux dérivées de ' + vec('U') + ' sont égales lorsque :', [vec('U') + ' est constant dans 1', vec('U') + ' est perpendiculaire à ' + OM(1, 0), vec('U') + ' est unitaire', OM(1, 0) + ' est nul ou colinéaire à ' + vec('U')], 3, 'Le terme ' + vec('Ω') + ' ∧ ' + vec('U') + ' est alors nul.'),
+      qa('Pour ' + vec('U') + ' = λ ' + X(1) + ' avec λ variable, la dérivée dans 0 est :', ['<span class="pt1">λ</span> ' + X(1) + ' + λ <span class="pt1">θ</span> ' + Yv(1), '<span class="pt1">λ</span> ' + X(1), 'λ <span class="pt1">θ</span> ' + Yv(1), '<span class="pt1">λ</span> <span class="pt1">θ</span> ' + Yv(1)], 0, 'Produit d’une longueur variable et d’un vecteur tournant : deux termes.')] },
+  derivation: { title: 'Dériver le vecteur position', level: 'Niveau 2 · Appliquer', time: '35 min', course: 'derivation',
+    goal: 'Obtenir une vitesse en posant deux questions pour chaque terme du vecteur position.',
+    steps: ['Pale de ventilateur : animez, répondez aux deux questions, puis observez la direction de la vitesse par rapport à (OP).', 'Bras en équerre : pourquoi la vitesse de P n’est-elle portée ni par ' + X(1) + ' ni par ' + Yv(1) + ' ? Est-elle quand même perpendiculaire à (OP) ?', 'Robot polaire : bloquez θ, puis λ. À quel terme de la vitesse correspond chaque mouvement ?', 'Chariot et pendule : pourquoi le terme en ' + X(0) + ' ne donne-t-il qu’une seule contribution ?', 'Éolienne : établissez ' + Zv(0) + ' ∧ ' + Yv(2) + ' à l’aide d’une figure géométrale avant de regarder la correction. Bloquez ensuite un mouvement sur deux.'],
+    defi: { q: 'Robot polaire : λ = 1,4 m, <span class="pt1">λ</span> = 0,5 m/s, <span class="pt1">θ</span> = 0,8 rad/s. Calculez la norme de la vitesse de P, puis l’angle entre cette vitesse et ' + X(1) + '.', a: 'Composantes : <span class="pt1">λ</span> = 0,5 m/s sur ' + X(1) + ' et λ <span class="pt1">θ</span> = 1,12 m/s sur ' + Yv(1) + '. Norme : √(0,5² + 1,12²) ≈ <b>1,23 m/s</b>. Angle : arctan(1,12/0,5) ≈ <b>66°</b>.' },
+    qcm: [qa('Quel terme de ' + vec('OP') + ' disparaît quand on le dérive dans 0 ?', ['L ' + X(1) + ', L constante', 'λ ' + X(0) + ', λ variable', 'H ' + Zv(0) + ', H constante', 'λ ' + X(1) + ', λ variable'], 2, 'Longueur constante et vecteur fixe dans 0 : c’est le seul cas où la dérivée est nulle.'),
+      qa('Le résultat d’une dérivation dans 0 :', ['est plus simple à lire si on le laisse dans les bases 1, 2…', 'doit être projeté dans la base 0', 'doit être projeté dans la base du dernier solide', 'n’a pas de sens hors de la base 0'], 0, 'La base d’expression est libre. Projeter trop tôt ajoute des sinus et des cosinus inutiles.'),
+      qa('Pour la pale 2 de l’éolienne, on dérive ' + Yv(2) + ' dans 0 avec :', [OM(2, 1), OM(1, 0), OM(1, 2), OM(2, 0) + ' = ' + OM(2, 1) + ' + ' + OM(1, 0)], 3, 'La base de dérivation est 0, et ' + Yv(2) + ' est lié à 2.'),
+      qa('Pour le chariot et le pendule, L ' + dv(Yv(2), 0) + ' vaut :', ['L <span class="pt1">θ</span> ' + X(2), '− L <span class="pt1">θ</span> ' + X(2), 'L <span class="pt1">θ</span> ' + Yv(2), '− L <span class="pt1">θ</span> ' + X(0)], 1, Zv(0) + ' ∧ ' + Yv(2) + ' = − ' + X(2) + '. Le signe − devant L dans ' + vec('OP') + ' donne ensuite + L <span class="pt1">θ</span> ' + X(2) + '.')] },
+  varignon: { title: 'Relation de Varignon', level: 'Niveau 2 · Analyser', time: '30 min', course: 'varignon',
+    goal: 'Passer de la vitesse d’un point à celle d’un autre point du même solide, dans le bon sens.',
+    steps: ['Choisissez « Translation ». Déplacez M : que constatez-vous ?', 'Choisissez « Rotation autour de A ». Où les vitesses sont-elles les plus grandes ? Quelle est leur direction par rapport à (AM) ?', 'Choisissez « Mouvement plan quelconque » et déplacez A sans toucher au reste. Pourquoi la flèche rouge en M ne change-t-elle pas ?', 'Affichez les projections sur (AM). Comparez-les pour plusieurs positions de M : c’est l’équiprojectivité.', 'Affichez l’erreur fréquente. Pour quelle position de M les deux résultats coïncident-ils ?', 'Choisissez « Roue qui roule sans glisser » et réalisez les trois défis. Comparez avec l’atelier <a href="https://siicpgeamansur.github.io/mecanique/rsg.html">Roulement sans glissement</a>.'],
+    defi: { q: 'Une roue de rayon R = 0,3 m roule sans glisser au sol à V = 6 m/s. À l’aide de Varignon, calculez la vitesse du point situé à l’avant, à la hauteur du centre.', a: 'Au contact I, ' + VV('I', 1, 0) + ' = ' + O0 + ', d’où |<span class="pt1">θ</span>| = V/R = 20 rad/s. Le point M est à la distance R du centre C : sa vitesse est la somme de V, horizontale, et de R|<span class="pt1">θ</span>| = V, verticale vers le bas. Norme : V√2 ≈ <b>8,5 m/s</b>.' },
+    qcm: [qa('La relation de Varignon s’écrit :', [VV('B', 1, 0) + ' = ' + VV('A', 1, 0) + ' + ' + vec('AB') + ' ∧ ' + OM(1, 0), VV('B', 1, 0) + ' = ' + VV('A', 1, 0) + ' + ' + OM(1, 0) + ' ∧ ' + vec('BA'), VV('B', 1, 0) + ' = ' + VV('A', 1, 0) + ' + ' + vec('BA') + ' ∧ ' + OM(1, 0), VV('B', 1, 0) + ' = ' + VV('A', 1, 0) + ' · ' + vec('BA')], 2, '« BABAR » : B = A + BA ∧ R. On peut aussi écrire ' + OM(1, 0) + ' ∧ ' + vec('AB') + '.'),
+      qa('Elle s’applique à deux points A et B :', ['du même solide, au même instant', 'quelconques', 'de deux solides en contact', 'fixes dans le bâti'], 0, 'C’est une propriété du champ des vitesses d’un solide indéformable.'),
+      qa('Deux points d’un solide ont la même vitesse :', ['s’ils sont à la même distance de O', 'toujours', 'jamais', 'si le solide est en translation, ou si (AB) est parallèle à ' + vec('Ω')], 3, 'Il faut que ' + vec('BA') + ' ∧ ' + vec('Ω') + ' soit nul.'),
+      qa('L’équiprojectivité signifie que :', ['les vitesses de A et B ont la même norme', 'les vitesses de A et B ont la même projection sur (AB)', 'les vitesses sont perpendiculaires à (AB)', 'le solide est en translation'], 1, 'La distance AB est constante : A et B ne peuvent ni se rapprocher ni s’éloigner.')] },
+  methodes: { title: 'Choisir sa méthode', level: 'Niveau 3 · Approfondir', time: '35 min', course: 'choisir',
+    goal: 'Mener un même calcul par trois chemins et choisir le plus court selon les données.',
+    steps: ['Bras à deux axes : déroulez la dérivation, puis Varignon. Comparez les étapes une à une.', 'Passez à la composition. Bloquez θ<sub>1</sub> : quelle vitesse observez-vous ? Bloquez ensuite θ<sub>2</sub>.', 'Pourquoi le terme L<sub>2</sub> <span class="pt1">θ</span><sub>1</sub> ' + Yv(2) + ' apparaît-il dans ' + VV('P', 1, 0) + ', alors que P n’appartient pas au bras 1 ?', 'Chariot et pendule : quelle méthode vous paraît la plus rapide ? Justifiez.', 'Éolienne : repérez dans chaque méthode le terme en cos α. À quel mouvement est-il dû ?', 'Répondez aux six situations en bas de l’atelier.'],
+    defi: { q: 'Bras à deux axes : quelle relation entre <span class="pt1">θ</span><sub>1</sub> et <span class="pt1">θ</span><sub>2</sub> maintient l’avant-bras 2 en translation par rapport au bâti ? Que vaut alors ' + VV('P', 2, 0) + ' ?', a: OM(2, 0) + ' = ' + O0 + ' impose <b><span class="pt1">θ</span><sub>2</sub> = − <span class="pt1">θ</span><sub>1</sub></b>. Tous les points de 2 ont alors la vitesse de A : ' + VV('P', 2, 0) + ' = L<sub>1</sub> <span class="pt1">θ</span><sub>1</sub> ' + Yv(1) + '. Testez-le avec les curseurs.' },
+    qcm: [qa('La composition des vitesses s’écrit :', [VV('P', 2, 0) + ' = ' + VV('P', 2, 1) + ' − ' + VV('P', 1, 0), VV('P', 2, 0) + ' = ' + VV('P', 2, 1) + ' + ' + VV('P', 1, 0), VV('P', 2, 0) + ' = ' + VV('P', 1, 2) + ' + ' + VV('P', 1, 0), VV('P', 2, 0) + ' = ' + VV('O', 2, 1) + ' + ' + VV('P', 1, 0)], 1, 'Même point partout, et le solide 1 s’intercale entre 2 et 0.'),
+      qa(VV('P', 1, 0) + ' désigne, pour P lié au solide 2 :', ['une vitesse qui n’existe pas', 'la vitesse de P quand 1 est bloqué', 'la vitesse qu’aurait P s’il était fixé au solide 1', 'la vitesse du point le plus proche de P sur 1'], 2, 'C’est la vitesse d’entraînement : on imagine le solide 1 prolongé jusqu’en P.'),
+      qa('Pour obtenir ' + VV('A', 2, 0) + ' au centre A de la pivot entre 1 et 2, on utilise :', [VV('A', 2, 1) + ' = ' + O0, OM(2, 1) + ' = ' + O0, VV('A', 1, 0) + ' = ' + O0, OM(1, 0) + ' = ' + O0], 0, 'La vitesse relative est nulle en tout point de l’axe de la pivot, donc ' + VV('A', 2, 0) + ' = ' + VV('A', 1, 0) + '.')] },
+  entrainement: { title: 'S’entraîner', level: 'Niveaux 1 à 3', time: '60 min', course: 'pieges',
+    goal: 'Établir seul la vitesse d’un point sur huit mécanismes, du plus simple au plus complexe.',
+    steps: ['Commencez par la table traçante et la barrière : une seule question sur deux a une réponse « oui ».', 'Levier coudé et bras télescopique : attention aux signes, faites le produit vectoriel à part.', 'Pont roulant et robot cylindrique : comptez le nombre de termes attendus avant de calculer.', 'Bras à trois axes : quel est le taux de rotation de chaque base <b>par rapport à 0</b> ?', 'Grue télescopique : dessinez les deux figures géométrales, puis exprimez ' + Zv(0) + ' ∧ ' + Yv(2) + '.', 'Reprenez un exercice réussi avec une autre méthode et vérifiez que le résultat est le même.'],
+    defi: { q: 'Grue télescopique : retrouvez le résultat par composition, avec un mouvement par liaison.', a: 'Sortie de la tige (3/2) : <span class="pt1">λ</span> ' + Yv(2) + '. Levage de la flèche (2/1) : ' + vec('PA') + ' ∧ <span class="pt1">α</span> ' + X(1) + ' = λ <span class="pt1">α</span> ' + Zv(2) + '. Rotation de la tourelle (1/0) : ' + vec('PO') + ' ∧ <span class="pt1">ψ</span> ' + Zv(0) + ' = − λ <span class="pt1">ψ</span> cos α ' + X(1) + '. La somme redonne la vitesse complète.' },
+    qcm: [qa('Combien de contributions donne au maximum un terme « longueur × vecteur unitaire » ?', ['une', 'trois', 'deux', 'cela dépend du nombre de solides'], 2, 'Une pour la longueur qui varie, une pour le vecteur qui tourne.'),
+      qa('Une réponse comme « L <span class="pt1">θ</span> » pour ' + VV('P', 1, 0) + ' est :', ['correcte', 'fausse : une vitesse est un vecteur', 'correcte si <span class="pt1">θ</span> &gt; 0', 'correcte si L est constante'], 1, 'Il manque le vecteur unitaire. « L <span class="pt1">θ</span> » peut être une composante ou, au signe près, une norme.')] }
+};
+/* ---- figures du cours ---- */
+const FIGS = {
+  rot: () => { const s = scene({ w: 460, h: 300, k: 175, ox: 130, oy: 240, label: 'Base tournante et dérivée de x1' }), b = rz(B0, 32 * D), O = [0, 0, 0]; s.begin(); s.base(O, B0, 0, 1.15); s.angle(O, B0.x, B0.y, 32 * D, .5, C.mu, 'θ'); s.arrow(O, b.y, C.s1, { s: 'y', i: 1, v: true }, 2); s.arrow(O, b.x, C.s1, { s: 'x', i: 1, v: true }, 3.2, null, [10, 8]); s.arrow(b.x, mul(b.y, .55), C.tot, 'dérivée de x₁', 3, null, [38, 8]); s.end(); return [s.el, 'La dérivée de x₁ dans la base 0 est portée par y₁ : elle lui est perpendiculaire et pointe dans le sens de la rotation.']; },
+  bour: () => { const s = scene({ w: 460, h: 300, k: 130, ox: 100, oy: 235, label: 'Décomposition de Bour' }), b = rz(B0, 25 * D), O = [0, 0, 0], U = mul(b.x, 1.5); s.begin(); s.base(O, B0, 0, .8); s.base(O, b, 1, .55); s.arrow(O, U, C.fg, null, 3); s.label(mul(U, .72), { s: 'U', v: true }, C.fg, 4, 20); const r = mul(b.x, .5), e = mul(b.y, .8); s.line([add(U, r), add(U, add(r, e)), add(U, e)], C.mu, 1, '3 4'); s.arrow(U, r, C.rel, 'dans 1', 3, null, [6, 8]); s.arrow(U, e, C.ent, { s: 'Ω', t: ' ∧ U', v: 1 }, 3); s.arrow(U, add(r, e), C.tot, 'dans 0', 3.4); s.end(); return [s.el, 'Orange : les composantes varient. Violet : la base tourne. Rouge : la somme, c’est-à-dire la dérivée vue de la base 0.']; },
+  var: () => { const s = scene({ w: 460, h: 300, k: 95, ox: 190, oy: 185, label: 'Relation de Varignon' }), A = [-1.1, -.5, 0], M = [.9, .2, 0], va = [.5, .5, 0], w = .4, e = cross(sub(A, M), [0, 0, w]); s.begin(); s.poly([[-1.6, -.9, 0], [.9, -.7, 0], [1.4, .3, 0], [.6, .75, 0], [-1.2, .3, 0]], C.s1, 'var(--s1)', 2.2, .08); s.line([A, M], C.fg, 1.4, '6 4'); s.arrow(A, va, C.rel, { s: 'V', t: '(A)', v: 1 }, 3); s.arrow(M, va, C.rel, null, 2); s.arrow(add(M, va), e, C.ent, null, 3); s.arrow(M, add(va, e), C.tot, { s: 'V', t: '(M)', v: 1 }, 3.4); s.dot(A, C.rel, 5); s.dot(M, C.pt, 5); s.label(A, 'A', C.rel, -14, 12); s.label(M, 'M', C.pt, 12, 14); s.end(); return [s.el, 'On reporte la vitesse de A au point M, puis on ajoute le terme de rotation, perpendiculaire à (AM).']; },
+  geo: () => { const s = scene({ w: 460, h: 270, k: 150, ox: 150, oy: 225, label: 'Figure géométrale de la rotation autour de x1' }), b = rz(B0, 35 * D), O = [0, 0, 0]; s.begin(); [[B0.x, 'y', 1, C.s1], [B0.y, 'z', 0, C.mu], [b.x, 'y', 2, C.s2], [b.y, 'z', 2, C.s2]].forEach(([v, n, i, c]) => s.arrow(O, mul(v, 1.15), c, { s: n, i, v: true }, 2.2)); s.angle(O, B0.x, B0.y, 35 * D, .55, C.mu, 'α'); s.angle(O, B0.y, mul(B0.x, -1), 35 * D, .55, C.mu, 'α'); s.dot(O, C.fg, 3.5); s.raw('<circle cx="150" cy="225" r="9" fill="none" style="stroke:var(--fg)" stroke-width="1.6"/>'); s.label(O, { s: 'x', i: 1, t: ' = x₂', v: 1 }, C.fg, 6, 24); s.end(); return [s.el, 'Figure géométrale de la rotation d’angle α autour de x₁ : y₂ = cos α y₁ + sin α z₀.']; }
+};
+const fig = n => '<div data-fig="' + n + '"></div>';
+const drawFigs = art => art.querySelectorAll('[data-fig]').forEach(e => { const [n, c] = FIGS[e.dataset.fig](); e.replaceWith(h('figure', { class: 'fig' }, n, h('figcaption', null, c))); });
+const retain = t => '<div class="retain"><b>À retenir.</b> ' + t + '</div>', F = t => '<div class="formula">' + t + '</div>', LK = (f, t) => '<a href="https://siicpgeamansur.github.io/mecanique/' + f + '">' + t + '</a>';
+const COURSE = [
+  { id: 'definition', t: 'Vitesse d’un point : la définition', h: '<p>La vitesse d’un point P lié à un solide 2, dans son mouvement par rapport au repère 0, est la dérivée par rapport au temps de son vecteur position, <b>calculée dans la base 0</b> :</p>' + F(VV('P', 2, 0) + ' = ' + dv(vec('OP'), 0)) + '<p>où O est un point <b>fixe dans 0</b>. Chaque élément de cette notation compte :</p><ul><li><b>P∈2</b> : le point est attaché au solide 2 (« lié à 2 ») ;</li><li><b>/0</b> : c’est le repère de l’observateur ;</li><li>l’indice 0 de la dérivée : c’est la base dans laquelle on considère les vecteurs comme fixes.</li></ul><h3>Dériver n’est pas projeter</h3><p>On dérive <b>par rapport à</b> une base, et on exprime le résultat <b>dans</b> la base de son choix. Ainsi, la vitesse d’une pale par rapport au bâti s’écrit L <span class="pt1">θ</span> ' + Yv(1) + ' : c’est bien une vitesse par rapport à 0, exprimée dans la base 1.</p>'
+    + retain('La base de dérivation est imposée par la question. La base d’expression est un choix : gardez celle qui donne l’écriture la plus courte.') + '<p>Pour réviser les bases et les figures géométrales : ' + LK('figures_geometrales.html', 'Bases et figures géométrales') + '. Pour les systèmes de coordonnées : ' + LK('coordonnees.html', 'Coordonnées d’un point') + '.</p>' },
+  { id: 'unitaire', t: 'Dériver un vecteur unitaire', h: '<p>Soit une base 1 en rotation d’angle θ autour de ' + Zv(0) + '. Dans la base 0 :</p>' + F(X(1) + ' = cos θ ' + X(0) + ' + sin θ ' + Yv(0)) + '<p>Les vecteurs ' + X(0) + ' et ' + Yv(0) + ' sont fixes dans 0. En dérivant :</p>' + F(dv(X(1), 0) + ' = <span class="pt1">θ</span> (− sin θ ' + X(0) + ' + cos θ ' + Yv(0) + ') = <span class="pt1">θ</span> ' + Yv(1)) + fig('rot') + '<p>Il est inutile de repasser chaque fois par les sinus et les cosinus. Le vecteur taux de rotation ' + OM(1, 0) + ' = <span class="pt1">θ</span> ' + Zv(0) + ' donne directement la dérivée de tout vecteur ' + vec('u') + ' <b>fixe dans la base 1</b> :</p>' + F(dv(vec('u'), 0) + ' = ' + OM(1, 0) + ' ∧ ' + vec('u'))
+    + '<div class="dwrap"><table class="dt"><thead><tr><th>Vecteur</th><th>Dérivée dans 0</th><th>Dérivée dans 1</th></tr></thead><tbody><tr><td>' + X(1) + '</td><td><span class="pt1">θ</span> ' + Zv(0) + ' ∧ ' + X(1) + ' = <span class="pt1">θ</span> ' + Yv(1) + '</td><td>' + O0 + '</td></tr><tr><td>' + Yv(1) + '</td><td><span class="pt1">θ</span> ' + Zv(0) + ' ∧ ' + Yv(1) + ' = − <span class="pt1">θ</span> ' + X(1) + '</td><td>' + O0 + '</td></tr><tr><td>' + Zv(1) + ' = ' + Zv(0) + '</td><td>' + O0 + '</td><td>' + O0 + '</td></tr></tbody></table></div>'
+    + retain('Un vecteur unitaire qui tourne a une dérivée perpendiculaire à lui-même. Sa norme vaut |<span class="pt1">θ</span>| lorsque le vecteur est perpendiculaire à l’axe de rotation.') },
+  { id: 'bour', t: 'Formule de Bour', h: '<p>Prenons un vecteur quelconque, écrit dans la base 1 : ' + vec('U') + ' = a ' + X(1) + ' + b ' + Yv(1) + ' + c ' + Zv(1) + '. En dérivant chaque produit dans la base 0 :</p>' + F(dv(vec('U'), 0) + ' = <span class="cr">ȧ ' + X(1) + ' + ḃ ' + Yv(1) + ' + ċ ' + Zv(1) + '</span> + <span class="ce">a ' + dv(X(1), 0) + ' + b ' + dv(Yv(1), 0) + ' + c ' + dv(Zv(1), 0) + '</span>') + '<p>Le premier groupe est la dérivée de ' + vec('U') + ' vue de la base 1. Dans le second, chaque dérivée vaut ' + OM(1, 0) + ' ∧ vecteur, ce qui donne la <b>formule de Bour</b>, ou formule de la base mobile :</p>' + F(dv(vec('U'), 0) + ' = <span class="cr">' + dv(vec('U'), 1) + '</span> + <span class="ce">' + OM(1, 0) + ' ∧ ' + vec('U') + '</span>') + fig('bour')
+    + '<h3>Trois conséquences</h3><ul><li>Si ' + vec('U') + ' est fixe dans 1, il reste ' + OM(1, 0) + ' ∧ ' + vec('U') + ' : c’est le cas des vecteurs unitaires.</li><li>Si 1 est en translation par rapport à 0, les deux dérivées sont égales.</li><li>La formule vaut pour tout vecteur : une position, une vitesse (pour calculer une accélération), un moment cinétique.</li></ul>' + retain('L’ordre des indices suit la question : on dérive dans 0 un vecteur connu dans 1, donc on utilise ' + OM(1, 0) + ' (« 1 par rapport à 0 »).') },
+  { id: 'derivation', t: 'Méthode 1 : dériver le vecteur position', h: '<ol><li>Choisissez un point O fixe dans 0 et écrivez ' + vec('OP') + ' avec la relation de Chasles, en suivant les solides.</li><li>Gardez chaque vecteur dans <b>sa</b> base, sans projeter.</li><li>Pour chaque terme, posez les deux questions : la longueur varie-t-elle ? le vecteur tourne-t-il par rapport à 0 ?</li><li>Additionnez.</li></ol><div class="dwrap"><table class="dt"><thead><tr><th>Terme</th><th>Longueur</th><th>Vecteur dans 0</th><th>Dérivée dans 0</th></tr></thead><tbody><tr><td>H ' + Zv(0) + '</td><td>constante</td><td>fixe</td><td>' + O0 + '</td></tr><tr><td>λ ' + X(0) + '</td><td>variable</td><td>fixe</td><td><span class="pt1">λ</span> ' + X(0) + '</td></tr><tr><td>L ' + X(1) + '</td><td>constante</td><td>tourne</td><td>L <span class="pt1">θ</span> ' + Yv(1) + '</td></tr><tr><td>λ ' + X(1) + '</td><td>variable</td><td>tourne</td><td><span class="pt1">λ</span> ' + X(1) + ' + λ <span class="pt1">θ</span> ' + Yv(1) + '</td></tr></tbody></table></div><h3>Exemple : bras à deux axes</h3><p>' + vec('OP') + ' = L<sub>1</sub> ' + X(1) + ' + L<sub>2</sub> ' + X(2) + ', avec θ<sub>1</sub> = (' + X(0) + ', ' + X(1) + ') et θ<sub>2</sub> = (' + X(1) + ', ' + X(2) + '). Comme ' + OM(2, 0) + ' = ' + OM(2, 1) + ' + ' + OM(1, 0) + ' = (<span class="pt1">θ</span><sub>1</sub> + <span class="pt1">θ</span><sub>2</sub>) ' + Zv(0) + ' :</p>' + F(VV('P', 2, 0) + ' = L<sub>1</sub> <span class="pt1">θ</span><sub>1</sub> ' + Yv(1) + ' + L<sub>2</sub> (<span class="pt1">θ</span><sub>1</sub> + <span class="pt1">θ</span><sub>2</sub>) ' + Yv(2))
+    + '<h3>Exemple en 3D : éolienne</h3><p>Le vecteur ' + Yv(2) + ' tourne à la fois avec la nacelle et avec le rotor : ' + OM(2, 0) + ' = <span class="pt1">ψ</span> ' + Zv(0) + ' + <span class="pt1">α</span> ' + X(1) + '. Pour calculer ' + Zv(0) + ' ∧ ' + Yv(2) + ', on lit la figure géométrale :</p>' + fig('geo') + F(Zv(0) + ' ∧ ' + Yv(2) + ' = ' + Zv(0) + ' ∧ (cos α ' + Yv(1) + ' + sin α ' + Zv(0) + ') = − cos α ' + X(1)) + retain('Deux questions par terme : longueur variable ? vecteur tournant ? Deux « non » donnent zéro, deux « oui » donnent deux contributions.') },
+  { id: 'varignon', t: 'Méthode 2 : relation de Varignon', h: '<p>A et B sont deux points liés au même solide 1. Le vecteur ' + vec('AB') + ' est donc fixe dans la base 1, et la formule de Bour donne :</p>' + F(dv(vec('AB'), 0) + ' = ' + O0 + ' + ' + OM(1, 0) + ' ∧ ' + vec('AB')) + '<p>Or ' + vec('AB') + ' = ' + vec('OB') + ' − ' + vec('OA') + ', donc cette dérivée est la différence des deux vitesses. On obtient la relation de changement de point, souvent appelée relation de Varignon :</p>' + F(VV('B', 1, 0) + ' = ' + VV('A', 1, 0) + ' + ' + vec('BA') + ' ∧ ' + OM(1, 0)) + '<p>Moyen mnémotechnique : <b>BABAR</b>, pour B = A + BA ∧ R, où R est la résultante du torseur cinématique, c’est-à-dire ' + OM(1, 0) + '.</p>' + fig('var')
+    + '<h3>Bien choisir le point de départ</h3><p>On part d’un point dont la vitesse est connue, de préférence nulle : un point de l’axe d’une pivot fixe, le centre d’une rotule, un point de contact sans glissement avec le bâti.</p><h3>Le torseur cinématique</h3><p>Cette relation montre que les vitesses d’un solide forment le champ des moments d’un torseur, dont la résultante est ' + OM(1, 0) + '. Pour explorer ce champ en 3D : ' + LK('champ_vectoriel.html', 'Champ vectoriel d’un torseur') + '.</p><h3>Équiprojectivité</h3><p>En multipliant scalairement par ' + vec('AB') + ', le produit vectoriel disparaît : ' + VV('B', 1, 0) + ' · ' + vec('AB') + ' = ' + VV('A', 1, 0) + ' · ' + vec('AB') + '.</p>' + retain('Même solide, même instant, et le bras de levier part du point cherché : ' + vec('BA') + ' ∧ ' + vec('Ω') + ' = ' + vec('Ω') + ' ∧ ' + vec('AB') + '.') },
+  { id: 'composition', t: 'Méthode 3 : composition des vitesses', h: '<p>Quand plusieurs solides s’enchaînent, on additionne un mouvement par liaison :</p>' + F(VV('P', 2, 0) + ' = <span class="cr">' + VV('P', 2, 1) + '</span> + <span class="ce">' + VV('P', 1, 0) + '</span>') + '<ul><li><span class="cr">Vitesse relative</span> ' + VV('P', 2, 1) + ' : on imagine le solide 1 immobile.</li><li><span class="ce">Vitesse d’entraînement</span> ' + VV('P', 1, 0) + ' : on imagine P soudé au solide 1. P n’a pas besoin d’appartenir matériellement à 1.</li></ul><p>Cette relation vient elle aussi de la formule de Bour, appliquée à ' + vec('AP') + ' avec A lié à 1. Les taux de rotation se composent de la même façon :</p>' + F(OM(2, 0) + ' = ' + OM(2, 1) + ' + ' + OM(1, 0)) + '<p>Autre écriture utile : ' + VV('P', 1, 0) + ' = − ' + VV('P', 0, 1) + '.</p>' + retain('Le même point P figure dans les trois termes. On ne compose jamais des vitesses prises en des points différents.') },
+  { id: 'choisir', t: 'Quelle méthode choisir ?', h: '<div class="dwrap"><table class="dt"><thead><tr><th>Situation</th><th>Méthode conseillée</th></tr></thead><tbody><tr><td>' + vec('OP') + ' s’écrit simplement, P est lié au dernier solide</td><td>Dérivation</td></tr><tr><td>Solide en rotation autour d’un axe fixe</td><td>Varignon depuis un point de l’axe</td></tr><tr><td>La vitesse d’un autre point du solide est connue</td><td>Varignon</td></tr><tr><td>Mouvements enchaînés, un par liaison</td><td>Composition, puis Varignon dans chaque mouvement</td></tr><tr><td>Vitesse de glissement en un point de contact</td><td>Composition et Varignon, <b>jamais</b> la dérivation directe</td></tr></tbody></table></div><h3>Pourquoi se méfier au point de contact ?</h3><p>Une roue 1, de centre C, roule sans glisser sur le sol 0. Le point géométrique de contact I avance avec la roue : la dérivée de ' + vec('OI') + ' dans 0 vaut donc la vitesse d’avance, qui n’est pas nulle. Pourtant ' + VV('I', 1, 0) + ' = ' + O0 + ', car le point de la roue qui touche le sol à cet instant est immobile.</p>' + F('point de contact géométrique : ' + dv(vec('OI'), 0) + ' ≠ ' + VV('I', 1, 0)) + '<p>La dérivation du vecteur position donne la vitesse du point que l’on suit. Elle n’est égale à ' + VV('P', 1, 0) + ' que si P reste <b>le même point du solide 1</b>. Voir ' + LK('rsg.html', 'Roulement sans glissement') + '.</p>' + retain('Avant de dériver, vérifiez que le point est lié au solide. Sinon, passez par Varignon.') },
+  { id: 'pieges', t: 'Les erreurs fréquentes', h: '<div class="dwrap"><table class="dt"><thead><tr><th>Erreur</th><th>Correction</th></tr></thead><tbody><tr><td>« ' + X(1) + ' est unitaire, donc sa dérivée est nulle »</td><td>Sa norme est constante, mais sa direction change dans 0.</td></tr><tr><td>Utiliser ' + OM(2, 1) + ' pour dériver ' + X(2) + ' dans 0</td><td>Il faut ' + OM(2, 0) + '.</td></tr><tr><td>Écrire ' + vec('AB') + ' ∧ ' + vec('Ω') + ' dans Varignon</td><td>' + vec('BA') + ' ∧ ' + vec('Ω') + ' pour obtenir la vitesse de B.</td></tr><tr><td>Oublier un des deux termes de λ ' + X(1) + '</td><td><span class="pt1">λ</span> ' + X(1) + ' + λ <span class="pt1">θ</span> ' + Yv(1) + '.</td></tr><tr><td>Tout projeter dans la base 0 avant de dériver</td><td>Garder chaque vecteur dans sa base.</td></tr><tr><td>Donner une vitesse sans vecteur unitaire</td><td>Une vitesse est un vecteur : coefficient <b>et</b> direction.</td></tr><tr><td>Écrire « rotation autour de ' + Zv(0) + ' » pour un axe</td><td>Un axe a un point et un vecteur : (O, ' + Zv(0) + ').</td></tr></tbody></table></div><h3>Trois contrôles rapides</h3><ul><li><b>Homogénéité</b> : chaque terme est en m/s, donc « longueur × rad/s » ou « dérivée d’une longueur ».</li><li><b>Cas particulier</b> : bloquez un mouvement par la pensée. Le résultat restant est-il évident ?</li><li><b>Direction</b> : la vitesse d’un point lié au solide est tangente à sa trajectoire.</li></ul>' },
+  { id: 'acceleration', t: 'Pour aller plus loin : l’accélération', h: '<p>On dérive une seconde fois, toujours dans la base 0 :</p>' + F(vec('Γ') + '(P∈2/0) = ' + dv(VV('P', 2, 0), 0)) + '<p>Les deux mêmes questions s’appliquent, mais les coefficients contiennent maintenant des produits. Pour le robot polaire, ' + VV('P', 2, 0) + ' = <span class="pt1">λ</span> ' + X(1) + ' + λ <span class="pt1">θ</span> ' + Yv(1) + ' :</p>' + F(vec('Γ') + '(P∈2/0) = (<span class="pt2">λ</span> − λ <span class="pt1">θ</span>²) ' + X(1) + ' + (λ <span class="pt2">θ</span> + 2 <span class="pt1">λ</span> <span class="pt1">θ</span>) ' + Yv(1)) + '<p>Le terme − λ <span class="pt1">θ</span>² ' + X(1) + ' est l’accélération centripète, et 2 <span class="pt1">λ</span> <span class="pt1">θ</span> ' + Yv(1) + ' l’accélération de Coriolis.</p>' + retain('La relation de Varignon ne s’applique <b>pas</b> aux accélérations : leur champ n’est pas celui d’un torseur. Pour une accélération, on dérive le vecteur vitesse.') }
+];
+COURSE.forEach(s => { s.after = drawFigs; });
+const QUIZ = [
+  qa('La vitesse ' + VV('P', 2, 0) + ' est la dérivée de ' + vec('OP') + ' :', ['par rapport à la base 0, avec O fixe dans 0', 'par rapport à la base 2, avec O fixe dans 0', 'par rapport à la base 0, avec O fixe dans 2', 'par rapport à une base quelconque'], 0, 'L’observateur est lié à 0 : l’origine et la base de dérivation aussi.', 'Définition'),
+  qa('Une vitesse par rapport à 0 peut-elle être exprimée dans la base 1 ?', ['Non, jamais', 'Oui, la base d’expression est libre', 'Seulement si 1 est en translation', 'Seulement si elle est constante'], 1, 'Dériver par rapport à une base et exprimer dans une base sont deux choix indépendants.', 'Définition'),
+  qa('Un vecteur ' + vec('u') + ' est fixe dans la base 1. Sa dérivée dans la base 0 vaut :', [O0, vec('u') + ' ∧ ' + OM(1, 0), OM(0, 1) + ' ∧ ' + vec('u'), OM(1, 0) + ' ∧ ' + vec('u')], 3, 'C’est la formule de Bour avec une dérivée nulle dans 1.', 'Vecteurs'),
+  qa('Avec ' + OM(2, 1) + ' = <span class="pt1">α</span> ' + X(1) + ' et ' + X(2) + ' = ' + X(1) + ', la dérivée de ' + Yv(2) + ' dans la base 1 est :', ['<span class="pt1">α</span> ' + Zv(2), '− <span class="pt1">α</span> ' + Zv(2), '<span class="pt1">α</span> ' + X(2), '<span class="pt1">α</span> ' + Yv(1)], 0, X(2) + ' ∧ ' + Yv(2) + ' = ' + Zv(2) + '.', 'Vecteurs'),
+  qa('Et celle de ' + Zv(2) + ' dans la base 1 :', ['<span class="pt1">α</span> ' + Yv(2), O0, '− <span class="pt1">α</span> ' + Yv(2), '<span class="pt1">α</span> ' + X(1)], 2, X(2) + ' ∧ ' + Zv(2) + ' = − ' + Yv(2) + '.', 'Vecteurs'),
+  qa('Le produit ' + vec('y') + ' ∧ ' + vec('x') + ' vaut, dans une base orthonormée directe :', [vec('z'), '− ' + vec('z'), O0, '1'], 1, 'On remonte la roue x → y → z à contresens.', 'Vecteurs'),
+  qa('La formule de Bour sert à :', ['changer de point sur un solide', 'projeter un vecteur dans une autre base', 'additionner des vitesses', 'changer de base de dérivation'], 3, 'Elle relie les dérivées d’un même vecteur par rapport à deux bases.', 'Bour'),
+  qa('La base 1 est en translation par rapport à 0. Alors :', ['les dérivées de tout vecteur dans 0 et dans 1 sont égales', 'toutes les dérivées dans 0 sont nulles', 'on ne peut pas appliquer Bour', 'les dérivées sont opposées'], 0, OM(1, 0) + ' = ' + O0 + '.', 'Bour'),
+  qa('Un robot polaire vérifie λ = 2 m, <span class="pt1">λ</span> = 0 et <span class="pt1">θ</span> = 3 rad/s. La vitesse de P vaut :', ['3 ' + Yv(1) + ' m/s', '6 ' + X(1) + ' m/s', '6 ' + Yv(1) + ' m/s', '1,5 ' + Yv(1) + ' m/s'], 2, '<span class="pt1">λ</span> ' + X(1) + ' + λ <span class="pt1">θ</span> ' + Yv(1) + ' = 0 + 6 ' + Yv(1) + '.', 'Dérivation'),
+  qa(vec('OP') + ' = a ' + X(1) + ' − b ' + Yv(1) + ', a et b constants. La vitesse vaut :', ['a <span class="pt1">θ</span> ' + Yv(1) + ' − b <span class="pt1">θ</span> ' + X(1), 'a <span class="pt1">θ</span> ' + Yv(1) + ' + b <span class="pt1">θ</span> ' + X(1), '(a − b) <span class="pt1">θ</span> ' + Yv(1), O0], 1, '− b · (− <span class="pt1">θ</span> ' + X(1) + ') = + b <span class="pt1">θ</span> ' + X(1) + '.', 'Dérivation'),
+  qa('Dans ' + vec('OP') + ' = z ' + Zv(0) + ' + r ' + X(1) + ', avec z et r variables et <span class="pt1">θ</span> ≠ 0, combien de termes contient la vitesse ?', ['un', 'deux', 'quatre', 'trois'], 3, 'ż ' + Zv(0) + ', ṙ ' + X(1) + ' et r <span class="pt1">θ</span> ' + Yv(1) + '.', 'Dérivation'),
+  qa('Bras à deux axes, angles relatifs. ' + OM(2, 0) + ' vaut :', ['(<span class="pt1">θ</span><sub>1</sub> + <span class="pt1">θ</span><sub>2</sub>) ' + Zv(0), '<span class="pt1">θ</span><sub>2</sub> ' + Zv(0), '(<span class="pt1">θ</span><sub>1</sub> − <span class="pt1">θ</span><sub>2</sub>) ' + Zv(0), '<span class="pt1">θ</span><sub>1</sub> <span class="pt1">θ</span><sub>2</sub> ' + Zv(0)], 0, 'Composition des taux de rotation : 2/0 = 2/1 + 1/0.', 'Composition'),
+  qa('Un disque de rayon R tourne autour de son axe fixe (O, ' + Zv(0) + '). Un point de sa périphérie a une vitesse de norme :', ['|<span class="pt1">θ</span>|/R', 'R² |<span class="pt1">θ</span>|', 'R |<span class="pt1">θ</span>|', 'nulle'], 2, 'Varignon depuis O : ' + vec('PO') + ' ∧ <span class="pt1">θ</span> ' + Zv(0) + ', avec OP = R.', 'Varignon'),
+  qa('Pour calculer ' + VV('B', 1, 0) + ' à partir de A, le bras de levier est :', [vec('AB') + ', placé à gauche de ∧ ' + vec('Ω'), vec('BA') + ', placé à gauche de ∧ ' + vec('Ω'), vec('OB') + ', placé à gauche de ∧ ' + vec('Ω'), vec('OA') + ', placé à droite de ' + vec('Ω') + ' ∧'], 1, 'B = A + BA ∧ R.', 'Varignon'),
+  qa('Une tige AB de longueur constante glisse contre un mur. Si la vitesse de A est portée par (AB), de norme v, alors la vitesse de B :', ['est nulle', 'est perpendiculaire à (AB)', 'a pour projection v sur (AB)', 'est égale à celle de A'], 2, 'Équiprojectivité : les projections sur (AB) sont égales, sans rien dire de la composante perpendiculaire.', 'Varignon'),
+  qa('Peut-on relier par Varignon la vitesse d’un point A du solide 1 à celle d’un point B du solide 2 ?', ['Oui, s’ils sont en contact', 'Oui, avec ' + OM(2, 1), 'Oui, s’ils sont proches', 'Non, pas directement'], 3, 'Varignon concerne un seul solide. On passe d’abord par un point commun, comme le centre d’une pivot.', 'Varignon'),
+  qa('La vitesse d’entraînement ' + VV('P', 1, 0) + ' s’obtient en imaginant :', ['P soudé au solide 1', 'le solide 1 immobile', 'le solide 2 supprimé', 'P confondu avec O'], 0, 'On prolonge le solide 1 jusqu’en P.', 'Composition'),
+  qa('Quelle égalité est fausse en général ?', [VV('P', 1, 0) + ' = − ' + VV('P', 0, 1), OM(1, 0) + ' = − ' + OM(0, 1), VV('P', 2, 0) + ' = ' + VV('A', 2, 1) + ' + ' + VV('P', 1, 0), VV('P', 2, 0) + ' = ' + VV('P', 2, 1) + ' + ' + VV('P', 1, 0)], 2, 'On ne compose pas des vitesses prises en deux points différents.', 'Composition'),
+  qa('Une roue 1 roule sans glisser sur le sol 0, en contact en I. Pourquoi ne pas dériver ' + vec('OI') + ' pour trouver ' + VV('I', 1, 0) + ' ?', ['Parce que I n’a pas de vitesse', 'Parce que I n’est pas un point fixe de la roue : il change à chaque instant', 'Parce que ' + vec('OI') + ' est constant', 'Parce que la roue est en translation'], 1, 'Le point géométrique de contact avance, alors que le point matériel de la roue au contact a une vitesse nulle.', 'Méthode'),
+  qa('Un point A a une vitesse connue et ' + OM(1, 0) + ' est donné. La méthode la plus directe pour la vitesse d’un point B du solide 1 est :', ['écrire ' + vec('OB') + ' et le dériver', 'la composition des vitesses', 'projeter ' + VV('A', 1, 0) + ' sur (AB)', 'la relation de Varignon'], 3, 'Toutes ses données sont réunies.', 'Méthode'),
+  qa('Un élève trouve ' + VV('P', 2, 0) + ' = <span class="pt1">λ</span> ' + X(1) + ' + λ ' + Yv(1) + '. Comment voir l’erreur sans refaire le calcul ?', ['Le second terme est en mètres, pas en m/s', 'Il faut la base 0', 'Il manque un sinus', 'Il n’y a pas d’erreur'], 0, 'Homogénéité : λ doit être multiplié par <span class="pt1">θ</span>.', 'Méthode'),
+  qa('Grue : ' + OM(2, 0) + ' = <span class="pt1">ψ</span> ' + Zv(0) + ' + <span class="pt1">α</span> ' + X(1) + ' et ' + Yv(2) + ' = cos α ' + Yv(1) + ' + sin α ' + Zv(0) + '. Alors ' + Zv(0) + ' ∧ ' + Yv(2) + ' vaut :', ['cos α ' + X(1), '− sin α ' + X(1), '− cos α ' + X(1), X(2)], 2, Zv(0) + ' ∧ ' + Yv(1) + ' = − ' + X(1) + ' et ' + Zv(0) + ' ∧ ' + Zv(0) + ' = ' + O0 + '.', 'Vecteurs')
+];
+
+/* ===================== CHARTE COMMUNE SII — moteur des pages =====================
+   La page définit PAGE, WORKSHOPS, ACT, COURSE et QUIZ ; ce moteur gère le bandeau
+   (Catalogue, Activité, Cours, Quiz, Aide, thème), les ateliers, le panneau Activité,
+   la vue Cours et la vue Quiz. */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  kids.flat(Infinity).forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+function isSmall() { try { return window.matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, 2200); }
+
+/* ---- thème clair / sombre (choix mémorisé pour tout le site) ---- */
+const THEME_KEY = 'sii-theme';
+function themeCur() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+function themeSet(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* stockage indisponible */ }
+  const b = $('#bTheme');
+  if (b) { b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); b.title = t === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'; }
+  window.dispatchEvent(new Event('themechange'));
+}
+
+/* ---- ateliers ---- */
+const UI = { cur: WORKSHOPS[0].id };
+const AS = { key: WORKSHOPS[0].id, tab: 'steps', open: false, st: lsGet(PAGE.key + '-act', {}), arm: null };
+const CS = { open: false, id: COURSE[0].id };
+const QS = { open: false, st: lsGet(PAGE.key + '-quiz', { a: {}, checked: false, shown: false }) };
+/* éléments persistants (.keep) : remis de côté dans #hold avant de vider un conteneur, jamais détruits */
+function stash(box) { box.querySelectorAll('.keep').forEach(k => $('#hold').append(k)); }
+function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
+function renderSeg() {
+  const seg = $('#wsSeg'); seg.innerHTML = '';
+  WORKSHOPS.forEach((w, i) => seg.append(h('button', { type: 'button', role: 'tab', 'aria-pressed': w.id === UI.cur ? 'true' : 'false', 'aria-selected': w.id === UI.cur ? 'true' : 'false', onclick: () => gotoWs(w.id) }, (i + 1) + '. ' + w.title)));
+  const on = seg.querySelector('[aria-pressed="true"]'); if (on) seg.scrollLeft = on.offsetLeft - seg.offsetLeft - 20;
+}
+function mountWs() {
+  const w = wsById(UI.cur), root = $('#ws');
+  $('#hint').textContent = w.hint;
+  stash(root);
+  root.innerHTML = '';
+  w.mount(root);
+  const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
+}
+function gotoWs(id) {
+  const old = wsById(UI.cur); if (old.leave) old.leave();
+  closeViews();
+  UI.cur = id; AS.key = id; AS.tab = 'steps';
+  renderSeg(); mountWs(); renderAct();
+}
+/* une seule vue plein écran à la fois : Cours ou Quiz */
+function closeViews() { if (CS.open) { CS.open = false; renderCourse(); } if (QS.open) { QS.open = false; renderQuiz(); } }
+
+/* ---- QCM partagé (Activité et Quiz) ---- */
+function qcmBlock(list, s, save, rerender, tags) {
+  const frag = h('div'), show = s.checked || s.shown, n = list.length;
+  list.forEach((q, i) => {
+    const fs = h('fieldset', { class: 'q' }, h('legend', null, (i + 1) + '. ', h('span', { html: q.q }), tags && q.c ? h('span', { class: 'qtag' }, q.c) : null));
+    q.o.forEach((o, j) => {
+      const good = show && j === q.a, bad = s.checked && !s.shown && s.a[i] === j && j !== q.a;
+      const inp = h('input', { type: 'radio', name: (tags ? 'qz' : 'qa') + i, checked: show && s.shown ? j === q.a : s.a[i] === j, disabled: show });
+      inp.addEventListener('change', () => { s.a[i] = j; save(); rerender(); });
+      fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+    });
+    if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why', html: (miss ? 'Sans réponse. ' : '') + q.w })); }
+    frag.append(fs);
+  });
+  const done = Object.keys(s.a).length, score = list.filter((q, i) => s.a[i] === q.a).length;
+  frag.append(h('p', { class: 'small' }, s.shown ? 'Réponses affichées.' : s.checked ? '' : done + ' réponse(s) sur ' + n + '.'));
+  if (s.checked && !s.shown) frag.append(h('p', { class: 'score' }, 'Score : ' + score + ' / ' + n));
+  const row = h('div', { class: 'files' });
+  if (!show) row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => { s.checked = true; save(); rerender(); } }, 'Corriger'));
+  row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; save(); rerender(); } }, 'Afficher les réponses'));
+  if (show) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.a = {}; s.checked = false; s.shown = false; save(); rerender(); } }, 'Recommencer'));
+  frag.append(row);
+  return frag;
+}
+
+/* ---- panneau Activité ---- */
+function actSave() { lsSet(PAGE.key + '-act', AS.st); }
+function actState() { return AS.st[AS.key] || (AS.st[AS.key] = { a: {}, checked: false, shown: false }); }
+function renderAct() {
+  const box = $('#act'), btn = $('#bAct');
+  btn.setAttribute('aria-pressed', AS.open ? 'true' : 'false'); btn.classList.toggle('pri', AS.open);
+  box.hidden = !AS.open;
+  if (!AS.open) { box.innerHTML = ''; return; }
+  const oldB = box.querySelector('.pbody'), tag = AS.key + '|' + AS.tab, keep = oldB && box.dataset.k === tag ? oldB.scrollTop : 0;
+  box.dataset.k = tag; box.innerHTML = '';
+  const a = ACT[AS.key];
+  const close = h('button', { class: 'btn sm', type: 'button', onclick: () => { AS.open = false; renderAct(); } }, 'Fermer');
+  box.append(h('div', { class: 'phead' }, h('b', null, 'Activité'), h('span', { class: 'sub' }, a.title), close));
+  box.append(h('div', { class: 'tabs', role: 'tablist' },
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'steps' ? 'true' : 'false', onclick: () => { AS.tab = 'steps'; renderAct(); } }, 'Consignes'),
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'qcm' ? 'true' : 'false', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Questions (' + a.qcm.length + ')')));
+  const body = h('div', { class: 'pbody' });
+  if (AS.tab === 'steps') {
+    body.append(h('p', { class: 'small' }, a.level + ' · environ ' + a.time), h('div', { class: 'goal' }, h('b', null, 'Objectif. '), h('span', { html: a.goal })));
+    body.append(h('ol', { class: 'steps' }, a.steps.map(s => h('li', { html: s }))));
+    if (a.defi) body.append(h('div', { class: 'defi' }, h('b', null, 'Défi'), h('p', { html: a.defi.q }), h('details', null, h('summary', null, 'Voir la réponse'), h('p', { html: a.defi.a }))));
+    if (a.course) body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => openCourse(a.course) }, 'Voir le cours : ' + courseSection(a.course).t)));
+    body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: ev => {
+      const b = ev.currentTarget;
+      if (!AS.arm) { b.textContent = 'Confirmer ? Les réglages seront effacés'; AS.arm = setTimeout(() => { b.textContent = 'Recommencer l’atelier'; AS.arm = null; }, 3500); return; }
+      clearTimeout(AS.arm); AS.arm = null; const w = wsById(UI.cur); if (w.reset) w.reset(); mountWs(); renderAct(); } }, 'Recommencer l’atelier')));
+    body.append(h('p', null, h('button', { class: 'btn pri', type: 'button', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Passer aux questions')));
+  } else body.append(qcmBlock(a.qcm, actState(), actSave, renderAct, false));
+  box.append(body); body.scrollTop = keep;
+}
+
+/* ---- vue Cours ---- */
+function courseSection(id) { return COURSE.find(s => s.id === id) || COURSE[0]; }
+function renderCourse() {
+  const box = $('#course'), btn = $('#bCourse');
+  btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
+  box.hidden = !CS.open; syncWork();
+  stash(box);
+  if (!CS.open) { box.innerHTML = ''; return; }
+  box.innerHTML = '';
+  const cur = courseSection(CS.id), idx = COURSE.indexOf(cur), go = id => { CS.id = id; renderCourse(); };
+  const nav = h('nav', { class: 'ctoc', 'aria-label': 'Sommaire du cours' }, COURSE.map((s, i) => h('button', { type: 'button', class: s.id === cur.id ? 'on' : '', 'aria-current': s.id === cur.id ? 'true' : 'false', onclick: () => go(s.id) }, (i + 1) + '. ' + s.t)));
+  const sel = h('select', { class: 'ctoc-sel', 'aria-label': 'Choisir une section', onchange: e => go(e.target.value) }, COURSE.map((s, i) => h('option', { value: s.id, selected: s.id === cur.id }, (i + 1) + '. ' + s.t)));
+  const art = h('article', { class: 'cbody' });
+  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { html: cur.h || '' }));
+  if (cur.keep) art.append($('#hold ' + cur.keep));   /* section interactive conservée telle quelle */
+  art.append(h('div', { class: 'cpn' },
+    idx > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => go(COURSE[idx - 1].id) }, '← ' + COURSE[idx - 1].t) : h('span'),
+    idx < COURSE.length - 1 ? h('button', { class: 'btn pri', type: 'button', onclick: () => go(COURSE[idx + 1].id) }, COURSE[idx + 1].t + ' →') : h('span')));
+  box.append(h('div', { class: 'ctop' }, h('b', null, PAGE.courseTitle), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { CS.open = false; renderCourse(); } }, 'Retour à l’atelier')),
+    sel, h('div', { class: 'cwrap' }, nav, art));
+  if (cur.after) cur.after(art);
+}
+function openCourse(id) { if (QS.open) { QS.open = false; renderQuiz(); } if (id) CS.id = id; CS.open = true; renderCourse(); }
+
+/* ---- vue Quiz (QCM de synthèse de la page) ---- */
+function quizSave() { lsSet(PAGE.key + '-quiz', QS.st); }
+function renderQuiz() {
+  const box = $('#quiz'), btn = $('#bQuiz');
+  btn.setAttribute('aria-pressed', QS.open ? 'true' : 'false'); btn.classList.toggle('pri', QS.open);
+  box.hidden = !QS.open; syncWork();
+  if (!QS.open) { box.innerHTML = ''; return; }
+  const keep = box.querySelector('.qwrap') ? box.querySelector('.qwrap').scrollTop : 0;
+  box.innerHTML = '';
+  const body = h('div', { class: 'qbody' }, h('p', { class: 'ckick' }, 'Quiz de synthèse · ' + QUIZ.length + ' questions'), h('h2', null, PAGE.quizTitle || 'Quiz'),
+    PAGE.quizIntro ? h('p', { class: 'small', html: PAGE.quizIntro }) : null);
+  body.append(qcmBlock(QUIZ, QS.st, quizSave, renderQuiz, true));
+  const wrap = h('div', { class: 'qwrap' }, body);
+  box.append(h('div', { class: 'ctop' }, h('b', null, 'Quiz'), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { QS.open = false; renderQuiz(); } }, 'Retour à l’atelier')), wrap);
+  wrap.scrollTop = keep;
+}
+function syncWork() {
+  const full = CS.open || QS.open;
+  $('#work').hidden = full; $('#modes').hidden = full;
+  if (!full) { const w = wsById(UI.cur); if (w.show) w.show(); }
+}
+
+/* ---- aide ---- */
+function closeDlg() { $('#dlg').hidden = true; $('#dlg').innerHTML = ''; }
+function openDlg(title, body) {
+  const d = $('#dlg'); d.innerHTML = ''; d.hidden = false;
+  d.append(h('div', { class: 'dlgbox', role: 'dialog', 'aria-label': title }, h('header', null, h('b', null, title), h('button', { class: 'btn sm', type: 'button', onclick: closeDlg }, 'Fermer')), h('div', { class: 'dbody' }, body)));
+  d.onclick = ev => { if (ev.target === d) closeDlg(); };
+}
+const HELP_COMMON = '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre sous le titre.</li>'
+  + '<li><b>Activité</b> : consignes guidées, un défi et quelques questions corrigées pour l’atelier en cours.</li>'
+  + '<li><b>Cours</b> : le cours complet, section par section.</li>'
+  + '<li><b>Quiz</b> : un QCM de synthèse sur toute la page, avec correction.</li>'
+  + '<li>Le bouton ☾ / ☀ bascule entre thème clair et thème sombre ; <b>← Catalogue</b> ramène à la liste de toutes les pages.</li></ul>'
+  + '<h3>Vos données</h3><p>Vos réponses et le thème choisi sont mémorisés dans ce navigateur uniquement.</p>';
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
+$('#bAct').addEventListener('click', () => { closeViews(); AS.open = !AS.open; renderAct(); });
+$('#bCourse').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } else openCourse(); });
+$('#bQuiz').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } QS.open = !QS.open; renderQuiz(); });
+$('#bHelp').addEventListener('click', () => openDlg('Aide', h('div', { html: PAGE.help + HELP_COMMON })));
+$('#bTheme').addEventListener('click', () => themeSet(themeCur() === 'dark' ? 'light' : 'dark'));
+(function init() { themeSet(themeCur()); AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); renderQuiz(); })();
+/* lien direct vers un atelier : …/vitesse_point.html#varignon */
+function fromHash() { const id = location.hash.slice(1); if (id === 'cours') openCourse(); else if (id && WORKSHOPS.some(w => w.id === id)) gotoWs(id); }
+window.addEventListener('hashchange', fromHash); fromHash();
+
+</script>
+</body>
+</html>
