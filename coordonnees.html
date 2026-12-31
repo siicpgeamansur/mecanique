@@ -83,6 +83,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
 .tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}
 .tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.vec{position:relative}
+.vec::before{content:'';position:absolute;left:0;right:0;top:.12em;height:0;border-top:1px solid currentColor}
+.vec::after{content:'';position:absolute;right:0;top:calc(.12em - 1.5px);width:4px;height:4px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg);box-sizing:border-box}
 .goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}
 .steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}
 .defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi p{margin:6px 0}
@@ -594,17 +597,17 @@ function mount2D(root){
     <div class="ws-two">
       <div class="ws-main">
         <h2>Vues 2D</h2>
-        <p class="small">Deux coupes du même point : vue de dessus dans le plan xOy (on y lit ρ et φ) et vue de côté dans le plan vertical contenant M (on y lit r, θ et z).</p>
+        <p class="small">Deux coupes du même point : vue de dessus dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>) (on y lit ρ et φ) et vue de côté dans le plan vertical contenant M (on y lit r, θ et z).</p>
 
         <div class="stagebox">
-          <canvas id="cvTop" style="height:330px" aria-label="Vue de dessus : plan xOy, ρ et φ"></canvas>
+          <canvas id="cvTop" style="height:330px" aria-label="Vue de dessus : plan horizontal passant par O, ρ et φ"></canvas>
         </div>
-        <p class="small" style="margin:6px 0 16px">Vue de dessus (plan xOy). Le cercle en pointillés est de rayon ρ. L'angle φ se mesure depuis l'axe x vers l'axe y.</p>
+        <p class="small" style="margin:6px 0 16px">Vue de dessus, dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>). Le cercle en pointillés est de rayon ρ. L'angle φ se mesure depuis l'axe (O,&nbsp;<span class=vec>x</span>) vers l'axe (O,&nbsp;<span class=vec>y</span>).</p>
 
         <div class="stagebox">
           <canvas id="cvSide" style="height:330px" aria-label="Vue de côté : r, θ, z"></canvas>
         </div>
-        <p class="small" style="margin:6px 0 0">Vue de côté dans le plan vertical contenant M. L'angle θ se mesure depuis l'axe z vers le rayon OM ; z est la hauteur et ρ la distance horizontale.</p>
+        <p class="small" style="margin:6px 0 0">Vue de côté dans le plan vertical contenant M. L'angle θ se mesure depuis l'axe (O,&nbsp;<span class=vec>z</span>) vers le rayon OM ; z est la hauteur et ρ la distance horizontale.</p>
 
         <h3>Valeurs</h3>
         <div class="gstats">
@@ -747,8 +750,8 @@ function mountConv(root){
         <div id="convOut"></div>
         <div class="files" style="margin-top:12px">
           <button class="btn" id="pA" type="button">Point (3 ; 2 ; 4)</button>
-          <button class="btn" id="pB" type="button">Sur l'axe z</button>
-          <button class="btn" id="pC" type="button">Dans le plan xOy</button>
+          <button class="btn" id="pB" type="button">Sur l'axe (O,&nbsp;<span class=vec>z</span>)</button>
+          <button class="btn" id="pC" type="button">Dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>)</button>
           <button class="btn" id="pD" type="button">Origine</button>
         </div>
       </div>
@@ -806,7 +809,7 @@ x² + y² = ${fmt(rho2,6)} &nbsp;=&nbsp; ρ² = ${fmt(d.rho*d.rho,6)}<br>
         ${d.r<1e-6
           ? '<b>Origine :</b> θ et φ sont indéfinis, seul r = 0 a un sens.'
           : (d.rho<1e-6
-            ? '<b>Sur l’axe z :</b> φ est indéfini (ρ = 0). θ vaut 0 si z > 0, π si z < 0.'
+            ? '<b>Sur l’axe (O,&nbsp;<span class=vec>z</span>) :</b> φ est indéfini (ρ = 0). θ vaut 0 si z > 0, π si z < 0.'
             : 'Les trois représentations décrivent bien le même point, et les conversions sont inverses l’une de l’autre.')}
       </div>
     </div>
@@ -820,7 +823,7 @@ const WORKSHOPS = [
     mount:mount3D, leave:dispose3D,
     reset:()=>{ setPT(3,2,4); if($('gCart')){$('gCart').checked=true;$('gCyl').checked=true;$('gSph').checked=true;} update3D(); } },
   { id:'c2d', title:'Vues 2D',
-    hint:"Deux coupes planes du même point : le plan xOy (ρ et φ) et le plan vertical contenant M (r, θ, z).",
+    hint:"Deux coupes planes du même point : le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>) (ρ et φ) et le plan vertical contenant M (r, θ, z).",
     mount:mount2D, reset:()=>setPT(3,2,4) },
   { id:'ccv', title:'Convertisseur',
     hint:"Saisissez une coordonnée dans n'importe quel système : les deux autres et le détail des formules se recalculent instantanément.",
@@ -836,9 +839,9 @@ const ACT = {
     steps:[
       "Placez le point en (3 ; 2 ; 4). Vérifiez ρ, r, φ et θ dans le panneau de droite.",
       "Ne laissez que les guides cartésiens : quelles longueurs lit-on le long des axes ?",
-      "Ne laissez que les guides cylindriques : repérez le cylindre de rayon ρ et l'angle φ dans le plan xOy.",
-      "Ne laissez que les guides sphériques : repérez la sphère de rayon r et l'angle θ mesuré depuis l'axe z.",
-      "Déplacez le point sur l'axe z (x = y = 0). Que devient φ ? Et ρ ?"
+      "Ne laissez que les guides cylindriques : repérez le cylindre de rayon ρ et l'angle φ dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>).",
+      "Ne laissez que les guides sphériques : repérez la sphère de rayon r et l'angle θ mesuré depuis l'axe (O,&nbsp;<span class=vec>z</span>).",
+      "Déplacez le point sur l'axe (O,&nbsp;<span class=vec>z</span>), en posant x = y = 0. Que devient φ ? Et ρ ?"
     ],
     defi:{ q:"Un point a pour coordonnées cylindriques ρ = 5, φ = π/2, z = −2. Quelles sont ses coordonnées cartésiennes et sphériques ?",
       a:"Cartésiennes : x = ρ cos φ = 0, y = ρ sin φ = 5, z = −2. Sphériques : r = √(25+4) = √29 ≈ <b>5,385</b> ; θ = acos(−2/√29) ≈ <b>1,951 rad</b> (111,8°) ; φ = <b>π/2</b>." },
@@ -846,18 +849,18 @@ const ACT = {
       { q:"Quelle coordonnée cylindrique reste identique à la coordonnée cartésienne ?",
         o:["ρ","φ","z","aucune"], a:2,
         w:"La coordonnée cylindrique z est exactement la hauteur cartésienne : les deux systèmes partagent le même axe vertical." },
-      { q:"À quoi correspond ρ dans le plan xOy ?",
-        o:["L'angle depuis l'axe x","La distance à l'origine dans le plan xOy","La distance à l'origine en 3D","La hauteur"], a:1,
-        w:"ρ = √(x²+y²) est la distance du projeté de M sur le plan xOy à l'origine. La distance 3D, elle, s'appelle r." },
+      { q:"À quoi correspond ρ dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>) ?",
+        o:["L'angle depuis l'axe (O,&nbsp;<span class=vec>x</span>)","La distance à l'origine dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>)","La distance à l'origine en 3D","La hauteur"], a:1,
+        w:"ρ = √(x²+y²) est la distance du projeté de M sur le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>) à l'origine. La distance 3D, elle, s'appelle r." },
       { q:"Quel est le domaine de θ en coordonnées sphériques (convention usuelle) ?",
         o:["[0 ; 2π[","[0 ; π]","]−π ; π]","[−π/2 ; π/2]"], a:1,
-        w:"θ est l'angle entre l'axe z et le rayon OM ; il varie de 0 (pôle nord) à π (pôle sud)." },
-      { q:"Sur l'axe z (x = y = 0, z > 0), que valent ρ, φ et θ ?",
+        w:"θ est l'angle entre l'axe (O,&nbsp;<span class=vec>z</span>) et le rayon OM ; il varie de 0 (pôle nord) à π (pôle sud)." },
+      { q:"Sur l'axe (O,&nbsp;<span class=vec>z</span>), avec x = y = 0 et z > 0, que valent ρ, φ et θ ?",
         o:["ρ = 0, φ = 0, θ = 0","ρ = 0, φ indéfini, θ = 0","ρ = z, φ = 0, θ = π/2","ρ = 0, φ = 0, θ = π"], a:1,
-        w:"ρ = 0 et le rayon OM est confondu avec l'axe z : θ = 0. Mais φ n'a plus de sens puisque le projeté est à l'origine." },
+        w:"ρ = 0 et le rayon OM est confondu avec l'axe (O,&nbsp;<span class=vec>z</span>) : θ = 0. Mais φ n'a plus de sens puisque le projeté est à l'origine." },
       { q:"Deux points ont le même r et le même θ mais des φ différents de π/2. Comment sont-ils disposés ?",
-        o:["Sur une même verticale","Sur un même cercle horizontal, symétriques par rapport à l'axe z","Sur une même demi-droite","Ils sont confondus"], a:1,
-        w:"À r et θ fixés, le point décrit un cercle de rayon r sin θ dans un plan horizontal. Un écart de π/2 sur φ le fait tourner d'un quart de tour autour de l'axe z." }
+        o:["Sur une même verticale","Sur un même cercle horizontal, symétriques par rapport à l'axe (O,&nbsp;<span class=vec>z</span>)","Sur une même demi-droite","Ils sont confondus"], a:1,
+        w:"À r et θ fixés, le point décrit un cercle de rayon r sin θ dans un plan horizontal. Un écart de π/2 sur φ le fait tourner d'un quart de tour autour de l'axe (O,&nbsp;<span class=vec>z</span>)." }
     ]
   },
   c2d: {
@@ -867,18 +870,18 @@ const ACT = {
       "Placez le point en (3 ; 2 ; 4). Sur la vue de dessus, vérifiez que le cercle en pointillés a bien pour rayon ρ.",
       "Sur la vue de dessus, lisez φ : entre quels axes est-il compté, et dans quel sens ?",
       "Sur la vue de côté, vérifiez que r est la longueur du segment oblique et que z est la hauteur.",
-      "Mesurez θ sur la vue de côté : est-il compté depuis l'axe z ou depuis l'horizontale ?",
+      "Mesurez θ sur la vue de côté : est-il compté depuis l'axe (O,&nbsp;<span class=vec>z</span>) ou depuis l'horizontale ?",
       "Mettez z = 0 : que devient θ ? Mettez x = y = 0 : que devient φ ?"
     ],
     defi:{ q:"Sur la vue de côté, on lit ρ = 4 et z = 3. Donner r et θ, puis expliquer pourquoi θ n'apparaît pas sur la vue de dessus.",
-      a:"r = √(4² + 3²) = <b>5</b> ; θ = atan(ρ/z) = atan(4/3) ≈ <b>0,927 rad</b> (53,1°). θ est un angle dans un plan vertical : il mesure l'inclinaison du rayon par rapport à l'axe z. La vue de dessus écrase totalement cette direction verticale, donc θ n'y est pas visible." },
+      a:"r = √(4² + 3²) = <b>5</b> ; θ = atan(ρ/z) = atan(4/3) ≈ <b>0,927 rad</b> (53,1°). θ est un angle dans un plan vertical : il mesure l'inclinaison du rayon par rapport à l'axe (O,&nbsp;<span class=vec>z</span>). La vue de dessus écrase totalement cette direction verticale, donc θ n'y est pas visible." },
     qcm:[
-      { q:"Sur la vue de dessus (plan xOy), quelles coordonnées peut-on lire directement ?",
+      { q:"Sur la vue de dessus, dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>), quelles coordonnées peut-on lire directement ?",
         o:["ρ et φ","r et θ","θ et φ","x et θ"], a:0,
-        w:"La vue de dessus ne montre que le projeté de M dans le plan xOy : sa distance à l'origine (ρ) et son angle depuis l'axe x (φ)." },
+        w:"La vue de dessus ne montre que le projeté de M dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>) : sa distance à l'origine (ρ) et son angle depuis l'axe (O,&nbsp;<span class=vec>x</span>), noté φ." },
       { q:"Sur la vue de côté, l'angle θ est mesuré :",
-        o:["depuis l'axe horizontal ρ","depuis l'axe vertical z","depuis la verticale vers le bas","depuis le rayon OM vers l'horizontale"], a:1,
-        w:"θ est l'angle entre l'axe z et le rayon OM : il se mesure donc depuis la verticale, vers l'horizontale quand θ augmente." },
+        o:["depuis le segment horizontal OM′","depuis l'axe vertical (O,&nbsp;<span class=vec>z</span>)","depuis la verticale vers le bas","depuis le rayon OM vers l'horizontale"], a:1,
+        w:"θ est l'angle entre l'axe (O,&nbsp;<span class=vec>z</span>) et le rayon OM : il se mesure donc depuis la verticale, vers l'horizontale quand θ augmente." },
       { q:"Que devient la vue de dessus si l'on met z = 0 en gardant x et y ?",
         o:["Elle ne change pas","Le point disparaît","Le cercle de rayon ρ disparaît","φ devient nul"], a:0,
         w:"La vue de dessus ne dépend que de x et y, c'est-à-dire de ρ et φ. Changer z ne la modifie pas d'un pixel." },
@@ -894,7 +897,7 @@ const ACT = {
       "Partez de (3 ; 2 ; 4) et lisez les trois blocs de calcul. Retrouvez ρ et r à la main.",
       "Entrez ρ = 2, φ = 0,5 rad, z = 1 dans le système cylindrique : vérifiez les valeurs cartésiennes obtenues.",
       "Entrez r = 3, θ = π/3, φ = π/4 dans le système sphérique : retrouvez x, y, z.",
-      "Cliquez sur « Sur l'axe z » : lisez l'avertissement affiché et expliquez-le.",
+      "Cliquez sur « Sur l'axe (O,&nbsp;<span class=vec>z</span>) » : lisez l'avertissement affiché et expliquez-le.",
       "Cliquez sur « Origine » : quelles coordonnées restent définies ?"
     ],
     defi:{ q:"Un point a pour coordonnées sphériques r = 2, θ = π/3, φ = π/2. Donner ses coordonnées cylindriques et cartésiennes.",
@@ -921,7 +924,7 @@ function actScore(a){ const s=actState(); return a.qcm.filter((q,i)=>s.a[i]===q.
 /* ================= COURS ================= */
 const COURSE = [
   { id:'cart', t:'Repère cartésien', h:`
-<p>Le repère cartésien est formé d'une origine O et de trois axes orthonormés (O, x), (O, y), (O, z). Le point M est repéré par ses trois coordonnées (x, y, z), projections orthogonales sur chaque axe.</p>
+<p>Le repère cartésien est formé d'une origine O et de trois axes orthonormés (O,&nbsp;<span class=vec>x</span>), (O,&nbsp;<span class=vec>y</span>), (O,&nbsp;<span class=vec>z</span>). Le point M est repéré par ses trois coordonnées (x, y, z), projections orthogonales sur chaque axe.</p>
 <div class="formula">OM = x·e<sub>x</sub> + y·e<sub>y</sub> + z·e<sub>z</sub> &nbsp;&nbsp; r = √(x² + y² + z²)</div>
 <h3>Avantages</h3>
 <ul>
@@ -933,18 +936,18 @@ const COURSE = [
 <div class="retain"><b>À retenir.</b> Le repère cartésien est le plus simple à manipuler, mais il ignore les symétries du problème.</div>` },
 
   { id:'cyl', t:'Coordonnées cylindriques', h:`
-<p>On projette M en M′ sur le plan xOy. Les coordonnées cylindriques (ρ, φ, z) sont :</p>
+<p>On projette M en M′ sur le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>). Les coordonnées cylindriques (ρ, φ, z) sont :</p>
 <ul>
 <li><b>ρ</b> = distance OM′ = √(x² + y²), avec ρ ≥ 0 ;</li>
-<li><b>φ</b> = angle orienté de l'axe x vers OM′, dans le plan xOy ;</li>
+<li><b>φ</b> = angle orienté de l'axe (O,&nbsp;<span class=vec>x</span>) vers OM′, dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>) ;</li>
 <li><b>z</b> = la cote, identique à la coordonnée cartésienne.</li>
 </ul>
 <div class="formula">x = ρ cos φ &nbsp;&nbsp; y = ρ sin φ &nbsp;&nbsp; z = z<br>
 ρ = √(x² + y²) &nbsp;&nbsp; φ = atan2(y, x)</div>
 <h3>Surfaces coordonnées</h3>
 <table class="ctable"><thead><tr><th>Équation</th><th>Surface</th></tr></thead><tbody>
-<tr><td>ρ = constante</td><td>Cylindre de révolution d'axe (O, z)</td></tr>
-<tr><td>φ = constante</td><td>Demi-plan contenant l'axe (O, z)</td></tr>
+<tr><td>ρ = constante</td><td>Cylindre de révolution d'axe (O,&nbsp;<span class=vec>z</span>)</td></tr>
+<tr><td>φ = constante</td><td>Demi-plan contenant l'axe (O,&nbsp;<span class=vec>z</span>)</td></tr>
 <tr><td>z = constante</td><td>Plan horizontal</td></tr>
 </tbody></table>
 <h3>Quand les utiliser ?</h3>
@@ -955,21 +958,21 @@ const COURSE = [
 <p>Les coordonnées sphériques (r, θ, φ) sont :</p>
 <ul>
 <li><b>r</b> = distance OM, avec r ≥ 0 ;</li>
-<li><b>θ</b> = angle entre l'axe (O, z) et OM, appelé <i>colatitude</i>, avec θ ∈ [0 ; π] ;</li>
-<li><b>φ</b> = angle de l'axe x vers le projeté M′ de M dans le plan xOy, avec φ ∈ ]−π ; π] ou [0 ; 2π[.</li>
+<li><b>θ</b> = angle entre l'axe (O,&nbsp;<span class=vec>z</span>) et OM, appelé <i>colatitude</i>, avec θ ∈ [0 ; π] ;</li>
+<li><b>φ</b> = angle de l'axe (O,&nbsp;<span class=vec>x</span>) vers le projeté M′ de M dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>), avec φ ∈ ]−π ; π] ou [0 ; 2π[.</li>
 </ul>
 <div class="formula">x = r sin θ cos φ &nbsp;&nbsp; y = r sin θ sin φ &nbsp;&nbsp; z = r cos θ<br>
 r = √(x² + y² + z²) &nbsp;&nbsp; θ = acos(z / r) &nbsp;&nbsp; φ = atan2(y, x)</div>
-<div class="verdict warn"><b>Attention aux conventions.</b> En physique, θ est souvent la colatitude mesurée depuis l'axe z. En mathématiques, on note parfois θ l'angle dans le plan xOy. Vérifiez toujours la convention de votre cours.</div>
+<div class="verdict warn"><b>Attention aux conventions.</b> En physique, θ est souvent la colatitude mesurée depuis l'axe (O,&nbsp;<span class=vec>z</span>). En mathématiques, on note parfois θ l'angle dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>). Vérifiez toujours la convention de votre cours.</div>
 <h3>Surfaces coordonnées</h3>
 <table class="ctable"><thead><tr><th>Équation</th><th>Surface</th></tr></thead><tbody>
 <tr><td>r = constante</td><td>Sphère de centre O</td></tr>
-<tr><td>θ = constante</td><td>Cône de sommet O et d'axe (O, z)</td></tr>
-<tr><td>φ = constante</td><td>Demi-plan contenant l'axe (O, z)</td></tr>
+<tr><td>θ = constante</td><td>Cône de sommet O et d'axe (O,&nbsp;<span class=vec>z</span>)</td></tr>
+<tr><td>φ = constante</td><td>Demi-plan contenant l'axe (O,&nbsp;<span class=vec>z</span>)</td></tr>
 </tbody></table>
 <h3>Quand les utiliser ?</h3>
 <p>Dès que le problème présente une <b>symétrie sphérique</b> : sphère, atome, champ créé par une charge ponctuelle, gravitation.</p>
-<div class="retain"><b>À retenir.</b> Sphérique = une distance r et deux angles : θ depuis l'axe z, φ dans le plan horizontal.</div>` },
+<div class="retain"><b>À retenir.</b> Sphérique = une distance r et deux angles : θ depuis l'axe (O,&nbsp;<span class=vec>z</span>), φ dans le plan horizontal.</div>` },
 
   { id:'conv', t:'Relations de conversion', h:`
 <table class="ctable"><thead><tr><th>Vers</th><th>Cartésien</th><th>Cylindrique</th><th>Sphérique</th></tr></thead><tbody>
@@ -979,7 +982,7 @@ r = √(x² + y² + z²) &nbsp;&nbsp; θ = acos(z / r) &nbsp;&nbsp; φ = atan2(y
 </tbody></table>
 <h3>Les deux identités à connaître</h3>
 <div class="formula">x² + y² = ρ² &nbsp;&nbsp; et &nbsp;&nbsp; ρ² + z² = r²</div>
-<p>Elles se lisent directement sur les figures : théorème de Pythagore dans le plan xOy pour la première, puis dans le plan vertical contenant M pour la seconde.</p>
+<p>Elles se lisent directement sur les figures : théorème de Pythagore dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>) pour la première, puis dans le plan vertical contenant M pour la seconde.</p>
 <h3>Pourquoi atan2 ?</h3>
 <p>La fonction <code>atan(y/x)</code> ne donne qu'un angle dans ]−π/2 ; π/2[ et échoue si x = 0. La fonction <code>atan2(y, x)</code> utilise les signes des deux arguments et renvoie l'angle correct dans ]−π ; π] sur tout le plan.</p>
 <div class="retain"><b>À retenir.</b> Toute conversion doit être vérifiée avec les identités ρ² = x² + y² et r² = ρ² + z².</div>` },
@@ -998,35 +1001,35 @@ e<sub>φ</sub> = −sin φ e<sub>x</sub> + cos φ e<sub>y</sub></div>
 <p>Comme les vecteurs de base tournent avec le point, il faut dériver <b>aussi</b> les vecteurs, ce qui fait apparaître des termes supplémentaires.</p>
 <div class="formula">v = ρ̇ e<sub>ρ</sub> + ρ φ̇ e<sub>φ</sub> + ż e<sub>z</sub> &nbsp;&nbsp;(cylindrique)<br>
 v = ṙ e<sub>r</sub> + r θ̇ e<sub>θ</sub> + r sin θ φ̇ e<sub>φ</sub> &nbsp;&nbsp;(sphérique)</div>
-<p>Le terme <b>r sin θ φ̇</b> est la vitesse due à la rotation autour de l'axe z : c'est le rayon du cercle décrit, r sin θ, multiplié par la vitesse angulaire φ̇. On retrouve <b>ρ φ̇</b> en cylindrique.</p>
+<p>Le terme <b>r sin θ φ̇</b> est la vitesse due à la rotation autour de l'axe (O,&nbsp;<span class=vec>z</span>) : c'est le rayon du cercle décrit, r sin θ, multiplié par la vitesse angulaire φ̇. On retrouve <b>ρ φ̇</b> en cylindrique.</p>
 <div class="retain"><b>À retenir.</b> En cylindrique comme en sphérique, la dérivée d'un vecteur de base n'est pas nulle : c'est l'origine des termes en ρ φ̇ et r sin θ φ̇.</div>` },
 
   { id:'degen', t:'Dégénérescences', h:`
 <p>Les conversions ne sont pas inversibles partout : certains angles perdent leur sens lorsque le point est sur un axe ou à l'origine.</p>
 <table class="ctable"><thead><tr><th>Position du point</th><th>Situation</th></tr></thead><tbody>
-<tr><td>Sur l'axe z, z ≠ 0</td><td>ρ = 0 : <b>φ est indéfini</b>. θ vaut 0 si z > 0, π si z < 0.</td></tr>
+<tr><td>Sur l'axe (O,&nbsp;<span class=vec>z</span>), z ≠ 0</td><td>ρ = 0 : <b>φ est indéfini</b>. θ vaut 0 si z > 0, π si z < 0.</td></tr>
 <tr><td>À l'origine</td><td>r = 0 : <b>θ et φ sont indéfinis</b>. Seul r = 0 a un sens.</td></tr>
-<tr><td>Dans le plan xOy, z = 0</td><td>θ = π/2 exactement : le rayon est horizontal.</td></tr>
-<tr><td>Sur l'axe x, y = 0, x > 0</td><td>φ = 0. Sur l'axe x avec x < 0 : φ = π.</td></tr>
-<tr><td>Sur l'axe y, x = 0, y > 0</td><td>φ = π/2. Avec y < 0 : φ = −π/2.</td></tr>
+<tr><td>Dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>), z = 0</td><td>θ = π/2 exactement : le rayon est horizontal.</td></tr>
+<tr><td>Sur l'axe (O,&nbsp;<span class=vec>x</span>), y = 0, x > 0</td><td>φ = 0. Sur l'axe (O,&nbsp;<span class=vec>x</span>) avec x < 0 : φ = π.</td></tr>
+<tr><td>Sur l'axe (O,&nbsp;<span class=vec>y</span>), x = 0, y > 0</td><td>φ = π/2. Avec y < 0 : φ = −π/2.</td></tr>
 </tbody></table>
 <h3>Conséquence pratique</h3>
 <p>Un même point admet une infinité de jeux (r, θ, φ) si l'on ne fixe pas les intervalles. Les conventions usuelles :</p>
 <div class="formula">ρ ≥ 0 &nbsp;&nbsp; r ≥ 0 &nbsp;&nbsp; θ ∈ [0 ; π] &nbsp;&nbsp; φ ∈ ]−π ; π]</div>
-<p>Avec ces intervalles, la correspondance est bijective partout <b>sauf</b> sur l'axe z et à l'origine.</p>
-<div class="retain"><b>À retenir.</b> Sur l'axe z, φ est indéfini ; à l'origine, θ et φ le sont. Dans un calcul numérique, ces cas produisent des divisions par zéro ou des angles arbitraires.</div>` },
+<p>Avec ces intervalles, la correspondance est bijective partout <b>sauf</b> sur l'axe (O,&nbsp;<span class=vec>z</span>) et à l'origine.</p>
+<div class="retain"><b>À retenir.</b> Sur l'axe (O,&nbsp;<span class=vec>z</span>), φ est indéfini ; à l'origine, θ et φ le sont. Dans un calcul numérique, ces cas produisent des divisions par zéro ou des angles arbitraires.</div>` },
 
   { id:'gloss', t:'Vocabulaire', h:`
 <dl class="gloss">
-<dt>Repère orthonormé</dt><dd>Origine et trois axes perpendiculaires munis de vecteurs unitaires.</dd>
+<dt>Repère orthonormé</dt><dd>Un point, l'origine, et trois vecteurs unitaires orthogonaux deux à deux.</dd>
 <dt>Coordonnées cartésiennes</dt><dd>Triplet (x, y, z) : projections orthogonales sur les trois axes.</dd>
-<dt>Coordonnées cylindriques</dt><dd>Triplet (ρ, φ, z) : distance à l'axe z, angle autour de cet axe, cote.</dd>
+<dt>Coordonnées cylindriques</dt><dd>Triplet (ρ, φ, z) : distance à l'axe (O,&nbsp;<span class=vec>z</span>), angle autour de cet axe, cote.</dd>
 <dt>Coordonnées sphériques</dt><dd>Triplet (r, θ, φ) : distance à l'origine, colatitude, longitude.</dd>
-<dt>Colatitude</dt><dd>Angle θ mesuré depuis l'axe z vers le rayon OM ; entre 0 et π.</dd>
-<dt>Longitude / azimuth</dt><dd>Angle φ mesuré dans le plan xOy depuis l'axe x.</dd>
+<dt>Colatitude</dt><dd>Angle θ mesuré depuis l'axe (O,&nbsp;<span class=vec>z</span>) vers le rayon OM ; entre 0 et π.</dd>
+<dt>Longitude / azimuth</dt><dd>Angle φ mesuré dans le plan (O,&nbsp;<span class=vec>x</span>,&nbsp;<span class=vec>y</span>) depuis l'axe (O,&nbsp;<span class=vec>x</span>).</dd>
 <dt>Surface de coordonnée</dt><dd>Lieu des points où une coordonnée est constante : plan, cylindre, cône ou sphère.</dd>
 <dt>Base locale</dt><dd>Vecteurs unitaires (e<sub>ρ</sub>, e<sub>φ</sub>, e<sub>z</sub>) ou (e<sub>r</sub>, e<sub>θ</sub>, e<sub>φ</sub>) attachés au point ; ils dépendent de sa position.</dd>
-<dt>Dégénérescence</dt><dd>Point où une coordonnée angulaire perd son sens (axe z, origine).</dd>
+<dt>Dégénérescence</dt><dd>Point où une coordonnée angulaire perd son sens : axe (O,&nbsp;<span class=vec>z</span>) ou origine.</dd>
 <dt>atan2</dt><dd>Fonction à deux arguments donnant l'angle polaire dans ]−π ; π] sur tout le plan.</dd>
 </dl>` }
 ];
@@ -1043,7 +1046,7 @@ function renderSeg(){
 }
 function mountWs(){
   const w=wsById(UI.cur), root=$('ws');
-  $('hint').textContent=w.hint; root.innerHTML='';
+  $('hint').innerHTML=w.hint; root.innerHTML='';
   w.mount(root);
   const sc=$('scroller'); if(sc) sc.scrollTop=0;
 }
@@ -1082,9 +1085,9 @@ function renderAct(){
         const good=show&&j===q.a, bad=s.checked&&!s.shown&&s.a[i]===j&&j!==q.a;
         const inp=h('input',{type:'radio',name:'q'+i,checked:show&&s.shown?j===q.a:s.a[i]===j,disabled:show});
         inp.addEventListener('change',()=>{s.a[i]=j;renderAct();});
-        fs.append(h('label',{class:'opt'+(good?' good':'')+(bad?' bad':'')},inp,h('span',null,o+(good?'  ✓':''))));
+        fs.append(h('label',{class:'opt'+(good?' good':'')+(bad?' bad':'')},inp,h('span',{html:o+(good?'  ✓':'')})));
       });
-      if(show){ const miss=s.a[i]==null&&!s.shown; fs.append(h('p',{class:'why'},(miss?'Sans réponse. ':'')+q.w)); }
+      if(show){ const miss=s.a[i]==null&&!s.shown; fs.append(h('p',{class:'why',html:(miss?'Sans réponse. ':'')+q.w})); }
       body.append(fs);
     });
     const done=Object.keys(s.a).length;

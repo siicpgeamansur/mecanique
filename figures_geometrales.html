@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Atelier Bases et figures géométrales — Mécanique · CPGE</title>
-<meta name="description" content="Trois ateliers sur les bases orientées successives : une vue 3D avec figures géométrales et expression des vecteurs, des exercices de lecture de figures et des exercices de composition de rotations.">
+<meta name="description" content="Bases orientées successives, figures géométrales et expression des vecteurs, avec exercices. Écrire correctement un axe (un point et un vecteur) et un plan (un point et deux vecteurs non colinéaires).">
 <script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -208,6 +208,16 @@ details.adv[open] summary{margin-bottom:8px}
 .figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0;align-items:start}
 .figrow .fig{margin:0;min-width:0}
 @media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s,background .12s}}
+/* vecteurs, atelier axe-droite-plan */
+.vec{position:relative}
+.vec::before{content:'';position:absolute;left:0;right:0;top:.12em;height:0;border-top:1px solid currentColor}
+.vec::after{content:'';position:absolute;right:0;top:calc(.12em - 1.5px);width:4px;height:4px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg);box-sizing:border-box}
+.scene3{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.scene3 svg{max-width:560px;margin:0 auto}
+.apw{font-size:18px!important;font-weight:600;margin:2px 0 6px!important}
+.ctable td{overflow-wrap:normal}.ctable s,.ctable td .nb{white-space:nowrap}
+.ctable s{color:var(--bad);text-decoration:none}
+#ap-ctl .verdict{min-height:120px}
 /* atelier bases orientées */
 #ws{max-width:1240px}
 .panel{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px;min-width:0;margin-bottom:10px}
@@ -531,7 +541,7 @@ function fig2dNode(axis, from, disp, keys, title, cap) {
 function groupFig(g) {
   const n = g.steps.length, step = 30 / n, disp = []; for (let i = 0; i <= n; i++) disp.push(i * step);
   const title = n > 1 ? 'Rotations successives autour de <b>' + g.axis + '</b> (b_' + g.from + ' → b_' + g.to + ')' : 'Rotation autour de <b>' + g.axis + '_' + g.from + '</b> (b_' + g.from + ' → b_' + g.to + ')';
-  return fig2dNode(g.axis, g.from, disp, g.keys, subz(title), 'Axe de rotation (O, <b>' + g.axis + '</b>) sortant de l’écran. Les angles sont dessinés de façon schématique.');
+  return fig2dNode(g.axis, g.from, disp, g.keys, subz(title), 'Axe de rotation (O,&nbsp;' + V(g.axis) + ') sortant de l’écran. Les angles sont dessinés de façon schématique.');
 }
 
 /* ---- vue 3D ---- */
@@ -604,7 +614,7 @@ function buildCtl() {
     rg.addEventListener('input', () => { nb.value = rg.value; set(parseFloat(rg.value) || 0); });
     nb.addEventListener('input', () => { rg.value = nb.value; set(parseFloat(nb.value) || 0); });
     box.append(h('div', { class: 'panel' }, h('h3', { html: subz('Passage b_' + i + ' → b_' + j) }),
-      h('p', { class: 'small', html: subz('Axe de rotation (dans b_' + i + ')') }),
+      h('p', { class: 'small', html: subz('Direction de l’axe de rotation (dans b_' + i + ')') }),
       chipsRow([['x', 'x_' + i], ['y', 'y_' + i], ['z', 'z_' + i]], BS.axes[ak], v => { BS.axes[ak] = v; buildCtl(); updateAll(); }, 'Direction de l’axe de rotation'),
       h('div', { class: 'angrow' }, h('span', { class: 'lab', html: 'θ<sub>' + k + '</sub> (°)' }), rg, nb)));
   });
@@ -636,7 +646,7 @@ function drawVecChips() {
 function mountBases(root) {
   root.innerHTML =
     '<h2>Bases orientées successives</h2>' +
-    '<p>Trois rotations successives b<sub>0</sub> → b<sub>1</sub> → b<sub>2</sub> → b<sub>3</sub>, chacune autour d’un axe de la base précédente. Réglez les axes et les angles : la vue 3D, les figures géométrales et l’expression littérale des vecteurs se mettent à jour.</p>' +
+    '<p>Trois rotations successives b<sub>0</sub> → b<sub>1</sub> → b<sub>2</sub> → b<sub>3</sub>, chacune autour d’un axe dirigé par un vecteur de la base précédente. Réglez les directions des axes et les angles : la vue 3D, les figures géométrales et l’expression littérale des vecteurs se mettent à jour.</p>' +
     '<div class="two"><div><div id="b-ctl"></div><div class="infob" id="b-info"></div></div><div>' +
     '<p class="viewlbl">Les trois bases en 3D (souris : tourner la vue ; molette : zoom)</p><div class="canvas3d" id="b-canvas" role="img" aria-label="Vue 3D des bases b0 à b3"></div>' +
     '<div class="leg"><span><i style="background:var(--fg)"></i>b<sub>0</sub></span><span><i style="background:#e0483a"></i>b<sub>1</sub></span><span><i style="background:#1f9d55"></i>b<sub>2</sub></span><span><i style="background:#2f7fd1"></i>b<sub>3</sub></span><span>Flèches : x → une tête · y → deux têtes · z → trois têtes</span></div>' +
@@ -733,6 +743,243 @@ function genChain(flt) {
 }
 WORKSHOPS.push({ id: 'g2', title: 'Exercices : figures', hint: 'Lisez une figure géométrale, retrouvez la direction de l’axe et les composantes des vecteurs.', mount: r => mountEx(r, { key: 'g2', title: 'Exercices : figures géométrales', intro: 'Une figure géométrale est une vue 2D avec l’axe de rotation sortant de l’écran. Retrouvez l’axe avec l’ordre cyclique (x, y, z), puis écrivez les composantes avec cosθ et sinθ.', filters: [['all', 'Tous'], ['axe', 'Lire la figure'], ['comp', 'Composantes']], gen: genFig }), reset: () => { delete EXS.g2; } });
 WORKSHOPS.push({ id: 'g3', title: 'Exercices : composition', hint: 'Composez des rotations successives, passez d’une base à l’autre, additionnez les angles de même axe.', mount: r => mountEx(r, { key: 'g3', title: 'Exercices : rotations successives', intro: 'La matrice de passage de b<sub>0</sub> à b<sub>2</sub> est R<sub>02</sub> = R<sub>01</sub>·R<sub>12</sub> : on exprime le vecteur dans b<sub>1</sub>, puis dans b<sub>0</sub>. Les réponses numériques sont à ± 0,01 près.', filters: [['all', 'Tous'], ['chain', 'Deux rotations'], ['back', 'Sens inverse'], ['same', 'Même axe']], gen: genChain }), reset: () => { delete EXS.g3; } });
+/* ================= Atelier 4 : axe, droite et plan (point + vecteurs) ================= */
+const V = s => '<span class="vec">' + s + '</span>';
+const VX = ['x', 'y', 'z'];
+/* sommets du parallélépipède : coordonnées 0 ou 1 selon x, y, z */
+const VTX = { O: [0, 0, 0], A: [1, 0, 0], B: [1, 1, 0], C: [0, 1, 0], D: [0, 0, 1], E: [1, 0, 1], F: [1, 1, 1], G: [0, 1, 1] };
+const PTS = Object.keys(VTX), BOXD = [1.5, 2, 1.2];
+const VIEW = { yaw: 0.62, pitch: 0.38 };
+const p3 = n => VTX[n].map((c, k) => c * BOXD[k]);
+const sameAxis = (p, q, d) => [0, 1, 2].every(k => k === d || VTX[p][k] === VTX[q][k]);
+const samePlane = (p, q, n) => VTX[p][n] === VTX[q][n];
+const wAxis = (p, d) => '(' + p + ',&nbsp;' + V(VX[d]) + ')';
+const wPlane = (p, vs) => '(' + [p].concat(vs.map(i => V(VX[i]))).join(',&nbsp;') + ')';
+/* texte SVG à chasse fixe ; « > » place une flèche au-dessus de la lettre suivante */
+function svgV(parent, x, y, str, color, anchorEnd) {
+  const W = 8.4, plain = str.replace(/>/g, ''), x0 = anchorEnd ? x - plain.length * W : x;
+  const t = el('text', { x: x0.toFixed(1), y: y.toFixed(1), style: 'font:600 14px var(--font-mono);fill:' + color + ';paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round' }, parent);
+  t.textContent = plain;
+  let n = 0;
+  for (const c of str) {
+    if (c !== '>') { n++; continue; }
+    const a = x0 + n * W + 0.5, b = a + W - 0.5, h0 = y - 11.5;
+    el('path', { d: 'M' + a.toFixed(1) + ' ' + h0.toFixed(1) + 'H' + b.toFixed(1) + 'm-2.6 -2.2l2.6 2.2l-2.6 2.2', style: 'fill:none;stroke:' + color + ';stroke-width:1.2' }, parent);
+  }
+}
+/* o : lines [{p, d, c, label, faint}], planes [{p, n, c, label, faint}], circle {c, r, n}, seg {p, d}, vecs [{p, d}], hot [points] */
+function sceneSvg(o, label) {
+  const Wd = o.wide ? 600 : 440, Hd = 350, cy = Math.cos(VIEW.yaw), sy = Math.sin(VIEW.yaw), cp = Math.cos(VIEW.pitch), sp = Math.sin(VIEW.pitch);
+  const mid = BOXD.map(c => c / 2), lineL = 0.75;
+  let ext = 2.05;
+  if (o.circle) ext = Math.max(ext, Math.hypot(...p3(o.circle.c).map((c, k) => c - mid[k])) + o.circle.r);
+  const S = 158 / ext;
+  const pr = q => { const a = q[0] - mid[0], b = q[1] - mid[1], c = q[2] - mid[2]; return [Wd / 2 + S * (-sy * a + cy * b), Hd / 2 - S * (-sp * cy * a - sp * sy * b + cp * c)]; };
+  const depth = q => cp * cy * q[0] + cp * sy * q[1] + sp * q[2];
+  const svg = mkSvg('0 0 ' + Wd + ' ' + Hd, label), f = q => pr(q).map(c => c.toFixed(1)).join(',');
+  const ln = (a, b, st) => { const A = pr(a), B = pr(b); el('line', { x1: A[0].toFixed(1), y1: A[1].toFixed(1), x2: B[0].toFixed(1), y2: B[1].toFixed(1), style: st }, svg); };
+  (o.planes || []).forEach(q => {
+    const c = mid.slice(); c[q.n] = p3(q.p)[q.n];
+    const u = (q.n + 1) % 3, v = (q.n + 2) % 3, m = 0.42;
+    const cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(s => { const r = c.slice(); r[u] += s[0] * (BOXD[u] / 2 + m); r[v] += s[1] * (BOXD[v] / 2 + m); return r; });
+    el('polygon', { points: cs.map(f).join(' '), style: 'fill:' + q.c + ';fill-opacity:' + (q.faint ? .1 : .22) + ';stroke:' + q.c + ';stroke-opacity:' + (q.faint ? .5 : 1) + ';stroke-width:1.4' + (q.faint ? ';stroke-dasharray:5 4' : '') }, svg);
+    if (q.label) { const k = cs.map(pr).reduce((a, b) => b[0] > a[0] ? b : a); svgV(svg, k[0] + 8, k[1] + 5, q.label, q.c); }
+  });
+  /* arêtes : celles du sommet le plus éloigné sont cachées */
+  const hid = PTS.reduce((a, b) => depth(p3(b)) < depth(p3(a)) ? b : a);
+  PTS.forEach((a, i) => PTS.slice(i + 1).forEach(b => {
+    if (VTX[a].filter((c, k) => c !== VTX[b][k]).length === 1) ln(p3(a), p3(b), 'stroke:var(--node-stroke);stroke-width:1.5' + (a === hid || b === hid ? ';stroke-dasharray:4 4;opacity:.55' : ''));
+  }));
+  (o.lines || []).forEach(q => {
+    const a = p3(q.p), b = p3(q.p); a[q.d] = -lineL; b[q.d] = BOXD[q.d] + lineL;
+    ln(a, b, 'stroke:' + q.c + ';stroke-width:' + (q.faint ? 1.5 : 2.4) + ';stroke-dasharray:14 4 3 4' + (q.faint ? ';opacity:.6' : ''));
+    if (q.label) { const e = pr(b), over = e[0] + 6 + q.label.length * 8.4 > Wd, far = over || (q.d === 2 && e[0] < Wd / 2); svgV(svg, far ? e[0] - 6 : e[0] + 6, Math.max(e[1] + (over ? -8 : 4), 16), q.label, q.c, far); }
+  });
+  if (o.circle) {
+    const c = p3(o.circle.c), u = (o.circle.n + 1) % 3, v = (o.circle.n + 2) % 3, ps = [];
+    for (let i = 0; i <= 72; i++) { const q = c.slice(); q[u] += o.circle.r * Math.cos(i * TAU / 72); q[v] += o.circle.r * Math.sin(i * TAU / 72); ps.push(f(q)); }
+    el('polyline', { points: ps.join(' '), style: 'fill:none;stroke:var(--ok);stroke-width:2.6' }, svg);
+  }
+  if (o.seg) { const a = p3(o.seg.p), b = a.slice(); a[o.seg.d] -= 0.6; b[o.seg.d] += 0.6; ln(a, b, 'stroke:var(--ok);stroke-width:4.5;opacity:.85'); }
+  (o.vecs || []).forEach(q => {
+    const a = p3(q.p), b = a.slice(); b[q.d] += 0.72; const A = pr(a), B = pr(b), t = Math.atan2(B[1] - A[1], B[0] - A[0]);
+    ln(a, b, 'stroke:var(--fg);stroke-width:3');
+    el('polygon', { points: [[0, 0], [-11, -5], [-11, 5]].map(s => (B[0] + s[0] * Math.cos(t) - s[1] * Math.sin(t)).toFixed(1) + ',' + (B[1] + s[0] * Math.sin(t) + s[1] * Math.cos(t)).toFixed(1)).join(' '), style: 'fill:var(--fg)' }, svg);
+  });
+  PTS.forEach(n => {
+    const q = pr(p3(n)), hot = (o.hot || []).includes(n), dx = q[0] - Wd / 2, dy = q[1] - Hd / 2, L = Math.hypot(dx, dy) || 1;
+    el('circle', { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: hot ? 5.5 : 3, style: 'fill:' + (hot ? 'var(--bad)' : 'var(--node-stroke)') }, svg);
+    svgV(svg, q[0] + (dx < 0 ? -1 : 1) * Math.max(Math.abs(dx / L), .8) * 15 - 4.2, q[1] + dy / L * 15 + 5, n, hot ? 'var(--bad)' : 'var(--fg)');
+  });
+  /* base vectorielle, dessinée à part : un vecteur n’est attaché à aucun point */
+  const o0 = [44, Hd - 50];
+  VX.forEach((n, k) => {
+    const e = [0, 0, 0]; e[k] = 1; const ux = -sy * e[0] + cy * e[1], uy = -(-sp * cy * e[0] - sp * sy * e[1] + cp * e[2]), X = o0[0] + 32 * ux, Y = o0[1] + 32 * uy, t = Math.atan2(uy, ux), len = Math.hypot(ux, uy);
+    el('line', { x1: o0[0], y1: o0[1], x2: X.toFixed(1), y2: Y.toFixed(1), style: 'stroke:var(--accent);stroke-width:2' }, svg);
+    if (len > .25) el('polygon', { points: [[0, 0], [-8, -3.6], [-8, 3.6]].map(s => (X + s[0] * Math.cos(t) - s[1] * Math.sin(t)).toFixed(1) + ',' + (Y + s[0] * Math.sin(t) + s[1] * Math.cos(t)).toFixed(1)).join(' '), style: 'fill:var(--accent)' }, svg);
+    svgV(svg, X + 11 * Math.cos(t) - 4.2, Y + 11 * Math.sin(t) + 6, '>' + n, 'var(--accent)');
+  });
+  return svg;
+}
+/* figure que l’on fait tourner ; get() renvoie la description de la scène */
+function sceneBox(get, label) {
+  const box = h('div', { class: 'gwrap scene3' });
+  const draw = () => { box.innerHTML = ''; box.append(sceneSvg(get(), label)); };
+  let last = null;
+  box.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; try { box.setPointerCapture(e.pointerId); } catch (x) { /* rien */ } });
+  box.addEventListener('pointermove', e => { if (!last) return; VIEW.yaw = clamp(VIEW.yaw - (e.clientX - last[0]) * 0.008, 0.12, 1.45); VIEW.pitch = clamp(VIEW.pitch + (e.clientY - last[1]) * 0.006, 0.12, 1.2); last = [e.clientX, e.clientY]; draw(); });
+  ['pointerup', 'pointercancel'].forEach(n => box.addEventListener(n, () => { last = null; }));
+  draw(); return { box, draw };
+}
+function vecChips(sel, multi, cb) {
+  return h('div', { class: 'chips', role: 'group', 'aria-label': multi ? 'Vecteurs' : 'Vecteur' }, VX.map((n, i) => h('button', { type: 'button', class: 'chip' + (sel.includes(i) ? ' on' : ''), 'aria-label': 'vecteur ' + n, 'aria-pressed': sel.includes(i) ? 'true' : 'false', html: V(n),
+    onclick: () => cb(multi ? (sel.includes(i) ? sel.filter(k => k !== i) : sel.concat(i).sort()) : [i]) })));
+}
+const ptChips = (list, cur, cb, label) => chipsRow(list.map(p => [p, p || 'aucun point']), cur, cb, label);
+
+const AP0 = { kind: 'axe', pt: 'A', va: [2], vp: [0, 1] }, AP = copy(AP0);
+function apState() {
+  const ax = AP.kind === 'axe', vs = ax ? AP.va : AP.vp, p = AP.pt, o = { lines: [], planes: [], vecs: [], hot: p ? [p] : [] };
+  const uniq = same => PTS.filter((q, i) => !PTS.slice(0, i).some(r => same(q, r)));
+  let w = (ax ? 'Axe ' : 'Plan ') + (p ? wPlane(p, vs) : vs.length === 1 ? V(VX[vs[0]]) : '(' + vs.map(i => V(VX[i])).join(',&nbsp;') + ')'), cls = 'no', t = '';
+  if (p) o.vecs = vs.map(d => ({ p, d }));
+  const oth = l => l.length ? ' Autres écritures correctes : ' + l.join(', ') + '.' : '';
+  if (vs.length === 0) { w = 'Plan ' + (p ? '(' + p + ')' : '?'); t = 'Aucun vecteur : aucune direction n’est donnée. Choisissez deux vecteurs.'; }
+  else if (vs.length === 3) t = 'Trois vecteurs non coplanaires engendrent tout l’espace : cette écriture ne désigne pas un plan. Gardez seulement les deux vecteurs contenus dans le plan' + (p ? '.' : ', et ajoutez un point.');
+  else if (vs.length === 1) {
+    const d = vs[0];
+    if (p) {
+      o.lines = [{ p, d, c: 'var(--bad)', label: '(' + p + ', >' + VX[d] + ')' }];
+      if (ax) { cls = 'yes'; t = 'C’est la droite qui passe par ' + p + ' et qui est dirigée par ' + V(VX[d]) + '. Elle est unique.' + oth(PTS.filter(q => q !== p && sameAxis(p, q, d)).map(q => wAxis(q, d))); }
+      else t = 'Un point et un seul vecteur définissent une droite, pas un plan. Il manque un deuxième vecteur, non colinéaire au premier.';
+    } else {
+      if (ax) { o.lines = uniq((a, b) => sameAxis(a, b, d)).map(q => ({ p: q, d, c: 'var(--bad)', faint: true })); t = 'Le vecteur ' + V(VX[d]) + ' ne donne qu’une direction. Les quatre axes dessinés ont tous cette direction, et il en existe une infinité d’autres : lequel choisir ? Il manque un point.'; }
+      else t = 'Un seul vecteur ne donne qu’une direction. Il faut un point et deux vecteurs non colinéaires.';
+    }
+  } else {
+    const n = 3 - vs[0] - vs[1];
+    if (p) { cls = 'yes'; o.planes = [{ p, n, c: 'var(--accent)' }]; t = 'C’est le plan qui passe par ' + p + ' et qui contient les directions ' + V(VX[vs[0]]) + ' et ' + V(VX[vs[1]]) + '. Il est unique, et ' + V(VX[n]) + ' lui est perpendiculaire.' + oth(PTS.filter(q => q !== p && samePlane(p, q, n)).map(q => wPlane(q, vs))); }
+    else { o.planes = uniq((a, b) => samePlane(a, b, n)).map(q => ({ p: q, n, c: 'var(--accent)', faint: true })); t = 'Les deux vecteurs ne donnent que l’orientation du plan. Les deux plans dessinés conviennent, ainsi que tous les plans qui leur sont parallèles : lequel choisir ? Il manque un point.'; }
+  }
+  return { o, w, cls, t };
+}
+
+/* ---- exercices : écritures, figures, trajectoires ---- */
+const WR = [
+  { c: 'La liaison pivot entre 1 et 0 est centrée en A, et son axe est dirigé par ' + V('z') + '.', w: 'Pivot d’axe ' + V('z'), o: ['Pivot d’axe ' + wAxis('A', 2), 'Pivot d’axe (' + V('A') + ', z)', 'Pivot d’axe ' + wPlane('A', [0, 1])], a: 0, e: V('z') + ' est un vecteur : il donne une direction, mais pas la position de l’axe. Le point A la fixe.' },
+  { c: 'P décrit un cercle de centre C, dont le plan contient les directions ' + V('x') + ' et ' + V('y') + '.', w: 'Trajectoire dans le plan ' + '(' + V('x') + ',&nbsp;' + V('y') + ')', o: ['Trajectoire dans le plan ' + '(' + VX.map(V).join(',&nbsp;') + ')', 'Trajectoire dans le plan ' + wPlane('C', [0, 1]), 'Trajectoire dans le plan ' + wAxis('C', 2)], a: 1, e: 'Deux vecteurs donnent l’orientation du plan. Il faut ajouter un point du plan, ici le centre C.' },
+  { c: 'P décrit un cercle de centre O. L’axe de rotation est ' + wAxis('O', 1) + '.', w: 'Trajectoire dans le plan (' + VX.map(V).join(',&nbsp;') + ')', o: ['Trajectoire dans le plan ' + wPlane('O', [0, 1, 2]), 'Trajectoire dans le plan (' + V('x') + ',&nbsp;' + V('z') + ')', 'Trajectoire dans le plan ' + wPlane('O', [0, 2])], a: 2, e: 'Trois vecteurs non coplanaires engendrent tout l’espace. Le cercle est perpendiculaire à ' + V('y') + ' : on garde ' + V('x') + ' et ' + V('z') + ', avec le point O.' },
+  { c: 'P décrit un cercle de centre O. L’axe de rotation est ' + wAxis('O', 2) + '.', w: 'Trajectoire dans le plan ' + wPlane('O', [0, 1]), o: ['Trajectoire dans le plan (' + V('x') + ',&nbsp;' + V('y') + ')', 'Trajectoire dans le plan ' + wPlane('O', [0, 1, 2]), 'Trajectoire dans le plan ' + wAxis('O', 2)], a: 3, e: 'Un point et deux vecteurs non colinéaires : le plan est entièrement défini.' },
+  { c: 'P décrit un cercle de centre A. L’axe de rotation est ' + wAxis('A', 2) + '.', w: 'Trajectoire dans le plan ' + wAxis('A', 2), o: ['Trajectoire dans le plan ' + wPlane('A', [0, 1]), 'Trajectoire dans le plan ' + V('z'), 'Trajectoire dans le plan ' + wPlane('A', [1, 2])], a: 0, e: wAxis('A', 2) + ' désigne l’axe de rotation. Le cercle est dans le plan perpendiculaire à cet axe, dirigé par ' + V('x') + ' et ' + V('y') + '.' },
+  { c: 'Le solide 1 tourne autour d’un axe passant par O et dirigé par ' + V('y') + '.', w: 'Rotation d’axe ' + wPlane('O', [1, 2]), o: ['Rotation d’axe ' + V('y'), 'Rotation d’axe ' + wAxis('O', 1), 'Rotation d’axe (' + V('y') + ',&nbsp;' + V('z') + ')'], a: 1, e: 'Un point et deux vecteurs définissent un plan. Pour un axe, un seul vecteur suffit.' },
+  { c: 'Le solide 2 tourne autour d’un axe passant par B et dirigé par ' + V('y') + '. L’origine du repère est O.', w: 'Rotation d’axe ' + wAxis('B', 1), o: ['Rotation d’axe ' + wAxis('O', 1) + ', car O est l’origine', 'Rotation d’axe ' + V('y'), 'Rotation d’axe (B, y)'], a: 3, e: 'Le point est un point quelconque de l’axe. Ce n’est l’origine du repère que si l’axe passe par l’origine.' },
+  { c: 'L’axe de rotation passe par A et il est dirigé par ' + V('z') + '. Il ne passe pas par O, l’origine du repère.', w: 'Rotation d’axe ' + wAxis('O', 2), o: ['Rotation d’axe ' + V('z'), 'Rotation d’axe ' + wPlane('A', [0, 1]), 'Rotation d’axe ' + wAxis('A', 2)], a: 2, e: 'La direction est bonne, mais ' + wAxis('O', 2) + ' est un autre axe, parallèle au premier. Le point doit appartenir à l’axe.' },
+  { c: 'Le plan passe par C et contient les directions ' + V('x') + ' et ' + V('z') + '.', w: 'Plan (C,&nbsp;' + V('x') + ', 3' + V('x') + ')', o: ['Plan ' + wPlane('C', [0, 2]), 'Plan ' + wPlane('C', [0, 1, 2]), 'Plan ' + wAxis('C', 0)], a: 0, e: V('x') + ' et 3' + V('x') + ' sont colinéaires : ils donnent la même direction et ne définissent qu’une droite. Il faut deux vecteurs non colinéaires.' },
+  { c: 'Le chariot est en translation rectiligne de direction ' + V('x') + ' par rapport au bâti. P₀ est la position initiale de P.', w: 'P décrit un segment porté par la droite ' + V('x'), o: ['P décrit un segment porté par la droite (P₀,&nbsp;' + V('x') + ',&nbsp;' + V('y') + ')', 'P décrit un segment porté par la droite (P₀,&nbsp;' + V('x') + ')', 'P décrit un segment porté par la droite (' + V('x') + ',&nbsp;' + V('y') + ')'], a: 1, e: 'Comme un axe, une droite se définit par un point et un vecteur directeur. Deux points distincts du chariot ont des trajectoires portées par des droites parallèles.' }
+];
+const OKW = 'L’écriture proposée est correcte.';
+let wrBag = [];
+function genAP(flt) {
+  const k = flt === 'all' ? pick(['w', 'n', 't']) : flt;
+  if (k === 'w') {
+    if (!wrBag.length) wrBag = shuffled(WR.length);
+    const q = WR[wrBag.pop()], ans = q.a;
+    return { k, q, ans, order: shuffled(3).concat(3) };
+  }
+  const d = pick([0, 1, 2]), p = pick(PTS);
+  if (k === 'n') return { k, d, p, plan: Math.random() < 0.5 };
+  if (Math.random() < 0.25) return { k, d, P: p, seg: true };
+  const P = pick(PTS.filter(q => !sameAxis(p, q, d)));
+  const C = PTS.find(q => sameAxis(p, q, d) && samePlane(P, q, d));
+  const r = Math.hypot(...p3(P).map((c, i) => c - p3(C)[i]));
+  return { k, d, p, P, C, r };
+}
+/* renvoie '' si la réponse est juste, sinon l’explication de l’erreur */
+function badAxis(pt, vs, p, d, nom) {
+  if (!pt && !vs.length) return 'Choisissez un point et un vecteur.';
+  if (!pt) return 'Il manque un point : un vecteur seul ne donne qu’une direction.';
+  if (!vs.length) return 'Il manque le vecteur directeur.';
+  if (vs.length > 1) return 'Un point et plusieurs vecteurs ne définissent pas ' + nom + ' : gardez un seul vecteur.';
+  if (vs[0] !== d) return 'La direction n’est pas la bonne : comparez avec les vecteurs dessinés en bas à gauche.';
+  return sameAxis(pt, p, d) ? '' : 'La direction est bonne, mais ' + pt + ' n’appartient pas à ' + nom.replace('une ', 'cette ').replace('un ', 'cet ') + '.';
+}
+function badPlane(pt, vs, p, n) {
+  if (vs.length === 3) return 'Trois vecteurs engendrent tout l’espace : gardez seulement les deux vecteurs contenus dans le plan.';
+  if (vs.length < 2) return 'Il faut deux vecteurs non colinéaires pour définir un plan.';
+  if (vs.includes(n)) return 'L’orientation n’est pas la bonne : ' + V(VX[n]) + ' est perpendiculaire au plan cherché.';
+  if (!pt) return 'Il manque un point : deux vecteurs ne donnent que l’orientation du plan.';
+  return samePlane(pt, p, n) ? '' : 'L’orientation est bonne, mais ' + pt + ' n’appartient pas à ce plan.';
+}
+const EA = { flt: 'all', ex: null, ok: 0, tot: 0 };
+function newEA() { Object.assign(EA, { ex: genAP(EA.flt), choice: null, nat: null, ctr: null, pt: null, vs: [], counted: false, res: null, shown: false }); }
+function drawEA() {
+  const box = $('#ap-ex'); if (!box) return; if (!EA.ex) newEA();
+  const e = EA.ex, inPlane = [0, 1, 2].filter(i => i !== e.d);
+  const upd = o => { Object.assign(EA, o); EA.res = null; drawEA(); };
+  const reveal = EA.shown || (EA.res && EA.res.ok);
+  box.innerHTML = '';
+  box.append(chipsRow([['all', 'Tous'], ['w', 'Corriger une écriture'], ['n', 'Nommer un axe ou un plan'], ['t', 'Décrire une trajectoire']], EA.flt, v => { EA.flt = v; newEA(); drawEA(); }, 'Type d’exercice'),
+    h('p', { class: 'scoreline' }, 'Réussis du premier coup : ' + EA.ok + ' / ' + EA.tot));
+  const pan = h('div', { class: 'exs' }); box.append(pan);
+  let sol = '', check;
+  const ask = (t, node) => pan.append(h('p', { class: 'small', style: 'margin-top:10px', html: t }), node);
+  const askPt = t => ask(t, ptChips(PTS.concat(''), EA.pt, v => upd({ pt: v }), 'Point'));
+  const askV = t => ask(t, vecChips(EA.vs, true, v => upd({ vs: v })));
+  const wrote = pre => { const l = (EA.pt ? [EA.pt] : []).concat(EA.vs.map(i => V(VX[i]))); pan.append(h('p', { class: 'apw', html: pre + ' ' + (l.length ? '(' + l.join(',&nbsp;') + ')' : '( … )') })); };
+  if (e.k === 'w') {
+    pan.append(h('p', { html: e.q.c }), h('p', { class: 'apw', html: '« ' + e.q.w + ' »' }), h('p', { class: 'small' }, 'L’écriture entre guillemets est-elle correcte ? Sinon, choisissez la bonne.'));
+    const t = e.q.o.concat(OKW);
+    e.order.forEach(j => { const inp = h('input', { type: 'radio', name: 'apw', checked: EA.choice === j }); inp.addEventListener('change', () => upd({ choice: j })); pan.append(h('label', { class: 'opt' + (reveal && j === e.ans ? ' good' : '') }, inp, h('span', { html: t[j] }))); });
+    check = () => EA.choice == null ? 'Choisissez une réponse.' : EA.choice === e.ans ? '' : e.ans === 3 ? 'Relisez l’écriture proposée : contient-elle un point et le bon nombre de vecteurs ?' : EA.choice === 3 ? 'L’écriture proposée est incorrecte ou ne correspond pas à la description.' : 'Ce n’est pas la bonne écriture. Comptez les points et les vecteurs, puis comparez avec la description.';
+    sol = '<p><b>' + t[e.ans] + '</b></p><p>' + e.q.e + '</p>';
+  } else if (e.k === 'n') {
+    pan.append(h('p', { html: 'Nommez ' + (e.plan ? 'le plan coloré' : 'l’axe rouge') + ' dessiné sur la figure. Plusieurs réponses sont possibles.' }));
+    pan.append(sceneBox(() => Object.assign(e.plan ? { planes: [{ p: e.p, n: e.d, c: 'var(--accent)' }] } : { lines: [{ p: e.p, d: e.d, c: 'var(--bad)' }] }, { hot: EA.pt ? [EA.pt] : [] }), e.plan ? 'Pavé et plan à nommer' : 'Pavé et axe à nommer').box);
+    askPt('Point'); askV('Vecteur(s)'); wrote(e.plan ? 'Plan' : 'Axe');
+    check = () => e.plan ? badPlane(EA.pt, EA.vs, e.p, e.d) : badAxis(EA.pt, EA.vs, e.p, e.d, 'un axe');
+    sol = '<p>' + (e.plan ? 'Plan <b>' + wPlane(e.p, inPlane) + '</b>. Tout autre point du plan convient aussi : ' + PTS.filter(q => q !== e.p && samePlane(q, e.p, e.d)).join(', ') + '.' : 'Axe <b>' + wAxis(e.p, e.d) + '</b>. Tout autre point de l’axe convient aussi : ' + PTS.filter(q => q !== e.p && sameAxis(q, e.p, e.d)).join(', ') + '.') + '</p>';
+  } else {
+    pan.append(h('p', { html: e.seg ? 'Le pavé 1 est en <b>translation rectiligne</b> de direction ' + V(VX[e.d]) + ' par rapport au bâti 0. Décrivez la trajectoire du point <b>' + e.P + '</b> du pavé par rapport à 0.' : 'Le pavé 1 est en <b>rotation</b> d’axe <b>' + wAxis(e.p, e.d) + '</b> par rapport au bâti 0. Décrivez la trajectoire du point <b>' + e.P + '</b> du pavé par rapport à 0, dans la position dessinée.' }));
+    pan.append(sceneBox(() => { const o = { hot: [e.P] }; if (!e.seg) o.lines = [{ p: e.p, d: e.d, c: 'var(--bad)' }]; if (reveal) { if (e.seg) o.seg = { p: e.P, d: e.d }; else { o.circle = { c: e.C, r: e.r, n: e.d }; o.planes = [{ p: e.C, n: e.d, c: 'var(--accent)', faint: true }]; } } return o; }, 'Pavé mobile et point ' + e.P).box);
+    ask('Nature de la trajectoire', chipsRow([['c', 'Cercle (ou arc de cercle)'], ['s', 'Segment de droite']], EA.nat, v => upd({ nat: v }), 'Nature'));
+    if (EA.nat === 'c') { ask('Centre du cercle', ptChips(PTS, EA.ctr, v => upd({ ctr: v }), 'Centre')); askPt('Plan du cercle : point'); askV('Plan du cercle : vecteurs'); wrote('Cercle de centre ' + (EA.ctr || '…') + ', dans le plan'); }
+    if (EA.nat === 's') { askPt('Droite qui porte le segment : point'); askV('Droite qui porte le segment : vecteur'); wrote('Segment porté par la droite'); }
+    check = () => {
+      if (!EA.nat) return 'Choisissez d’abord la nature de la trajectoire.';
+      if ((EA.nat === 's') !== !!e.seg) return e.seg ? 'En translation rectiligne, un point ne tourne autour de rien.' : 'En rotation, un point reste à distance constante de l’axe.';
+      if (e.seg) return badAxis(EA.pt, EA.vs, e.P, e.d, 'une droite');
+      if (EA.ctr !== e.C) return !EA.ctr ? 'Choisissez le centre du cercle.' : sameAxis(EA.ctr, e.C, e.d) ? EA.ctr + ' est bien sur l’axe, mais le centre est le projeté orthogonal de ' + e.P + ' sur l’axe.' : 'Le centre du cercle est sur l’axe de rotation.';
+      return badPlane(EA.pt, EA.vs, e.C, e.d);
+    };
+    sol = e.seg ? '<p>' + e.P + ' décrit un segment porté par la droite <b>' + wAxis(e.P, e.d) + '</b>.</p>' : '<p>' + e.P + ' décrit un cercle de centre <b>' + e.C + '</b>, projeté orthogonal de ' + e.P + ' sur l’axe, et de rayon ' + e.C + e.P + ', dans le plan <b>' + wPlane(e.C, inPlane) + '</b>. Ce plan est perpendiculaire à l’axe, dirigé par ' + V(VX[e.d]) + '.</p>';
+  }
+  const count = ok => { if (!EA.counted) { EA.counted = true; EA.tot++; if (ok) EA.ok++; } };
+  if (EA.res) box.append(h('div', { class: 'verdict ' + (EA.res.ok ? 'yes' : EA.res.vide ? 'warn' : 'no'), 'aria-live': 'polite', html: EA.res.ok ? 'Correct.' : EA.res.m }));
+  box.append(h('div', { class: 'files', style: 'margin:8px 0' },
+    h('button', { class: 'btn pri', type: 'button', onclick: () => { const m = check(); const vide = /^Choisissez/.test(m); EA.res = { ok: !m, m, vide }; if (!vide) count(!m); drawEA(); } }, 'Vérifier'),
+    h('button', { class: 'btn', type: 'button', onclick: () => { count(false); EA.shown = true; EA.res = null; drawEA(); } }, 'Voir la solution'),
+    h('button', { class: 'btn', type: 'button', onclick: () => { newEA(); drawEA(); $('#ap-ext').scrollIntoView(); } }, 'Nouvel exercice')));
+  if (reveal) box.append(h('div', { class: 'solbox', html: '<b>Solution</b>' + sol }));
+}
+const AP_TABLE = '<div class="tbl"><table class="ctable"><tr><th>Objet</th><th>Il faut</th><th>On écrit</th><th>On n’écrit pas</th></tr>' +
+  '<tr><td><b>Direction</b></td><td>un vecteur</td><td>' + V('z') + '</td><td></td></tr>' +
+  '<tr><td><b>Axe, droite</b></td><td>un point + un vecteur</td><td><span class="nb">axe (O,&nbsp;' + V('z') + ')</span></td><td><s>✗ axe ' + V('z') + '</s></td></tr>' +
+  '<tr><td><b>Plan</b></td><td>un point + deux vecteurs non colinéaires</td><td><span class="nb">plan (O,&nbsp;' + V('x') + ',&nbsp;' + V('y') + ')</span></td><td><s>✗ plan (' + V('x') + ',&nbsp;' + V('y') + ')</s><br><s>✗ plan (' + V('x') + ',&nbsp;' + V('y') + ',&nbsp;' + V('z') + ')</s></td></tr></table></div>';
+function mountAP(root) {
+  root.innerHTML = '<h2>Axe, droite et plan : un point et des vecteurs</h2><p>Un vecteur donne une <b>direction</b>. Il ne dit pas <b>où</b> se trouve l’axe ou le plan : c’est le rôle du point.</p>' + AP_TABLE +
+    '<h3>Pour comprendre : déplacez le point</h3><div class="two"><div id="ap-ctl"></div><div><div id="ap-fig"></div><p class="small" style="margin-top:6px">Faites glisser la figure pour la tourner. La base est dessinée à part, en bas à gauche : ses vecteurs ne sont attachés à aucun point.</p></div></div>' +
+    '<h3 id="ap-ext">Pour s’entraîner</h3><div id="ap-ex"></div>';
+  const sc = sceneBox(() => apState().o, 'Pavé OABCDEFG avec l’axe ou le plan choisi'); $('#ap-fig').append(sc.box);
+  const ctl = () => {
+    const c = $('#ap-ctl'), s = apState(), up = o => { Object.assign(AP, o); ctl(); sc.draw(); }; c.innerHTML = '';
+    c.append(h('p', { class: 'small' }, 'Objet à définir'), chipsRow([['axe', 'Un axe'], ['plan', 'Un plan']], AP.kind, v => up({ kind: v }), 'Objet'),
+      h('p', { class: 'small' }, 'Point'), ptChips(['O', 'A', 'B', 'D', ''], AP.pt, v => up({ pt: v }), 'Point'),
+      h('p', { class: 'small' }, AP.kind === 'axe' ? 'Vecteur' : 'Vecteurs (plusieurs choix possibles)'), vecChips(AP.kind === 'axe' ? AP.va : AP.vp, AP.kind !== 'axe', v => up(AP.kind === 'axe' ? { va: v } : { vp: v })),
+      h('div', { class: 'verdict ' + s.cls, 'aria-live': 'polite', html: '<p class="apw">' + s.w + (s.cls === 'yes' ? ' ✓' : ' ✗') + '</p>' + s.t }));
+  };
+  ctl(); drawEA();
+}
+WORKSHOPS.push({ id: 'g4', title: 'Axe, droite et plan', hint: 'Choisissez un point et des vecteurs pour définir un axe ou un plan, puis corrigez des écritures et décrivez des trajectoires.', mount: mountAP, reset: () => { Object.assign(AP, copy(AP0)); Object.assign(EA, { flt: 'all', ex: null, ok: 0, tot: 0 }); } });
 WORKSHOPS.sort((a, b) => a.id.localeCompare(b.id));
 
 
@@ -771,12 +1018,12 @@ const ACT = {
       'Vérifiez l’ordre cyclique : (x, y) → z, (y, z) → x, (z, x) → y.',
       'Le premier vecteur de la figure s’écrit cosθ·u<sub>0</sub> + sinθ·v<sub>0</sub> ; le second −sinθ·u<sub>0</sub> + cosθ·v<sub>0</sub>.'
     ],
-    defi: { q: 'Pourquoi la figure d’une rotation autour de y montre-t-elle z à droite et x en haut, et non x à droite ?', a: 'Pour que (u, v, axe) soit un trièdre direct, il faut respecter l’ordre cyclique : (z, x, y) pour l’axe y. Avec x à droite et z en haut, l’axe y rentrerait dans l’écran.' },
+    defi: { q: 'Pourquoi la figure d’une rotation autour de y montre-t-elle z à droite et x en haut, et non x à droite ?', a: 'Pour que (u, v, axe) soit un trièdre direct, il faut respecter l’ordre cyclique : (z, x, y) pour un axe de direction y. Avec x à droite et z en haut, le vecteur y rentrerait dans l’écran.' },
     course: 'figure',
     qcm: [
-      { q: 'Les lettres dessinées dans le plan sont x et y. La direction de l’axe de rotation est :', o: ['z', 'x', 'y', 'on ne peut pas savoir'], a: 0, w: 'Trièdre direct : (x, y, z), l’axe z sort de l’écran.' },
-      { q: 'Les lettres dessinées sont y et z. La direction de l’axe de rotation est :', o: ['x', 'y', 'z', 'x ou y'], a: 0, w: 'Ordre cyclique (y, z, x) : l’axe est x.' },
-      { q: 'Les lettres dessinées sont z et x. La direction de l’axe de rotation est :', o: ['y', 'x', 'z', 'x ou z'], a: 0, w: 'Ordre cyclique (z, x, y) : l’axe est y.' },
+      { q: 'Les lettres dessinées dans le plan sont x et y. La direction de l’axe de rotation est :', o: ['z', 'x', 'y', 'on ne peut pas savoir'], a: 0, w: 'Trièdre direct : (x, y, z), le vecteur z sort de l’écran.' },
+      { q: 'Les lettres dessinées sont y et z. La direction de l’axe de rotation est :', o: ['x', 'y', 'z', 'x ou y'], a: 0, w: 'Ordre cyclique (y, z, x) : l’axe a pour direction x.' },
+      { q: 'Les lettres dessinées sont z et x. La direction de l’axe de rotation est :', o: ['y', 'x', 'z', 'x ou z'], a: 0, w: 'Ordre cyclique (z, x, y) : l’axe a pour direction y.' },
       { q: 'Quand l’axe de rotation sort de l’écran, le sens positif des angles est :', o: ['Le sens trigonométrique', 'Le sens horaire', 'Selon le choix de l’axe', 'Aucun sens fixé'], a: 0, w: 'Règle de la main droite : le pouce suit l’axe sortant, les doigts donnent le sens trigonométrique.' }
     ]
   },
@@ -784,7 +1031,7 @@ const ACT = {
     title: 'Exercices : composition', level: 'Entraînement', time: '25 min',
     goal: 'Composer des rotations successives et passer d’une base à l’autre sans erreur de sens.',
     steps: [
-      'Écrivez la suite de rotations : axe, angle, base dans laquelle l’axe est exprimé.',
+      'Écrivez la suite de rotations : direction de l’axe, angle, base à laquelle cette direction appartient.',
       'Exprimez le vecteur voulu dans sa propre base : un vecteur de base a pour composantes (1, 0, 0), (0, 1, 0) ou (0, 0, 1).',
       'Remontez d’une base à la fois : R<sub>12</sub> puis R<sub>01</sub>.',
       'Pour descendre d’une base, utilisez la transposée : R<sub>10</sub> = R<sub>01</sub><sup>T</sup>.',
@@ -802,22 +1049,45 @@ const ACT = {
   }
 };
 
+ACT.g4 = {
+  title: 'Axe, droite et plan', level: 'Découverte', time: '20 min',
+  goal: 'Écrire correctement un axe (un point et un vecteur) et un plan (un point et deux vecteurs non colinéaires), puis décrire une trajectoire.',
+  steps: [
+    'Choisissez « Un axe » et le vecteur ' + V('z') + '. Passez du point O au point A, puis au point B : qu’est-ce qui change, qu’est-ce qui ne change pas ?',
+    'Choisissez maintenant « aucun point ». Combien d’axes conviennent ? Pourquoi l’écriture « axe ' + V('z') + ' » est-elle insuffisante ?',
+    'Comparez les axes ' + wAxis('O', 2) + ' et ' + wAxis('D', 2) + '. Pourquoi est-ce le même axe ?',
+    'Choisissez « Un plan » avec ' + V('x') + ' et ' + V('y') + ', puis passez du point O au point D. Que devient le plan ?',
+    'Ajoutez le troisième vecteur, puis n’en gardez qu’un seul. Lisez à chaque fois l’explication.',
+    'Faites au moins deux exercices de chaque type, en terminant par « Décrire une trajectoire ».'
+  ],
+  defi: { q: 'Un solide 1 tourne par rapport à 0 autour de l’axe (A,&nbsp;' + V('z') + '). Un point P de 1 n’est pas sur l’axe, et le plan perpendiculaire à l’axe passant par P ne contient pas A. Décrivez complètement la trajectoire de P par rapport à 0.', a: 'On note H le projeté orthogonal de P sur l’axe (A,&nbsp;' + V('z') + '). P décrit le cercle de centre H et de rayon HP, dans le plan (H,&nbsp;' + V('x') + ',&nbsp;' + V('y') + '), que l’on peut aussi écrire (P,&nbsp;' + V('x') + ',&nbsp;' + V('y') + '). Écrire « plan (A,&nbsp;' + V('x') + ',&nbsp;' + V('y') + ') » serait faux : ce plan est parallèle au bon, mais il ne contient pas P.' },
+  course: 'axeplan',
+  qcm: [
+    { q: 'Pour définir un axe, il faut :', o: ['un vecteur', 'un point et un vecteur', 'un point et deux vecteurs', 'trois vecteurs'], a: 1, w: 'Le vecteur donne la direction, le point fixe la position.' },
+    { q: 'Pour définir un plan, il faut :', o: ['deux vecteurs', 'trois vecteurs', 'un point et deux vecteurs non colinéaires', 'un point et un vecteur du plan'], a: 2, w: 'Les deux vecteurs donnent l’orientation du plan, le point fixe sa position.' },
+    { q: 'Les axes (O,&nbsp;' + V('z') + ') et (A,&nbsp;' + V('z') + '), où A n’est pas sur (O,&nbsp;' + V('z') + '), sont :', o: ['parallèles et distincts', 'confondus', 'sécants', 'perpendiculaires'], a: 0, w: 'Ils ont la même direction ' + V('z') + ', mais ils passent par des points différents.' },
+    { q: 'L’écriture « plan (O,&nbsp;' + V('x') + ',&nbsp;' + V('y') + ',&nbsp;' + V('z') + ') » :', o: ['désigne le plan horizontal passant par O', 'est correcte si O est l’origine', 'désigne un plan perpendiculaire à ' + V('z'), 'ne désigne pas un plan'], a: 3, w: 'Trois vecteurs non coplanaires engendrent tout l’espace. (O,&nbsp;' + V('x') + ',&nbsp;' + V('y') + ',&nbsp;' + V('z') + ') est un repère de l’espace.' },
+    { q: 'Un point P d’un solide en rotation d’axe (A,&nbsp;' + V('x') + ') décrit un cercle de centre A. Ce cercle est dans le plan :', o: ['(A,&nbsp;' + V('x') + ',&nbsp;' + V('y') + ')', '(A,&nbsp;' + V('y') + ',&nbsp;' + V('z') + ')', '(' + V('y') + ',&nbsp;' + V('z') + ')', '(A,&nbsp;' + V('x') + ')'], a: 1, w: 'Le cercle est dans le plan perpendiculaire à l’axe : on garde les deux autres vecteurs, avec le point A.' },
+    { q: 'Un chariot est en translation rectiligne de direction ' + V('y') + '. Le point B du chariot décrit un segment porté par :', o: ['la droite ' + V('y'), 'le plan (B,&nbsp;' + V('y') + ')', 'la droite (B,&nbsp;' + V('y') + ')', 'la droite (' + V('x') + ',&nbsp;' + V('y') + ')'], a: 2, w: 'Une droite s’écrit comme un axe : un point et un vecteur directeur.' }
+  ]
+};
+
 /* ---------- figures du cours ---------- */
 const FIGS = {};
 const matHtml = (M, d) => '<span class="mat">' + M.flat().map(x => '<span>' + fx(Math.abs(x) < 1e-12 ? 0 : x, d == null ? 3 : d) + '</span>').join('') + '</span>';
 FIGS.plane = () => figRow([fig2dNode('z', 0, [0, 35], ['10'], 'Rotation autour de <b>z<sub>0</sub></b>', 'x<sub>1</sub> = cosθ·x<sub>0</sub> + sinθ·y<sub>0</sub> et y<sub>1</sub> = −sinθ·x<sub>0</sub> + cosθ·y<sub>0</sub>. Le vecteur z n’est pas dessiné : il sort de l’écran et reste commun aux deux bases.')]);
-FIGS.three = () => figRow([['z', 'Direction z : plan (x, y)'], ['x', 'Direction x : plan (y, z)'], ['y', 'Direction y : plan (z, x)']].map(q => fig2dNode(q[0], 0, [0, 30], ['10'], q[1], 'Axe de rotation (O, <b>' + q[0] + '</b>) sortant de l’écran. Ordre cyclique (x, y, z).')));
+FIGS.three = () => figRow([['z', 'Direction ' + V('z') + ' : plan (O,&nbsp;' + V('x') + ',&nbsp;' + V('y') + ')'], ['x', 'Direction ' + V('x') + ' : plan (O,&nbsp;' + V('y') + ',&nbsp;' + V('z') + ')'], ['y', 'Direction ' + V('y') + ' : plan (O,&nbsp;' + V('z') + ',&nbsp;' + V('x') + ')']].map(q => fig2dNode(q[0], 0, [0, 30], ['10'], q[1], 'Axe de rotation (O,&nbsp;' + V(q[0]) + ') sortant de l’écran. Ordre cyclique (x, y, z).')));
 FIGS.mats = () => {
   const t = deg2rad(30), cap = 'Les trois matrices de rotation pour θ = 30° (c = 0,866 ; s = 0,5). Les colonnes sont x, y, z de la nouvelle base exprimés dans l’ancienne.';
   return h('div', { class: 'fig' }, h('div', { class: 'figrow', style: 'align-items:center' }, [['x', Rx], ['y', Ry], ['z', Rz]].map(q => h('div', { style: 'text-align:center' }, h('div', { class: 'small', html: 'R<sub>' + q[0] + '</sub>(30°)' }), h('div', { html: matHtml(q[1](t)) })))), h('figcaption', { html: cap }));
 };
-FIGS.cascade = () => figRow([fig2dNode('z', 0, [0, 30], ['10'], 'Étape 1 : b_0 → b_1 autour de z'.replace(/_(\d)/g, '<sub>$1</sub>'), 'La rotation autour de z<sub>0</sub> fait passer de b<sub>0</sub> à b<sub>1</sub>.'), fig2dNode('x', 1, [0, 40], ['21'], 'Étape 2 : b_1 → b_2 autour de x'.replace(/_(\d)/g, '<sub>$1</sub>'), 'La seconde rotation a lieu autour de l’axe (O, x<sub>1</sub>), un vecteur de la base b<sub>1</sub>.')]);
+FIGS.cascade = () => figRow([fig2dNode('z', 0, [0, 30], ['10'], 'Étape 1 : b_0 → b_1 autour de z'.replace(/_(\d)/g, '<sub>$1</sub>'), 'La rotation autour de z<sub>0</sub> fait passer de b<sub>0</sub> à b<sub>1</sub>.'), fig2dNode('x', 1, [0, 40], ['21'], 'Étape 2 : b_1 → b_2 autour de x'.replace(/_(\d)/g, '<sub>$1</sub>'), 'La seconde rotation a lieu autour de l’axe (O,&nbsp;' + V('x') + '<sub>1</sub>), dirigé par un vecteur de la base b<sub>1</sub>.')]);
 FIGS.same = () => figRow([fig2dNode('z', 0, [0, 25, 60], ['10', '21'], 'Rotations successives autour de <b>z</b>', 'Deux rotations autour du même axe : une seule figure. θ<sub>20</sub> = θ<sub>10</sub> + θ<sub>21</sub>.')]);
 FIGS.liveR = () => {
   computeMatrices();
   const n = (M, name) => h('div', { style: 'text-align:center' }, h('div', { class: 'small', html: name }), h('div', { html: matHtml(M) }));
   return h('div', { class: 'fig' }, h('div', { class: 'figrow', style: 'align-items:center' }, n(R01, 'R<sub>01</sub>'), n(R02, 'R<sub>02</sub> = R<sub>01</sub>·R<sub>12</sub>'), n(R03, 'R<sub>03</sub> = R<sub>02</sub>·R<sub>23</sub>')),
-    h('figcaption', { html: 'Matrices numériques avec les réglages de l’atelier : axes ' + BS.axes.a10 + '<sub>0</sub>, ' + BS.axes.a21 + '<sub>1</sub>, ' + BS.axes.a32 + '<sub>2</sub> et angles ' + BS.ang.t10 + '°, ' + BS.ang.t21 + '°, ' + BS.ang.t32 + '°.' }));
+    h('figcaption', { html: 'Matrices numériques avec les réglages de l’atelier : axes de directions ' + BS.axes.a10 + '<sub>0</sub>, ' + BS.axes.a21 + '<sub>1</sub>, ' + BS.axes.a32 + '<sub>2</sub> et angles ' + BS.ang.t10 + '°, ' + BS.ang.t21 + '°, ' + BS.ang.t32 + '°.' }));
 };
 FIGS.heads = () => {
   const svg = mkSvg('0 0 520 130', 'Convention des pointes de flèche'), col = 'var(--fg)';
@@ -841,7 +1111,7 @@ COURSE.push({ id: 'rotation', t: 'Base orthonormée directe et rotation plane', 
 <div class="retain"><b>À retenir.</b> Une rotation de base laisse invariant le vecteur porté par l’axe, et tourne les deux autres dans le plan perpendiculaire.</div>` });
 COURSE.push({ id: 'figure', t: 'Figures géométrales', h: `
 <p>Une <b>figure géométrale</b> représente en 2D la rotation d’une base autour d’un axe, vue avec cet axe <b>sortant de l’écran</b>. On y dessine les deux vecteurs perpendiculaires à l’axe, avant et après rotation, et l’angle θ entre eux.</p>` + ph('three') + `
-<ul><li>La direction de l’axe de rotation n’est pas dessinée : c’est la lettre <b>qui manque</b> dans le plan.</li><li>Le trièdre est direct : on lit les lettres dans l’ordre cyclique (x, y, z), (y, z, x), (z, x, y). Direction z : plan (x, y) ; direction x : plan (y, z) ; direction y : plan (z, x).</li><li>Le premier vecteur est dessiné vers la droite, le second vers le haut.</li><li>Un angle positif tourne dans le sens trigonométrique.</li></ul>
+<ul><li>La direction de l’axe de rotation n’est pas dessinée : c’est la lettre <b>qui manque</b> dans le plan.</li><li>Le trièdre est direct : on lit les lettres dans l’ordre cyclique (x, y, z), (y, z, x), (z, x, y). Direction ${V('z')} : plan (O,&nbsp;${V('x')},&nbsp;${V('y')}) ; direction ${V('x')} : plan (O,&nbsp;${V('y')},&nbsp;${V('z')}) ; direction ${V('y')} : plan (O,&nbsp;${V('z')},&nbsp;${V('x')}).</li><li>Le premier vecteur est dessiné vers la droite, le second vers le haut.</li><li>Un angle positif tourne dans le sens trigonométrique.</li></ul>
 <p>Les angles sont souvent dessinés petits (30° environ) pour que la figure reste lisible, quelle que soit la valeur de θ.</p>` + ph('heads') + `
 <div class="retain"><b>À retenir.</b> Figure géométrale : axe sortant, lettres dans l’ordre cyclique, angle positif trigonométrique. La direction de l’axe est la lettre manquante.</div>` });
 COURSE.push({ id: 'matrices', t: 'Matrices de rotation élémentaires', h: `
@@ -851,7 +1121,7 @@ COURSE.push({ id: 'matrices', t: 'Matrices de rotation élémentaires', h: `
 <p>La matrice R est <b>orthogonale</b> : R<sup>T</sup>·R = I. Son inverse est sa transposée, donc R<sub>10</sub> = R<sub>01</sub><sup>T</sup>.</p>
 <div class="retain"><b>À retenir.</b> Colonnes de R<sub>01</sub> = vecteurs de b<sub>1</sub> écrits dans b<sub>0</sub>. Lignes de R<sub>01</sub> = vecteurs de b<sub>0</sub> écrits dans b<sub>1</sub>.</div>` });
 COURSE.push({ id: 'composition', t: 'Rotations successives', h: `
-<p>On enchaîne des rotations : b<sub>0</sub> → b<sub>1</sub> autour d’un axe de b<sub>0</sub>, puis b<sub>1</sub> → b<sub>2</sub> autour d’un axe de b<sub>1</sub>, etc. Chaque rotation a sa figure géométrale.</p>` + ph('cascade') + `
+<p>On enchaîne des rotations : b<sub>0</sub> → b<sub>1</sub> autour d’un axe dirigé par un vecteur de b<sub>0</sub>, puis b<sub>1</sub> → b<sub>2</sub> autour d’un axe dirigé par un vecteur de b<sub>1</sub>, etc. Chaque rotation a sa figure géométrale.</p>` + ph('cascade') + `
 <p>Pour exprimer un vecteur de b<sub>2</sub> dans b<sub>0</sub>, on remonte une base à la fois :</p>
 <div class="formula"><div>R<sub>02</sub> = R<sub>01</sub> · R<sub>12</sub></div><div>R<sub>03</sub> = R<sub>01</sub> · R<sub>12</sub> · R<sub>23</sub></div></div>
 <p><b>Exemple.</b> Rotation autour de z<sub>0</sub> (θ<sub>10</sub>) puis autour de y<sub>1</sub> (θ<sub>21</sub>) :</p>
@@ -859,13 +1129,13 @@ COURSE.push({ id: 'composition', t: 'Rotations successives', h: `
 <p><b>Exemple numérique.</b> Rotation de 90° autour de z<sub>0</sub> puis de 90° autour de x<sub>1</sub> : x<sub>2</sub> = (0, 1, 0), y<sub>2</sub> = (0, 0, 1) et z<sub>2</sub> = (1, 0, 0) dans b<sub>0</sub>.</p>` + ph('liveR') + `
 <div class="retain"><b>À retenir.</b> L’ordre des produits est celui des rotations : R<sub>01</sub>·R<sub>12</sub>·R<sub>23</sub>. On ne peut pas permuter les rotations.</div>` });
 COURSE.push({ id: 'meme', t: 'Rotations de même axe', h: `
-<p>Si deux rotations consécutives ont le <b>même axe</b>, par exemple z<sub>0</sub> puis z<sub>1</sub> = z<sub>0</sub>, les figures géométrales se fusionnent et les angles s’ajoutent :</p>
+<p>Si deux rotations consécutives ont le <b>même axe</b>, par exemple de direction z<sub>0</sub> puis z<sub>1</sub> = z<sub>0</sub>, les figures géométrales se fusionnent et les angles s’ajoutent :</p>
 <div class="formula"><div>θ<sub>20</sub> = θ<sub>10</sub> + θ<sub>21</sub></div><div>R<sub>z</sub>(θ<sub>10</sub>)·R<sub>z</sub>(θ<sub>21</sub>) = R<sub>z</sub>(θ<sub>10</sub> + θ<sub>21</sub>)</div></div>` + ph('same') + `
 <p>Dans l’atelier, choisissez le même axe pour deux étapes consécutives : les figures 2D sont fusionnées. Les expressions des vecteurs restent exactes mais s’écrivent avec les angles séparés, sans simplification trigonométrique automatique.</p>
 <div class="retain"><b>À retenir.</b> Même axe, angles qui s’additionnent. Axes différents, il faut composer les matrices.</div>` });
 COURSE.push({ id: 'methode', t: 'Méthode : exprimer un vecteur dans une base', h: `
 <ol>
-<li><b>Écrire la chaîne de rotations</b> : pour chaque étape, l’axe, l’angle et la base dans laquelle l’axe est exprimé.</li>
+<li><b>Écrire la chaîne de rotations</b> : pour chaque étape, la direction de l’axe, l’angle et la base à laquelle cette direction appartient.</li>
 <li><b>Dessiner les figures géométrales</b> : axe sortant, lettres dans l’ordre cyclique.</li>
 <li><b>Écrire le vecteur dans sa propre base</b> : (1, 0, 0), (0, 1, 0) ou (0, 0, 1).</li>
 <li><b>Remonter ou descendre</b> : pour aller vers b<sub>0</sub>, multiplier par R<sub>i−1,i</sub> successivement ; pour aller vers une base plus loin, utiliser les transposées.</li>
@@ -874,6 +1144,24 @@ COURSE.push({ id: 'methode', t: 'Méthode : exprimer un vecteur dans une base', 
 </ol>
 <p><b>Cas général.</b> Pour exprimer un vecteur v<sub>j</sub> dans la base b<sub>i</sub> : v = R<sub>ij</sub>·(composantes de v<sub>j</sub> dans b<sub>j</sub>) avec R<sub>ij</sub> = R<sub>0i</sub><sup>T</sup>·R<sub>0j</sub>.</p>
 <div class="retain"><b>À retenir.</b> Figure → matrice → produit dans l’ordre des rotations → simplification → contrôle de la norme.</div>` });
+
+FIGS.apAxes = () => figEl(sceneSvg({ lines: ['O', 'A', 'B'].map(p => ({ p, d: 2, c: 'var(--bad)', label: '(' + p + ', >z)' })), hot: ['O', 'A', 'B'] }, 'Trois axes parallèles de direction z passant par O, A et B'), 'Trois axes différents ont la même direction ' + V('z') + '. Seul le point permet de les distinguer.', 480);
+FIGS.apPlans = () => figEl(sceneSvg({ wide: true, planes: [{ p: 'O', n: 2, c: 'var(--accent)', label: '(O, >x, >y)' }, { p: 'D', n: 2, c: 'var(--ok)', label: '(D, >x, >y)' }], hot: ['O', 'D'] }, 'Deux plans parallèles passant par O et par D'), 'Deux plans parallèles contiennent les mêmes directions ' + V('x') + ' et ' + V('y') + '. L’un passe par O, l’autre par D.', 600);
+COURSE.push({ id: 'axeplan', t: 'Axe, droite et plan', h: `
+<p>Un <b>vecteur</b> donne une direction, un sens et une norme. Il n’est attaché à aucun point : il ne peut donc pas, à lui seul, situer un axe ou un plan dans l’espace.</p>` + AP_TABLE + `
+<h3>Axe et droite : un point et un vecteur</h3>
+<p>L’axe (O,&nbsp;${V('z')}) est la droite qui passe par O et qui est dirigée par ${V('z')}. Le vecteur est un vecteur directeur, orienté : il fixe le sens positif des angles de rotation.</p>` + ph('apAxes') + `
+<p>N’importe quel point de l’axe convient : si D appartient à l’axe (O,&nbsp;${V('z')}), alors (D,&nbsp;${V('z')}) désigne la même droite. Le point n’est l’origine du repère que si l’axe passe par cette origine.</p>
+<h3>Plan : un point et deux vecteurs non colinéaires</h3>
+<p>Le plan (O,&nbsp;${V('x')},&nbsp;${V('y')}) passe par O et contient les directions ${V('x')} et ${V('y')}.</p>` + ph('apPlans') + `
+<ul><li><b>Sans point</b>, on ne connaît que l’orientation du plan : une infinité de plans parallèles conviennent.</li><li><b>Avec trois vecteurs</b> non coplanaires, on engendre tout l’espace : (O,&nbsp;${V('x')},&nbsp;${V('y')},&nbsp;${V('z')}) est un repère, pas un plan.</li><li><b>Avec deux vecteurs colinéaires</b>, on ne définit qu’une droite.</li></ul>
+<p>On peut aussi définir un plan par un point et un vecteur <b>normal</b>, à condition de l’écrire en toutes lettres : « le plan passant par O et de normale ${V('z')} ».</p>
+<div class="verdict warn"><b>Vocabulaire.</b> En mathématiques, un « plan vectoriel » est un ensemble de vecteurs : il n’a pas de point. Une trajectoire est un ensemble de points. Écrivez donc « le plan (O,&nbsp;${V('x')},&nbsp;${V('y')}) » ou « le plan passant par O et dirigé par ${V('x')} et ${V('y')} ».</div>
+<h3>Décrire une trajectoire</h3>
+<ul><li><b>Rotation d’axe (A,&nbsp;${V('z')})</b> : P décrit un cercle de centre H, projeté orthogonal de P sur l’axe, et de rayon HP, dans le plan (H,&nbsp;${V('x')},&nbsp;${V('y')}), perpendiculaire à l’axe.</li><li><b>Translation rectiligne de direction ${V('x')}</b> : P décrit un segment porté par la droite (P₀,&nbsp;${V('x')}), où P₀ est une position de P.</li></ul>
+<h3>Et dans une figure géométrale ?</h3>
+<p>Une figure géométrale compare deux <b>bases</b>, formées uniquement de vecteurs. On y lit donc la <b>direction</b> de l’axe de rotation. Pour nommer l’axe lui-même, on ajoute un point du mécanisme qui lui appartient, par exemple le centre de la liaison pivot.</p>
+<div class="retain"><b>À retenir.</b> Axe ou droite = un point + un vecteur : (O,&nbsp;${V('z')}). Plan = un point + deux vecteurs non colinéaires : (O,&nbsp;${V('x')},&nbsp;${V('y')}).</div>` });
 
 /* ---------- interface ---------- */
 const UI = { cur: 'g1' };
@@ -886,6 +1174,7 @@ function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
 function renderSeg() {
   const seg = $('#wsSeg'); seg.innerHTML = '';
   WORKSHOPS.forEach((w, i) => seg.append(h('button', { type: 'button', role: 'tab', 'aria-pressed': w.id === UI.cur ? 'true' : 'false', 'aria-selected': w.id === UI.cur ? 'true' : 'false', onclick: () => gotoWs(w.id) }, (i + 1) + '. ' + w.title)));
+  const on = seg.querySelector('[aria-pressed="true"]'); if (on) seg.scrollLeft = on.offsetLeft - seg.offsetLeft - 20;
 }
 function mountWs() {
   const w = wsById(UI.cur), root = $('#ws');
@@ -984,9 +1273,9 @@ function openDlg(title, body) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
 $('#bHelp').addEventListener('click', () => {
-  openDlg('Aide', h('div', { html: '<p>Trois ateliers sur les bases orientées successives : une vue 3D avec figures géométrales et expression des vecteurs, des exercices de lecture de figures et des exercices de composition de rotations.</p>' +
-    '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre du haut.</li><li>Dans l’atelier 1, choisissez l’axe et l’angle de chaque rotation, puis tournez la vue 3D à la souris. Le bouton « PDF » imprime la page.</li><li>Le bouton <b>Activité</b> affiche les consignes, un défi et un QCM avec correction.</li><li>Le bouton <b>Cours</b> donne les rappels et la méthode.</li><li>Dans les exercices, tapez un nombre (virgule ou point) ; les réponses sont acceptées à ± 2 %.</li></ul>' +
-    '<h3>Conventions</h3><p>Axes colorés : x une pointe, y deux pointes, z trois pointes. Bases : b<sub>0</sub> sombre, b<sub>1</sub> rouge, b<sub>2</sub> vert, b<sub>3</sub> bleu.</p>' +
+  openDlg('Aide', h('div', { html: '<p>Quatre ateliers : les bases orientées successives (vue 3D, figures géométrales et expression des vecteurs), des exercices de lecture de figures, des exercices de composition de rotations, et l’écriture correcte d’un axe, d’une droite ou d’un plan.</p>' +
+    '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre du haut.</li><li>Dans l’atelier 1, choisissez l’axe et l’angle de chaque rotation, puis tournez la vue 3D à la souris. Le bouton « PDF » imprime la page.</li><li>Dans l’atelier 4, choisissez un point et des vecteurs, puis faites glisser la figure pour la tourner.</li><li>Le bouton <b>Activité</b> affiche les consignes, un défi et un QCM avec correction.</li><li>Le bouton <b>Cours</b> donne les rappels et la méthode.</li><li>Dans les exercices, tapez un nombre (virgule ou point) ; les réponses sont acceptées à ± 2 %.</li></ul>' +
+    '<h3>Conventions</h3><p>Vecteurs : x une pointe, y deux pointes, z trois pointes. Bases : b<sub>0</sub> sombre, b<sub>1</sub> rouge, b<sub>2</sub> vert, b<sub>3</sub> bleu.</p>' +
     '<h3>Vos données</h3><p>Les réponses au QCM et le choix clair ou sombre sont mémorisés dans ce navigateur uniquement.</p>' }));
 });
 function applyTheme(t) {
@@ -1001,7 +1290,7 @@ function loop(ts) {
   if (ANIM.fn && !CS.open && !document.hidden) { try { ANIM.fn(dt); } catch (e) { ANIM.fn = null; } }
   requestAnimationFrame(loop);
 }
-(function init() { AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); requestAnimationFrame(loop); })();
+(function init() { if (location.hash === '#axe-plan') { UI.cur = 'g4'; AS.key = 'g4'; } AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); requestAnimationFrame(loop); })();
 
 </script>
 

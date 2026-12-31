@@ -25,7 +25,7 @@ Aucune installation : chaque outil s'ouvre directement dans le navigateur.
 | Outil | Description |
 |---|---|
 | [Coordonnées d'un point](https://siicpgeamansur.github.io/mecanique/coordonnees.html) | Visualiser les différents systèmes de coordonnées d'un point : cartésiennes, cylindriques et sphériques. |
-| [Figures géométriques](https://siicpgeamansur.github.io/mecanique/figures_geometrales.html) | Visualiser et s'entraîner à manipuler les figures géométriques et leurs projections. |
+| [Figures géométriques](https://siicpgeamansur.github.io/mecanique/figures_geometrales.html) | Visualiser et s'entraîner à manipuler les figures géométriques et leurs projections ; écrire correctement un axe (point + vecteur) et un plan (point + deux vecteurs). |
 | [Loi entrée-sortie](https://siicpgeamansur.github.io/mecanique/loi_entree_sortie.html) | Visualiser et s'entraîner aux lois entrée-sortie. |
 
 ## Liaisons et torseurs
