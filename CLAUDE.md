@@ -34,7 +34,8 @@ Le modèle le plus complet et le plus récent est `trapeze_de_vitesse.html` (rep
 - Utilitaires : `h(tag, attrs, …enfants)` pour le DOM, `el(tag, attrs, parent)` pour le SVG, `fx(v, d)` pour les nombres à la française (virgule, signe −), `subz()` pour les indices.
 
 ### Rédaction
-- Niveau indiqué dans le `<title>` (« … — Mécanique · CPGE 2e année ») et dans le catalogue.
+- `<title>` : d’abord les mots que l’on cherche dans Google, puis « — SII CPGE » ou « — SII PSI » (environ 65 caractères). Le niveau précis est dans le catalogue.
+- Juste après : `description` (environ 150 caractères), `canonical`, balises `og:` et bloc `application/ld+json` ; les copier depuis une page voisine et adapter textes et adresses. Le nom de la page dans la barre du haut est un `<h1 style="all:unset">`.
 - Phrases complètes, vouvoiement des élèves, unités SI, notations du programme de SII.
 - Chaque atelier : un objectif, 4 à 6 consignes progressives, un défi, 5 à 8 questions de QCM avec explication.
 

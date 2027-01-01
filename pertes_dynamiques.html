@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Atelier Pertes dynamiques — Mécanique · PSI*</title>
-<meta name="description" content="Frottement de Coulomb et stick-slip, rendement d’une vis, chaîne avec frottement ou rendement.">
+<title>Frottement, stick-slip et rendement d’une vis — SII PSI</title>
+<meta name="description" content="Pertes dans une transmission : frottement de Coulomb et stick-slip, rendement d’une liaison vis-écrou, chaîne avec frottement. Ateliers interactifs et cours pour la PSI.">
+<link rel="canonical" href="https://siicpgeamansur.github.io/mecanique/pertes_dynamiques.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Frottement, stick-slip et rendement d’une vis — SII PSI">
+<meta property="og:description" content="Pertes dans une transmission : frottement de Coulomb et stick-slip, rendement d’une liaison vis-écrou, chaîne avec frottement. Ateliers interactifs et cours pour la PSI.">
+<meta property="og:url" content="https://siicpgeamansur.github.io/mecanique/pertes_dynamiques.html">
+<meta property="og:locale" content="fr_FR">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SII & ITC en CPGE", "item": "https://siicpgeamansur.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Mécanique", "item": "https://siicpgeamansur.github.io/mecanique/"}, {"@type": "ListItem", "position": 3, "name": "Frottement, stick-slip et rendement d’une vis", "item": "https://siicpgeamansur.github.io/mecanique/pertes_dynamiques.html"}]}, {"@type": "LearningResource", "name": "Frottement, stick-slip et rendement d’une vis", "description": "Pertes dans une transmission : frottement de Coulomb et stick-slip, rendement d’une liaison vis-écrou, chaîne avec frottement. Ateliers interactifs et cours pour la PSI.", "url": "https://siicpgeamansur.github.io/mecanique/pertes_dynamiques.html", "inLanguage": "fr", "isAccessibleForFree": true, "educationalLevel": "CPGE (MPSI, PCSI, PSI)"}]}</script>
 <script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -114,7 +121,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 </head>
 <body>
 <div id="app">
-<div class="band"><div class="row in"><div class="brand">Atelier Pertes dynamiques <small>PSI* · frottement &amp; rendement</small></div><div class="seg" id="mode"><button aria-pressed="true" data-m="0">Ateliers</button><button aria-pressed="false" data-m="1">Cours</button></div><div class="sii-ext"><a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a><button class="btn" id="bQuizL" type="button" aria-pressed="false">Quiz</button><button class="btn" id="bHelpL" type="button">Aide</button><button class="btn icon" id="bThemeC" type="button" aria-pressed="false" aria-label="Thème sombre" title="Passer en thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div></div><div class="tabs in" id="tabs"></div></div>
+<div class="band"><div class="row in"><h1 class="brand" style="margin:0">Atelier Pertes dynamiques <small>PSI* · frottement &amp; rendement</small></h1><div class="seg" id="mode"><button aria-pressed="true" data-m="0">Ateliers</button><button aria-pressed="false" data-m="1">Cours</button></div><div class="sii-ext"><a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a><button class="btn" id="bQuizL" type="button" aria-pressed="false">Quiz</button><button class="btn" id="bHelpL" type="button">Aide</button><button class="btn icon" id="bThemeC" type="button" aria-pressed="false" aria-label="Thème sombre" title="Passer en thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div></div><div class="tabs in" id="tabs"></div></div>
 <div class="work in" id="atv"><div id="stage"></div><aside id="act"></aside></div>
 <div id="cov" class="in" hidden><nav class="toc" id="toc"></nav><article class="cb" id="cb"></article></div></div>
 <script>
