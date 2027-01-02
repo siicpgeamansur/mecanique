@@ -1020,5 +1020,7 @@ function fromHash() { const id = location.hash.slice(1); if (id === 'cours') ope
 window.addEventListener('hashchange', fromHash); fromHash();
 
 </script>
+<script>/* lien direct vers un chapitre du cours : page.html#cours-<identifiant> */
+(function () { function ouvre() { var m = /^#cours-([\w-]+)$/.exec(location.hash); if (m && COURSE.some(function (s) { return s.id === m[1]; })) openCourse(m[1]); } addEventListener('hashchange', ouvre); ouvre(); })();</script>
 </body>
 </html>

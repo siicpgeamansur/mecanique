@@ -1937,4 +1937,6 @@ requestAnimationFrame(frame);
   if (pref && pref !== cur()) setTheme(pref); else sync();
 })();
 </script>
+<script>/* lien direct vers un chapitre du cours : page.html#cours-<identifiant> */
+(function () { function ouvre() { var m = /^#cours-([\w-]+)$/.exec(location.hash); if (m && COURSE.some(function (s) { return s.id === m[1]; })) openCourse(m[1]); } addEventListener('hashchange', ouvre); ouvre(); })();</script>
 </body></html>
